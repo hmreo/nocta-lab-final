@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NOCTA Deck System — Demo</title>
+<link rel="stylesheet" href="../plugins/nocta-deck/skills/nocta-deck/system/tokens.css" />
+<link rel="stylesheet" href="../plugins/nocta-deck/skills/nocta-deck/system/deck.css" />
+<script src="../plugins/nocta-deck/skills/nocta-deck/system/deck.js" defer></script>
+<script src="../plugins/nocta-deck/skills/nocta-deck/system/components/ds-folder.js" defer></script>
+<script src="../plugins/nocta-deck/skills/nocta-deck/system/components/ds-lens.js" defer></script>
+<style>
+  /* 데모 전용: 굴절 확인용 흐르는 사진 띠 */
+  .reel { position: absolute; top: 50%; left: 0; display: flex; gap: 40px; translate: 0 -50%; animation: reel 18s linear infinite; }
+  .reel img { width: 560px; height: 340px; object-fit: cover; border-radius: 200px; flex: none; }
+  @keyframes reel { to { transform: translateX(-2400px); } }
+  .preset { display: grid; place-items: center; gap: var(--s2); height: 260px; text-align: center; }
+  .preset .chip { width: 96px; height: 96px; border-radius: 30px; background: linear-gradient(135deg, var(--violet), var(--pink)); box-shadow: 0 20px 60px -10px var(--violet); }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1. 표지 -->
+  <section class="slide">
+    <div class="bg-aurora"></div>
+    <div class="bg-grid"></div>
+    <div class="l-cover">
+      <p class="t-eyebrow" data-anim="track-in">NOCTA · Deck System v0.1</p>
+      <h1 class="t-display" data-split="chars" data-anim="pop" data-spring="bounce">Bounce<span class="t-accent">.</span></h1>
+      <p class="t-lead" data-anim="fade-up" style="max-width: 1100px">1920×1080 인터랙티브 발표자료를 위한 탄력 있는 디자인 시스템. → 키로 넘겨 보세요.</p>
+      <div class="row" data-anim="fade-up">
+        <span class="pill is-accent">→ / Space</span><span class="pill">F 전체화면</span><span class="pill">T 테마</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 모션 프리셋 -->
+  <section class="slide">
+    <div class="l-stack">
+      <div class="stack">
+        <p class="t-eyebrow" data-anim="fade-up">Motion presets · data-anim</p>
+        <h2 class="t-h1" data-split="words" data-anim="fade-up">모든 등장은 탄력으로</h2>
+      </div>
+      <div class="l-grid" style="--cols: 5">
+        <div class="card preset" data-anim="fade-up" data-tilt><div class="chip"></div><span class="t-small t-mono">fade-up</span></div>
+        <div class="card preset" data-anim="pop" data-spring="bounce" data-tilt><div class="chip"></div><span class="t-small t-mono">pop · bounce</span></div>
+        <div class="card preset" data-anim="spin" data-spring="wobble" data-tilt><div class="chip"></div><span class="t-small t-mono">spin · wobble</span></div>
+        <div class="card preset" data-anim="blur" data-tilt><div class="chip"></div><span class="t-small t-mono">blur</span></div>
+        <div class="card preset" data-anim="slide-left" data-tilt><div class="chip"></div><span class="t-small t-mono">slide-left</span></div>
+        <div class="card preset" data-anim="zoom-out" data-tilt><div class="chip"></div><span class="t-small t-mono">zoom-out</span></div>
+        <div class="card preset" data-anim="fade-down" data-tilt><div class="chip"></div><span class="t-small t-mono">fade-down</span></div>
+        <div class="card preset" data-anim="wipe" data-tilt><div class="chip"></div><span class="t-small t-mono">wipe</span></div>
+        <div class="card preset" data-anim="slide-right" data-tilt><div class="chip"></div><span class="t-small t-mono">slide-right</span></div>
+        <div class="card preset" data-anim="track-in" data-tilt><div class="chip"></div><span class="t-small t-mono">track-in</span></div>
+      </div>
+      <p class="t-small push-end" data-anim="fade-up">카드에 마우스를 올리면 data-tilt 로 기울어집니다.</p>
+    </div>
+  </section>
+
+  <!-- 3. 단계 등장 -->
+  <section class="slide">
+    <div class="bg-aurora is-warm"></div>
+    <div class="l-split is-wide-left">
+      <div class="stack" style="gap: var(--s5)">
+        <p class="t-eyebrow" data-anim="fade-up">Steps · data-step</p>
+        <h2 class="t-h1" data-anim="fade-up">→ 를 누를 때마다<br>하나씩</h2>
+        <div class="stack" style="gap: var(--s4)">
+          <p class="t-h3" data-step data-anim="slide-left"><span class="t-accent t-mono">01</span>&nbsp; 브랜드 토큰은 tokens.css 한 곳</p>
+          <p class="t-h3" data-step data-anim="slide-left"><span class="t-accent t-mono">02</span>&nbsp; 등장은 data-anim 한 줄</p>
+          <p class="t-h3" data-step data-anim="slide-left"><span class="t-accent t-mono">03</span>&nbsp; 인터랙션은 태그 하나</p>
+        </div>
+      </div>
+      <div class="glass stack" data-anim="pop" data-spring="bounce" data-tilt="6">
+        <p class="t-eyebrow">glass card</p>
+        <div class="stat"><b class="t-gradient">3</b><span>files to learn</span></div>
+        <p class="t-body">tokens.css · deck.css · deck.js</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 폴더 -->
+  <section class="slide">
+    <div class="bg-grid"></div>
+    <div class="l-split is-wide-right">
+      <div class="stack" style="gap: var(--s5)">
+        <p class="t-eyebrow" data-anim="fade-up">Component · &lt;ds-folder&gt;</p>
+        <h2 class="t-h1" data-anim="fade-up">올리고,<br>누르고,<br>튕긴다</h2>
+        <p class="t-lead" data-anim="fade-up">Figma 원본 모션 그대로 — 560 / 630 / 586ms, 파일 간 45ms.</p>
+        <span class="pill" data-anim="fade-up" data-magnet="30">마우스를 올려 보세요</span>
+      </div>
+      <div style="display:grid; place-items:center" data-anim="pop" data-spring="bounce">
+        <ds-folder label="Memories" sub="1998-2026" demo style="width: 760px">
+          <img src="assets/file1.png" data-name="childhood" data-meta="PNG · 4.8 MB">
+          <img src="assets/file2.png" data-name="shopping" data-meta="24 images">
+          <img src="assets/file3.png" data-name="picnic" data-meta="1.2 MB">
+          <img src="assets/sticker-mushroom.png" data-sticker alt="" style="left:352px; top:438px; width:149px; rotate:-6.93deg">
+          <img src="assets/sticker-star.png" data-sticker alt="" style="left:501px; top:385px; width:156px; rotate:27.57deg; filter: drop-shadow(0 0 3px #fff)">
+          <img src="assets/sticker-90s.png" data-sticker alt="" style="left:468px; top:505px; width:158px; rotate:-15deg">
+        </ds-folder>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 굴절 렌즈 -->
+  <section class="slide" style="padding: 0">
+    <ds-lens class="l-full" style="background:#000">
+      <div class="reel">
+        <img src="assets/before-the-show.png" alt="Before the Show">
+        <img src="assets/apple-of-my-eye.png" alt="Apple of My Eye">
+        <img src="assets/the-art-of-touch.png" alt="The Art of Touch">
+        <img src="assets/olive-obsession.png" alt="Olive Obsession">
+        <img src="assets/before-the-show.png" alt="">
+        <img src="assets/apple-of-my-eye.png" alt="">
+        <img src="assets/the-art-of-touch.png" alt="">
+        <img src="assets/olive-obsession.png" alt="">
+      </div>
+      <div style="position:absolute; left:0; right:0; bottom:180px; text-align:center" class="stack">
+        <p class="t-eyebrow" data-anim="fade-up">Component · &lt;ds-lens&gt;</p>
+        <h2 class="t-h2" data-anim="fade-up">가장자리에서 휘고, 접히고, 반사된다</h2>
+      </div>
+    </ds-lens>
+  </section>
+
+  <!-- 6. 마무리 -->
+  <section class="slide">
+    <div class="bg-aurora"></div>
+    <div class="l-center">
+      <h2 class="t-display t-gradient" data-anim="zoom-out" data-spring="wobble">Thank you</h2>
+      <p class="t-lead" data-anim="fade-up">DESIGN.md 한 장만 읽으면 다음 덱을 바로 만들 수 있습니다.</p>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

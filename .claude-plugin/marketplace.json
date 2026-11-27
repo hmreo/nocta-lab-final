@@ -1,0 +1,13 @@
+{
+  "name": "nocta",
+  "owner": { "name": "NOCTA" },
+  "metadata": { "description": "NOCTA 개인 플러그인 모음" },
+  "plugins": [
+    {
+      "name": "nocta-deck",
+      "source": "./plugins/nocta-deck",
+      "description": "NOCTA 디자인 시스템 — 1920×1080 인터랙티브 HTML 발표자료 (탄력 모션, ds-folder, ds-lens)",
+      "version": "0.1.0"
+    }
+  ]
+}

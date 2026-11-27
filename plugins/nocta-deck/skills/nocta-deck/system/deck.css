@@ -1,0 +1,195 @@
+/* ==========================================================================
+   NOCTA Deck System — deck.css
+   슬라이드 틀 · 레이아웃 · 타이포 · 기본 부품 · 모션 프리셋
+   tokens.css 다음에 불러올 것
+   ========================================================================== */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); transition: background var(--theme-t); }
+body { overflow: hidden; font-family: var(--f-sans); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+
+/* ── 덱 / 슬라이드 (1920×1080 고정 캔버스를 화면에 맞춰 축소·확대) ── */
+.deck { position: fixed; inset: 0; overflow: hidden; }
+.slide {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--slide-w); height: var(--slide-h);
+  margin: calc(var(--slide-h) / -2) 0 0 calc(var(--slide-w) / -2);
+  transform: scale(var(--deck-scale, 1));
+  padding: var(--safe-top) var(--gutter) var(--safe-bottom);
+  overflow: hidden;
+  isolation: isolate;
+  visibility: hidden;
+  pointer-events: none;
+}
+.slide.is-active, .slide.is-leaving { visibility: visible; }
+.slide.is-active { pointer-events: auto; }
+/* 슬라이드 전환: 들어올 때 탄력, 나갈 때 빠르게 */
+.slide > .slide-body {
+  position: relative; width: 100%; height: 100%;
+  opacity: 0; translate: 0 0; scale: .965;
+  transition: opacity .45s var(--ease), translate .9s var(--spring), scale .9s var(--spring);
+}
+.slide.is-active > .slide-body { opacity: 1; scale: 1; }
+.slide.from-next > .slide-body { translate: 160px 0; }
+.slide.from-prev > .slide-body { translate: -160px 0; }
+.slide.is-active.from-next > .slide-body,
+.slide.is-active.from-prev > .slide-body { translate: 0 0; }
+.slide.is-leaving > .slide-body { opacity: 0; scale: .985; transition-duration: .3s; }
+
+/* ── 배경 ── */
+.bg-aurora {
+  position: absolute; inset: -25%; z-index: -1; pointer-events: none;
+  opacity: var(--aurora-a);
+  background:
+    radial-gradient(circle at var(--x1) var(--y1), var(--violet), transparent 34%),
+    radial-gradient(circle at var(--x2) var(--y2), var(--blue), transparent 36%),
+    radial-gradient(circle at var(--x3) var(--y3), var(--cyan), transparent 30%);
+  filter: blur(80px);
+  animation: aurora-move 24s ease-in-out infinite alternate, aurora-spin 30s ease-in-out infinite;
+}
+.bg-aurora.is-warm { --violet: #7B5CFF; --blue: #FF4FB3; --cyan: #C8FF00; }
+.bg-grid {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--line) 1.5px, transparent 1.5px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+}
+@keyframes aurora-move {
+  0%   { --x1: 22%; --y1: 78%; --x2: 78%; --y2: 22%; --x3: 72%; --y3: 86%; }
+  33%  { --x1: 55%; --y1: 88%; --x2: 62%; --y2: 12%; --x3: 22%; --y3: 70%; }
+  66%  { --x1: 80%; --y1: 62%; --x2: 26%; --y2: 24%; --x3: 38%; --y3: 18%; }
+  100% { --x1: 45%; --y1: 30%; --x2: 30%; --y2: 68%; --x3: 82%; --y3: 40%; }
+}
+@keyframes aurora-spin {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(7%, -6%) scale(1.07); }
+  66% { transform: translate(-6%, 5%) scale(.96); }
+}
+
+/* ── 레이아웃 ── */
+.l-center { display: grid; place-items: center; text-align: center; height: 100%; align-content: center; gap: var(--s5); }
+.l-cover  { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; gap: var(--s5); }
+.l-split  { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s7); align-items: center; height: 100%; }
+.l-split.is-wide-left  { grid-template-columns: 1.4fr 1fr; }
+.l-split.is-wide-right { grid-template-columns: 1fr 1.4fr; }
+.l-stack  { display: flex; flex-direction: column; gap: var(--s6); height: 100%; }
+.l-grid   { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--s4); }
+.l-full   { position: absolute; inset: 0; }   /* 슬라이드 여백 무시 (slide-body 기준) */
+.stack    { display: flex; flex-direction: column; gap: var(--s3); }
+.row      { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.grow     { flex: 1; }
+.push-end { margin-top: auto; }
+
+/* ── 타이포 ── */
+.t-display, .t-h1, .t-h2, .t-h3 { margin: 0; color: var(--ink-strong); font-weight: 600; text-wrap: balance; }
+.t-display { font-size: var(--t-display); line-height: var(--lh-tight); letter-spacing: var(--tracking-display); font-weight: 700; }
+.t-h1 { font-size: var(--t-h1); line-height: var(--lh-tight); letter-spacing: -0.03em; }
+.t-h2 { font-size: var(--t-h2); line-height: var(--lh-snug); letter-spacing: -0.02em; }
+.t-h3 { font-size: var(--t-h3); line-height: var(--lh-snug); letter-spacing: -0.01em; }
+.t-lead { margin: 0; font-size: var(--t-lead); line-height: 1.4; color: var(--ink-dim); font-weight: 400; text-wrap: pretty; }
+.t-body { margin: 0; font-size: var(--t-body); line-height: var(--lh-body); color: var(--ink-dim); text-wrap: pretty; }
+.t-small { margin: 0; font-size: var(--t-small); line-height: var(--lh-body); color: var(--ink-faint); }
+.t-eyebrow {
+  margin: 0; font-family: var(--f-mono); font-size: var(--t-eyebrow); font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--ink-faint);
+}
+.t-mono { font-family: var(--f-mono); }
+.t-accent { color: var(--accent); }
+.t-gradient {
+  background: linear-gradient(100deg, var(--violet), var(--pink) 45%, var(--lime));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.t-num { font-variant-numeric: tabular-nums; }
+
+/* ── 부품 ── */
+.glass {
+  position: relative; isolation: isolate; overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 1px 0 0 rgba(255,255,255,.06), inset 0 -1px 0 var(--glass-lo), 0 0 0 1px var(--glass-edge);
+  padding: var(--s6);
+}
+.glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: linear-gradient(170deg, var(--spec) 0%, transparent 45%);
+}
+.card {
+  border-radius: var(--r-md); padding: var(--s5);
+  background: var(--card); box-shadow: 0 0 0 1px var(--card-edge);
+}
+.pill {
+  display: inline-flex; align-items: center; gap: var(--s1); width: fit-content;
+  padding: 10px 22px; border-radius: var(--r-pill);
+  background: var(--pill); color: var(--ink);
+  font: 500 var(--t-small)/1 var(--f-mono); letter-spacing: .06em;
+}
+.pill.is-accent { background: var(--accent); color: var(--accent-ink); }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 24px var(--accent); }
+.rule { height: 1px; border: 0; margin: 0; background: var(--line); }
+.stat { display: flex; flex-direction: column; gap: var(--s1); }
+.stat b { font-size: var(--t-h1); line-height: 1; font-weight: 600; color: var(--ink-strong); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stat span { font-size: var(--t-small); color: var(--ink-faint); font-family: var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+.media { border-radius: var(--r-lg); overflow: hidden; }
+.media img, .media video { width: 100%; height: 100%; object-fit: cover; }
+
+/* ── 덱 크롬: 진행 표시 · 쪽 번호 ── */
+.deck-progress {
+  position: fixed; left: 0; bottom: 0; height: 3px; z-index: 50;
+  width: calc(var(--deck-progress, 0) * 100%);
+  background: var(--accent);
+  transition: width .7s var(--spring);
+}
+.deck-count {
+  position: fixed; right: 20px; bottom: 14px; z-index: 50;
+  font: 500 13px/1 var(--f-mono); letter-spacing: .12em; color: var(--ink-faint);
+}
+.deck-hint { opacity: 0; transition: opacity .4s; }
+body.is-presenting .deck-count, body.is-presenting .deck-progress { opacity: 0; }
+
+/* ==========================================================================
+   모션 프리셋 — data-anim="이름"
+   슬라이드가 활성화되면 순서대로(--stagger) 재생. data-delay="ms"로 개별 지연.
+   data-step 을 함께 쓰면 → / Space 누를 때마다 하나씩 등장.
+   ========================================================================== */
+[data-anim] {
+  transition:
+    opacity var(--d-base) var(--ease),
+    translate var(--d-bounce) var(--spring),
+    scale var(--d-bounce) var(--spring),
+    rotate var(--d-bounce) var(--spring),
+    filter var(--d-base) var(--ease),
+    clip-path var(--d-slow) var(--sheet),
+    letter-spacing var(--d-slow) var(--ease);
+  transition-delay: var(--anim-delay, 0ms);
+}
+/* 숨김 상태 */
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim], [data-step]:not(.is-shown)[data-anim] { opacity: 0; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="fade-up"], [data-step]:not(.is-shown)[data-anim="fade-up"]    { translate: 0 64px; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="fade-down"], [data-step]:not(.is-shown)[data-anim="fade-down"]  { translate: 0 -64px; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="slide-left"], [data-step]:not(.is-shown)[data-anim="slide-left"] { translate: 160px 0; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="slide-right"], [data-step]:not(.is-shown)[data-anim="slide-right"]{ translate: -160px 0; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="pop"], [data-step]:not(.is-shown)[data-anim="pop"]        { scale: .4; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="zoom-out"], [data-step]:not(.is-shown)[data-anim="zoom-out"]   { scale: 1.35; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="spin"], [data-step]:not(.is-shown)[data-anim="spin"]       { scale: .5; rotate: -24deg; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="blur"], [data-step]:not(.is-shown)[data-anim="blur"]       { filter: blur(24px); scale: 1.08; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="wipe"], [data-step]:not(.is-shown)[data-anim="wipe"]       { clip-path: inset(0 100% 0 0); opacity: 1; }
+:is(.slide:not(.is-active), [data-step]:not(.is-shown)) [data-anim="track-in"], [data-step]:not(.is-shown)[data-anim="track-in"]   { letter-spacing: .5em; filter: blur(8px); }
+/* 더 튀는 버전: data-spring="bounce" | "wobble" */
+[data-anim][data-spring="bounce"] { --spring: var(--bounce); }
+[data-anim][data-spring="wobble"] { --spring: var(--wobble); --d-bounce: 1.4s; }
+.slide:not(.is-active) [data-anim="wipe"] { transition-delay: 0ms; }
+
+/* 단어/글자 단위 등장: data-split="words|chars" + data-anim (deck.js가 span으로 쪼갬) */
+.split-unit { display: inline-block; white-space: pre; }
+
+/* ── 마우스 반응 ── */
+[data-tilt] { transition: transform .8s var(--spring); transform-style: preserve-3d; will-change: transform; }
+[data-magnet] { transition: translate .7s var(--spring); }
+[data-press] { transition: scale .5s var(--spring); cursor: pointer; }
+[data-press]:active { scale: .94; transition-duration: .12s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+}

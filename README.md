@@ -6,7 +6,7 @@ NOCTA 디자인 시스템으로 1920×1080 인터랙티브 HTML 발표자료를 
 - `<ds-folder>` — 마우스에 반응하는 유리 폴더 (Figma 원본 모션)
 - `<ds-lens>` — 가장자리 Glass 굴절·반사·색 분산 (녹화 실측 곡선)
 - 사용법 요약: [`plugins/nocta-deck/skills/nocta-deck/system/DESIGN.md`](plugins/nocta-deck/skills/nocta-deck/system/DESIGN.md)
-- 견본 덱: [`examples/demo.html`](examples/demo.html)
+- 견본: [`examples/demo.html`](examples/demo.html) (시스템 데모) · [`examples/glass-folder/`](examples/glass-folder/index.html) (Figma Glass Folder 재현) · [`examples/show-carousel/`](examples/show-carousel/index.html) (Figma 캐러셀 + Glass 굴절)
 
 ## 새 컴퓨터(맥·윈도우)에 설치
 

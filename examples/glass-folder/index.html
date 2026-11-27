@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Glass Folder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<!-- Figma Hand / Saans Mono는 웹폰트가 없어서, 로컬에 설치돼 있으면 그걸 쓰고 아니면 Shantell Sans Italic / DM Mono로 대체
+     (Shantell Sans Bold Italic은 "Memories" 폭 264px / 원본 ≈270px로 가장 근접) -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Inter:wght@400;600&family=Shantell+Sans:ital,wght@1,700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Figma 모션 데이터에서 그대로 가져온 값 (6.4s 루프 기준) */
+    --ease-pop: cubic-bezier(0.45, 1.45, 0.8, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body { overflow: hidden; }
+
+  .viewport {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+  }
+  .stage-box { position: relative; }
+  /* 1080×1080 Figma 프레임을 그대로 두고 화면에 맞게 scale */
+  .stage {
+    position: absolute; left: 0; top: 0;
+    width: 1080px; height: 1080px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    background: #fff;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (pointer: fine) { .stage { cursor: none; } }
+  .stage * { pointer-events: none; }
+  .stage .hit { pointer-events: auto; }
+
+  /* ── Folder (1:80) ── */
+  .folder {
+    position: absolute;
+    width: 705.34px; height: 676.297px;
+    left: calc(540px - 352.67px); top: calc(540px - 338.1485px);
+    filter:
+      drop-shadow(0 99.577px 30.081px rgba(13,13,13,0.01))
+      drop-shadow(0 43.565px 21.783px rgba(13,13,13,0.02))
+      drop-shadow(0 10.373px 12.447px rgba(13,13,13,0.02));
+  }
+  .back-panel {
+    position: absolute; left: 0; top: 146.08px;
+    width: 705.34px; height: 530.221px;
+  }
+  .back-panel img { position: absolute; left: -1.037px; top: -1.037px; width: 707.415px; height: 532.295px; display: block; }
+
+  /* ── Files (1:82 ~ 1:89) ── */
+  .files-clip {
+    position: absolute; left: -207.45px; top: -414.91px;
+    width: 1120.246px; height: 1070.458px;
+    overflow: clip;
+  }
+  .file {
+    position: absolute;
+    width: 564.272px; height: 381.714px;
+    border-radius: 33.192px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    translate: 0px 0px; rotate: 0deg;
+    will-change: translate, rotate;
+    font-family: "Inter", system-ui, sans-serif;
+    line-height: normal;
+  }
+  .file img { position: absolute; left: 0; width: 100%; max-width: none; display: block; }
+  .file p { position: absolute; margin: 0; white-space: nowrap; }
+  .file .name { left: 29.04px; top: 22.83px; font-weight: 600; font-size: 25.932px; color: #fafafa; }
+  .file .meta { top: 26.98px; font-weight: 400; font-size: 20.745px; color: rgba(250,250,250,0.66); }
+
+  .file-1 { left: 277.99px; top: 668px; }
+  .file-1 img { height: 184.78%; top: -84.14%; }
+  .file-1 .meta { left: 404.53px; }
+
+  .file-2 { left: 284.21px; top: 699.12px; }
+  .file-2 img { height: 110.87%; top: -24.07%; }
+  .file-2 .meta { left: 433.58px; top: 26.97px; }
+
+  .file-3 { left: 269.69px; top: 730.25px; }
+  .file-3 img { top: 0; height: 100%; object-fit: cover; }
+  .file-3 .name { color: #fff; top: 22.81px; text-transform: capitalize; }
+  .file-3 .meta { left: 468.84px; top: 26.96px; color: rgba(255,255,255,0.5); }
+
+  /* ── Front Glass (1:92): rotateX(-26deg), origin bottom, perspective 없음 → 세로 cos(26°) 압축 ── */
+  .front-glass {
+    position: absolute; left: 0; bottom: 0;
+    width: 705.34px; height: 410.757px;
+    transform-origin: 50% 100%;
+    transform: rotateX(-26deg);
+  }
+  .front-glass .blur {
+    position: absolute; inset: 0;
+    -webkit-backdrop-filter: blur(10.37px);
+    backdrop-filter: blur(10.37px);
+    clip-path: path("M0 45.6397C0 20.4341 20.4341 0 45.6397 0H244.795C298.732 0 302.881 66.385 356.819 66.385H659.701C684.906 66.385 705.34 86.8191 705.34 112.025V365.117C705.34 390.323 684.906 410.757 659.701 410.757H45.6397C20.4341 410.757 0 390.323 0 365.117V45.6397Z");
+  }
+  .front-glass svg { position: absolute; left: 0; top: 0; overflow: visible; }
+
+  /* ── Label (1:93) ── */
+  .label {
+    position: absolute; left: 45.64px; top: 526.93px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4.149px;
+    white-space: nowrap; line-height: normal;
+  }
+  .label p { margin: 0; }
+  .label .title {
+    font-family: "Figma Hand", "Shantell Sans", cursive; font-weight: 700; font-style: italic;
+    font-size: 49.789px; letter-spacing: 0.9958px; color: #4a4142;
+    text-transform: capitalize;
+  }
+  .label .years {
+    font-family: "Saans Mono", "Saans Mono TRIAL", "DM Mono", ui-monospace, monospace;
+    font-size: 29.043px; letter-spacing: 1.4522px; color: rgba(20,20,22,0.49);
+  }
+
+  /* ── Add Key stickers (1:96) ── */
+  .add-key { position: absolute; left: 539.38px; top: 510.33px; width: 120.323px; height: 120.323px; }
+  .rot { position: absolute; display: flex; align-items: center; justify-content: center; }
+  .rot > div { flex: none; position: relative; }
+  .crop { overflow: hidden; }
+  .crop img, .cover img { position: absolute; max-width: none; display: block; }
+
+  .star-outline { left: -71.03px; top: -155.8px; width: 215.794px; height: 214.126px; }
+  .star-outline > div { width: 161.285px; height: 157.346px; transform: rotate(27.57deg); }
+  .star-outline img { position: absolute; left: 6%; top: 3.76%; right: 6%; bottom: 11.88%; width: 88%; height: 84.36%; }
+
+  .star { left: -63.8px; top: -152.87px; width: 205.663px; height: 201.666px; }
+  .star > div { width: 155.66px; height: 146.227px; transform: rotate(27.57deg); }
+  .star img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  .mushroom { left: -196.12px; top: -80.58px; width: 165.545px; height: 164.167px; }
+  .mushroom > div { width: 148.858px; height: 147.278px; transform: rotate(-6.93deg); }
+  .mushroom img { left: -8.74%; top: -9.37%; width: 117.49%; height: 118.75%; }
+
+  .nineties { left: -84.41px; top: -23.38px; width: 184.6px; height: 161.027px; }
+  .nineties > div { width: 157.771px; height: 124.433px; transform: rotate(-15deg); }
+  .nineties img { left: 0; top: -13.75%; width: 100%; height: 126.79%; }
+
+  /* ── 인터랙션 히트 영역 = 폴더 바운딩 박스 ── */
+  .hit {
+    position: absolute;
+    left: calc(540px - 352.67px); top: calc(540px - 338.1485px);
+    width: 705.34px; height: 676.297px;
+    background: none; border: 0; padding: 0; margin: 0;
+    border-radius: 46px;
+    cursor: inherit;
+  }
+  .hit:focus-visible { outline: 4px solid #4a4142; outline-offset: 8px; }
+
+  /* ── Click pulse (1:103) ── */
+  .pulse {
+    position: absolute; left: 566.4px; top: 553.86px;
+    width: 132px; height: 132px;
+    opacity: 0; scale: 0.3;
+    transform-origin: 50% 50%;
+  }
+  .pulse svg { display: block; overflow: visible; }
+
+  /* ── Mouse cursor (1:104) ──
+     Figma: 54×66, -15° 회전, 원점(11.11%, 6.82%) = 커서 끝점(6, 4.5).
+     끝점이 (1132.96, 900.77)에 오도록 배치하고, translate는 화면 좌표계에서 적용. */
+  .cursor {
+    position: absolute; left: 1126.96px; top: 896.27px;
+    width: 54px; height: 66px;
+    translate: 0px 0px;
+    will-change: translate;
+  }
+  .cursor .body {
+    width: 54px; height: 66px;
+    transform-origin: 6px 4.5px;
+    transform: rotate(-15deg);
+    scale: 1;
+  }
+  .cursor img { display: block; width: 54px; height: 66px; }
+  .cursor.hidden { visibility: hidden; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage-box" id="stageBox">
+    <div class="stage" id="stage">
+
+      <div class="folder">
+        <div class="back-panel"><img src="assets/back-panel.svg" alt="" /></div>
+
+        <div class="files-clip">
+          <div class="file file-1" data-file>
+            <img src="assets/file1.png" alt="" />
+            <p class="name">childhood</p>
+            <p class="meta">PNG · 4.8 MB</p>
+          </div>
+          <div class="file file-2" data-file>
+            <img src="assets/file2.png" alt="" />
+            <p class="name">shopping</p>
+            <p class="meta">24 images</p>
+          </div>
+          <div class="file file-3" data-file>
+            <img src="assets/file3.png" alt="" />
+            <p class="name">picnic</p>
+            <p class="meta">1.2 MB</p>
+          </div>
+        </div>
+
+        <div class="front-glass">
+          <div class="blur"></div>
+          <svg width="705.34" height="410.757" viewBox="0 0 705.34 410.757" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="fgFill" x1="352.67" y1="0" x2="352.67" y2="410.757" gradientUnits="userSpaceOnUse">
+                <stop stop-color="white" stop-opacity="0.16" />
+                <stop offset="0.42" stop-color="white" stop-opacity="0.5" />
+                <stop offset="1" stop-color="#FCFCFC" stop-opacity="0.93" />
+              </linearGradient>
+              <linearGradient id="fgStroke" x1="352.67" y1="0" x2="352.67" y2="410.757" gradientUnits="userSpaceOnUse">
+                <stop stop-color="white" stop-opacity="0.95" />
+                <stop offset="0.35" stop-color="white" stop-opacity="0.35" />
+                <stop offset="1" stop-color="white" stop-opacity="0.12" />
+              </linearGradient>
+            </defs>
+            <path d="M0 45.6397C0 20.4341 20.4341 0 45.6397 0H244.795C298.732 0 302.881 66.385 356.819 66.385H659.701C684.906 66.385 705.34 86.8191 705.34 112.025V365.117C705.34 390.323 684.906 410.757 659.701 410.757H45.6397C20.4341 410.757 0 390.323 0 365.117V45.6397Z" fill="url(#fgFill)" stroke="url(#fgStroke)" stroke-width="4.97887" />
+          </svg>
+        </div>
+
+        <div class="label">
+          <p class="title">memories</p>
+          <p class="years">1998-2026</p>
+        </div>
+
+        <div class="add-key">
+          <div class="rot star-outline"><div><img src="assets/star-outline.svg" alt="" /></div></div>
+          <div class="rot star"><div class="cover"><img src="assets/sticker-star.png" alt="" /></div></div>
+          <div class="rot mushroom"><div class="crop"><img src="assets/sticker-mushroom.png" alt="" /></div></div>
+          <div class="rot nineties"><div class="crop"><img src="assets/sticker-90s.png" alt="" /></div></div>
+        </div>
+      </div>
+
+      <button class="hit" id="hit" type="button" aria-pressed="false" aria-label="Memories 폴더 — 클릭해서 파일 펼치기"></button>
+
+      <div class="pulse" id="pulse">
+        <!-- Figma의 Click pulse 에셋은 viewBox(32)가 잘못 export돼 있어 원본 수치(132px, r63, stroke 6, white)로 다시 그림 -->
+        <svg width="132" height="132" viewBox="0 0 132 132" fill="none" aria-hidden="true">
+          <circle cx="66" cy="66" r="63" stroke="white" stroke-width="6" />
+        </svg>
+      </div>
+
+      <div class="cursor" id="cursor">
+        <div class="body" id="cursorBody"><img src="assets/mouse-cursor.svg" alt="" /></div>
+      </div>
+
+    </div>
+  </div>
+  <p class="sr-only" aria-live="polite" id="live"></p>
+</div>
+
+<script>
+(() => {
+  /* ───────── Figma motion data (get_motion_context, 6.4s loop) ───────── */
+  const LOOP = 6400;
+  const POP = 'cubic-bezier(0.45, 1.45, 0.8, 1)';
+  const STAGGER = 45;                 // 0.703% × 6.4s — File1 → File2 → File3
+  const DUR = { hover: 560, open: 630, idle: 586 };  // 8.75% / 9.844% / 9.16% × 6.4s
+
+  const POSE = {
+    idle:  [{ x: 0, y: 0, r: 0 },               { x: 0, y: 0, r: 0 },         { x: 0, y: 0, r: 0 }],
+    hover: [{ x: -16.596, y: -95.428, r: -1.4 }, { x: 0, y: -105.801, r: 0 },  { x: 16.596, y: -116.174, r: 1.4 }],
+    open:  [{ x: -82.981, y: -203.304, r: -5 },  { x: 0, y: -172.186, r: 0 },  { x: 82.981, y: -141.068, r: 5 }],
+  };
+  const CURSOR_TIP = { x: 1132.96, y: 900.77 };  // 원본 커서 끝점 (캔버스 좌표)
+
+  const stageBox = document.getElementById('stageBox');
+  const stage = document.getElementById('stage');
+  const hit = document.getElementById('hit');
+  const pulse = document.getElementById('pulse');
+  const cursor = document.getElementById('cursor');
+  const cursorBody = document.getElementById('cursorBody');
+  const live = document.getElementById('live');
+  const files = [...document.querySelectorAll('[data-file]')];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ───────── Fit 1080×1080 frame to viewport ───────── */
+  let scale = 1;
+  function fit() {
+    scale = Math.min(innerWidth, innerHeight) / 1080;
+    stageBox.style.width = stageBox.style.height = 1080 * scale + 'px';
+    stage.style.transform = `scale(${scale})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  const px = p => `${p.x}px ${p.y}px`;
+  const deg = p => `${p.r}deg`;
+
+  /* ───────── Demo: 원본 타임라인을 그대로 재생 ───────── */
+  let demo = [];
+  let demoTimer = 0;
+
+  function fileTrack(i) {
+    const s = i * 0.00703;
+    const t = [0, 0.11953 + s, 0.20703 + s, 0.32468 + s, 0.42312 + s, 0.57656 + s, 0.66816 + s, 1];
+    const seq = ['idle', 'idle', 'hover', 'hover', 'open', 'open', 'idle', 'idle'];
+    return t.map((offset, k) => ({
+      offset,
+      translate: px(POSE[seq[k]][i]),
+      rotate: deg(POSE[seq[k]][i]),
+      easing: (k === 1 || k === 3 || k === 5) ? POP : 'linear',
+    }));
+  }
+
+  function startDemo() {
+    if (reduceMotion || demo.length) return;
+    clearTimeout(demoTimer);
+    state = 'idle';
+    const opts = { duration: LOOP, iterations: Infinity };
+    files.forEach((el, i) => {
+      el.getAnimations().forEach(a => a.cancel());
+      el.style.translate = '0px 0px'; el.style.rotate = '0deg';
+      demo.push(el.animate(fileTrack(i), opts));
+    });
+    cursor.classList.remove('hidden');
+    cursor.style.translate = '0px 0px';
+    cursorBody.style.scale = '1';
+    demo.push(cursor.animate([
+      { offset: 0,       translate: '0px 0px' },
+      { offset: 0.05469, translate: '0px 0px', easing: 'ease-out' },
+      { offset: 0.18438, translate: '-487.5px -277.5px' },
+      { offset: 0.52468, translate: '-487.5px -277.5px', easing: 'ease-in' },
+      { offset: 0.65593, translate: '22.5px 54px' },
+      { offset: 1,       translate: '22.5px 54px' },
+    ], opts));
+    demo.push(cursorBody.animate([
+      { offset: 0,       scale: 1 },
+      { offset: 0.32468, scale: 1, easing: 'ease-out' },
+      { offset: 0.33718, scale: 0.86, easing: POP },
+      { offset: 0.36531, scale: 1 },
+      { offset: 1,       scale: 1 },
+    ], opts));
+    pulse.style.left = '566.4px'; pulse.style.top = '553.86px';
+    demo.push(pulse.animate([
+      { offset: 0,       opacity: 0 },
+      { offset: 0.32468, opacity: 0, easing: 'ease-out' },
+      { offset: 0.33406, opacity: 0.85, easing: 'ease-out' },
+      { offset: 0.40281, opacity: 0 },
+      { offset: 1,       opacity: 0 },
+    ], opts));
+    demo.push(pulse.animate([
+      { offset: 0,       scale: 0.3 },
+      { offset: 0.32468, scale: 0.3, easing: 'ease-out' },
+      { offset: 0.40281, scale: 1.65 },
+      { offset: 1,       scale: 1.65 },
+    ], opts));
+  }
+
+  function stopDemo() {
+    if (!demo.length) return;
+    // 현재 프레임 값을 고정한 뒤 데모 해제 → 끊김 없이 인터랙션으로 이어짐
+    files.forEach(el => {
+      const cs = getComputedStyle(el);
+      el.style.translate = cs.translate === 'none' ? '0px 0px' : cs.translate;
+      el.style.rotate = cs.rotate === 'none' ? '0deg' : cs.rotate;
+    });
+    demo.forEach(a => a.cancel());
+    demo = [];
+    state = null;
+    goTo('idle');
+  }
+
+  function scheduleDemo(delay = 2500) {
+    clearTimeout(demoTimer);
+    if (reduceMotion) return;
+    demoTimer = setTimeout(() => { if (state === 'idle' && !pointerInside) startDemo(); }, delay);
+  }
+
+  /* ───────── Interactive state machine ───────── */
+  let state = 'idle';
+
+  function goTo(next) {
+    if (next === state) return;
+    state = next;
+    hit.setAttribute('aria-pressed', String(next === 'open'));
+    files.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      const from = { translate: cs.translate === 'none' ? '0px 0px' : cs.translate,
+                     rotate: cs.rotate === 'none' ? '0deg' : cs.rotate };
+      el.getAnimations().forEach(a => a.cancel());
+      const to = { translate: px(POSE[next][i]), rotate: deg(POSE[next][i]) };
+      el.style.translate = to.translate; el.style.rotate = to.rotate;
+      if (reduceMotion) return;
+      el.animate([from, to], {
+        duration: DUR[next], delay: i * STAGGER, easing: POP, fill: 'backwards',
+      });
+    });
+  }
+
+  function firePulse(x, y) {
+    pulse.getAnimations().forEach(a => a.cancel());
+    pulse.style.left = (x - 66) + 'px'; pulse.style.top = (y - 66) + 'px';
+    if (reduceMotion) return;
+    // opacity: 0 → .85 (60ms, ease-out) → 0 (440ms, ease-out) / scale: .3 → 1.65 (500ms, ease-out)
+    pulse.animate([
+      { offset: 0, opacity: 0, easing: 'ease-out' },
+      { offset: 0.12, opacity: 0.85, easing: 'ease-out' },
+      { offset: 1, opacity: 0 },
+    ], { duration: 500 });
+    pulse.animate([{ scale: 0.3 }, { scale: 1.65 }], { duration: 500, easing: 'ease-out' });
+  }
+
+  let pressAt = 0, releaseTimer = 0;
+  function press() {
+    clearTimeout(releaseTimer);
+    pressAt = performance.now();
+    const cur = getComputedStyle(cursorBody).scale;
+    cursorBody.getAnimations().forEach(a => a.cancel());
+    cursorBody.style.scale = '0.86';
+    if (!reduceMotion) cursorBody.animate([{ scale: cur === 'none' ? 1 : cur }, { scale: 0.86 }], { duration: 80, easing: 'ease-out' });
+  }
+  function release() {
+    if (!pressAt) return;
+    const wait = Math.max(0, 80 - (performance.now() - pressAt));
+    pressAt = 0;
+    releaseTimer = setTimeout(() => {
+      cursorBody.getAnimations().forEach(a => a.cancel());
+      cursorBody.style.scale = '1';
+      if (!reduceMotion) cursorBody.animate([{ scale: 0.86 }, { scale: 1 }], { duration: 180, easing: POP });
+    }, wait);
+  }
+
+  /* ───────── Pointer wiring ───────── */
+  let pointerInside = false;
+  const toCanvas = e => {
+    const r = stage.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+  };
+  function moveCursor(e) {
+    if (e.pointerType === 'touch') { cursor.classList.add('hidden'); return; }
+    const p = toCanvas(e);
+    cursor.classList.remove('hidden');
+    cursor.style.translate = `${p.x - CURSOR_TIP.x}px ${p.y - CURSOR_TIP.y}px`;
+  }
+
+  stage.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    pointerInside = true; clearTimeout(demoTimer); stopDemo(); moveCursor(e);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    pointerInside = true; stopDemo(); moveCursor(e);
+  });
+  stage.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'touch') return;
+    pointerInside = false;
+    cursor.classList.add('hidden');
+    scheduleDemo();
+  });
+
+  hit.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'touch') return;
+    stopDemo(); goTo(state === 'open' ? 'open' : 'hover');
+  });
+  hit.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'touch') return;
+    goTo('idle');
+  });
+  let lastPointerDown = -1e9;
+  hit.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    lastPointerDown = performance.now();
+    clearTimeout(demoTimer);
+    stopDemo();
+    const p = toCanvas(e);
+    if (e.pointerType === 'touch') {
+      cursor.classList.add('hidden');
+      firePulse(p.x, p.y);
+      goTo(state === 'open' ? 'idle' : 'open');
+      if (state === 'idle') scheduleDemo(4000);
+      return;
+    }
+    press();
+    firePulse(p.x, p.y);
+    goTo(state === 'open' ? 'hover' : 'open');
+  });
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+
+  // 키보드: 포커스 = hover, Enter/Space = 열기/닫기
+  hit.addEventListener('focus', () => { if (!pointerInside) { stopDemo(); clearTimeout(demoTimer); goTo('hover'); } });
+  hit.addEventListener('blur', () => { if (!pointerInside) { goTo('idle'); scheduleDemo(); } });
+  hit.addEventListener('click', e => {
+    // 마우스/터치 클릭은 pointerdown에서 처리 — 키보드(Enter/Space)로 온 click만 여기서 처리
+    if (e.detail !== 0 || performance.now() - lastPointerDown < 600) return;
+    const r = hit.getBoundingClientRect();
+    firePulse((r.left + r.width / 2 - stage.getBoundingClientRect().left) / scale,
+              (r.top + r.height / 2 - stage.getBoundingClientRect().top) / scale);
+    goTo(state === 'open' ? 'hover' : 'open');
+    live.textContent = state === 'open' ? '파일이 펼쳐졌어요' : '파일이 접혔어요';
+  });
+
+  /* ───────── Boot ───────── */
+  if (reduceMotion) cursor.classList.add('hidden');
+  const imgs = [...document.images].map(img => img.decode ? img.decode().catch(() => {}) : null);
+  Promise.all([document.fonts.ready, ...imgs]).then(() => startDemo());
+})();
+</script>
+</body>
+</html>

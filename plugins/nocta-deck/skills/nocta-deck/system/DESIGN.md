@@ -11,6 +11,7 @@
 | `deck.js` | 화면 맞춤, 키보드/스와이프, 단계 등장, 순차 지연, tilt/magnet |
 | `components/ds-folder.js` | `<ds-folder>` 탄력 폴더 |
 | `components/ds-lens.js` | `<ds-lens>` 가장자리 Glass 굴절 |
+| `components/ds-nav.js` | `<ds-nav>` 내비게이션 글로우 카드 |
 | `templates/starter.html` | 새 덱 시작점 (`ds/` 경로 사용) |
 | `new-deck.js` | 새 덱 생성 `node new-deck.js <폴더> "제목"` · 시스템 갱신 `--update` |
 | `serve.js` | 미리보기 서버 `node serve.js <덱 폴더> 5181` |
@@ -68,6 +69,12 @@
 ```
 옵션: `edges="x|y|all"` `depth=80` `strength=100` `power=2.3` `splay=.63` `dispersion=.27` `light=-45` `light-intensity=.8`
 주의: 내용은 정적이거나 **CSS 애니메이션**이어야 굴절 띠에도 반영됨(JS로 움직이면 띠는 안 따라감).
+
+**`<ds-nav>`** — 원근 도로를 달리는 10초 내비 루프 (Figma "nav-glow" 카메라 곡선·화살표 전환 실측). 직진→우→직진→좌→직진→우
+```html
+<ds-nav eyebrow="Turn right onto" street="Neftchilar Ave" distance="350 m" style="width:640px"></ds-nav>
+```
+옵션: `color`(글로우, 기본 `#8C7BFF`) `speed`(배속) · 기본 560×678, 너비만 주면 비율 유지 · 슬라이드 들어올 때 처음부터 재생 · JS: `.play() .pause() .restart()`
 
 ## 규칙
 - 슬라이드 한 장에 메시지 하나. 제목은 `t-h1` 이하 2줄 이내.

@@ -9,6 +9,7 @@
 <script src="../plugins/nocta-deck/skills/nocta-deck/system/deck.js" defer></script>
 <script src="../plugins/nocta-deck/skills/nocta-deck/system/components/ds-folder.js" defer></script>
 <script src="../plugins/nocta-deck/skills/nocta-deck/system/components/ds-lens.js" defer></script>
+<script src="../plugins/nocta-deck/skills/nocta-deck/system/components/ds-nav.js" defer></script>
 <style>
   /* 데모 전용: 굴절 확인용 흐르는 사진 띠 */
   .reel { position: absolute; top: 50%; left: 0; display: flex; gap: 40px; translate: 0 -50%; animation: reel 18s linear infinite; }
@@ -123,6 +124,17 @@
   </section>
 
   <!-- 6. 마무리 -->
+  <section class="slide">
+    <div class="l-split is-wide-right">
+      <div class="stack">
+        <p class="t-eyebrow" data-anim="fade-up">Component</p>
+        <h2 class="t-h2" data-anim="fade-up">&lt;ds-nav&gt;</h2>
+        <p class="t-body" data-anim="fade-up">원근 도로를 따라 달리는 10초 내비게이션 루프</p>
+      </div>
+      <ds-nav style="width:640px" data-anim="pop" data-spring="bounce"></ds-nav>
+    </div>
+  </section>
+
   <section class="slide">
     <div class="bg-aurora"></div>
     <div class="l-center">

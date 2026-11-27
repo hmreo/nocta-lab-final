@@ -1,6 +1,6 @@
 {
   "name": "nocta-deck",
-  "version": "0.1.0",
-  "description": "NOCTA 디자인 시스템 — 1920×1080 인터랙티브 HTML 발표자료. 탄력 모션 프리셋, 유리 폴더(<ds-folder>), 가장자리 Glass 굴절(<ds-lens>).",
+  "version": "0.2.0",
+  "description": "NOCTA 디자인 시스템 — 1920×1080 인터랙티브 HTML 발표자료. 탄력 모션 프리셋, 유리 폴더(<ds-folder>), 가장자리 Glass 굴절(<ds-lens>), 내비 글로우(<ds-nav>).",
   "keywords": ["presentation", "slides", "html", "motion", "design-system"]
 }

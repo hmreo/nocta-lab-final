@@ -6,8 +6,8 @@
     {
       "name": "nocta-deck",
       "source": "./plugins/nocta-deck",
-      "description": "NOCTA 디자인 시스템 — 1920×1080 인터랙티브 HTML 발표자료 (탄력 모션, ds-folder, ds-lens)",
-      "version": "0.1.0"
+      "description": "NOCTA 디자인 시스템 — 1920×1080 인터랙티브 HTML 발표자료 (탄력 모션, ds-folder, ds-lens, ds-nav)",
+      "version": "0.2.0"
     }
   ]
 }

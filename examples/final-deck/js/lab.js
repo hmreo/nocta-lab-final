@@ -10,12 +10,13 @@
   }
 
   // ---- 점 필드: 각성도(arousal)에 따라 흔들림·깜빡임, 심박(bpm)마다 파동 -----------------
+  // opts: gap(격자 간격) size(도트 지름) off(첫 도트 위치) base(평상시 도트 밝기 배율 — 셰이더 배경이 있으면 0: 파동·반짝임만 그림)
   class Dots {
-    constructor(cv) {
+    constructor(cv, { gap = 26, size = 4.6, off = 0, base = 1, hot = .985 } = {}) {
       this.cv = cv; this.ctx = cv.getContext("2d");
       const dpr = Math.min(2, devicePixelRatio || 1);
       cv.width = 1920 * dpr; cv.height = 1080 * dpr; this.ctx.scale(dpr, dpr);
-      this.gap = 26; this.size = 4.6;            // 배경 도트 지름 (전부 같은 크기)
+      this.gap = gap; this.size = size; this.off0 = off; this.base = base; this.hotK = hot;   // 배경 도트 지름 (전부 같은 크기)
       this.center = [960, 540]; this.autoWave = true;
       this.spr = Object.fromEntries(Object.entries({ base: "#B4BEFF", lime: "#C8FF00", red: "#FF6E5A" }).map(([k, c]) => [k, Dots.sprite(c, dpr)]));
       this.cur = { arousal: .2, bpm: 72, tint: 0, scroll: 0, glow: .5 };
@@ -62,12 +63,12 @@
       const ctx = this.ctx, c = this.cur, gap = this.gap, t = (now - this.t0) / 1000;
       ctx.clearRect(0, 0, 1920, 1080);
       const off = ((c.scroll % gap) + gap) % gap, row0 = Math.floor(c.scroll / gap);
-      const jit = reduce ? 0 : c.arousal * 5;
+      const jit = reduce ? 0 : c.arousal * gap * .19;
       for (let r = -1; r < this.rows; r++) {
-        const y0 = r * gap - off, rr = r + row0;
+        const y0 = r * gap - off + this.off0, rr = r + row0;
         for (let q = 0; q < this.cols; q++) {
           const s = this.seed[((rr % 200) + 200) % 200 * this.cols + q] ?? .5;
-          let x = q * gap, y = y0;
+          let x = q * gap + this.off0, y = y0;
           if (jit) { x += Math.sin(t * (1 + s * 2.6) + s * 40) * jit * s; y += Math.cos(t * (.8 + s * 2.2) + s * 20) * jit * s; }   // 천천히 흔들림
           // 파동: 중심에서 퍼지는 고리
           let w = 0;
@@ -76,8 +77,9 @@
             w += Math.max(0, 1 - Math.abs(dist - rad) / 90) * Math.max(0, 1 - rad / 1500);
           }
           const flick = c.arousal > .3 && !reduce ? (Math.sin(t * 4.5 * s + s * 99) > .93 ? c.arousal : 0) : 0;
-          const a = .1 + s * .14 * c.glow + w * .6 + flick * .6;
-          const hot = s > .985 || flick > 0, D = this.size;
+          const a = (.1 + s * .14 * c.glow) * this.base + w * .6 + flick * .6;
+          const hot = s > this.hotK || flick > 0, D = this.size;
+          if (!hot && a < .02) continue;
           ctx.globalAlpha = Math.min(1, hot ? a + .25 : a);
           ctx.drawImage(hot ? (c.arousal > .5 ? this.spr.red : this.spr.lime) : this.spr.base, x - D / 2, y - D / 2, D, D);
         }

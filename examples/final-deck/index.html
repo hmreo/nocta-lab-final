@@ -11,12 +11,14 @@
 </head>
 <body>
 <div class="stage" id="stage">
+  <!-- 배경: Figma "Liquid Metal" 셰이더를 도트 무늬로 가림 (기제디 1209:19322) + 위에 심박 파동 도트 -->
+  <div class="liquid" id="liquid"></div>
   <canvas class="dots"></canvas>
 
   <!-- ===== 홈 ===== -->
   <div class="home" id="home">
     <div class="top"><img class="logo" src="assets/nocta-logo.png" alt="NOCTA LAB">
-      <button class="avatar" id="avatar" aria-label="멤버"><svg width="34" height="40" viewBox="0 0 34 40"><g fill="#fff"><circle cx="13" cy="5" r="3.4"/><circle cx="21" cy="5" r="3.4"/><circle cx="13" cy="13" r="3.4"/><circle cx="21" cy="13" r="3.4"/><circle cx="5" cy="25" r="3.4"/><circle cx="13" cy="25" r="3.4"/><circle cx="21" cy="25" r="3.4"/><circle cx="29" cy="25" r="3.4"/><circle cx="5" cy="33" r="3.4"/><circle cx="13" cy="33" r="3.4"/><circle cx="21" cy="33" r="3.4"/><circle cx="29" cy="33" r="3.4"/></g></svg></button></div>
+      <button class="avatar" id="avatar" aria-label="멤버"></button></div>
     <div class="grid" id="gTeam" style="top:162px"></div>
     <div class="grid" id="gItem" style="top:590px"></div>
   </div>
@@ -56,11 +58,13 @@
       </div>
       <img class="frame" src="assets/iphone-frame.png" alt="">
     </div>
-    <div class="hero-meter" id="heroMeter"><span class="k">HEART RATE</span><span class="n" id="hr">84</span><span class="k">BPM · AROUSAL ↑</span></div>
-    <div class="press" id="press">PRESS → TO SLEEP</div>
   </div>
+  <div class="night" id="night"></div>   <!-- 오프닝: 위에서부터 내려오는 어둠 -->
   <div class="black" id="black"></div>
   <img class="logo-img" id="logoImg" src="assets/nocta-logo.png" alt="NOCTA LAB">
+  <!-- 로고 전환용: 같은 PNG를 마크만 / 글자만 잘라 보여줌 -->
+  <img class="logo-mark" id="logoMark" src="assets/nocta-logo.png" alt="">
+  <img class="logo-text" id="logoText" src="assets/nocta-logo.png" alt="">
   <div class="tagline" id="tagline">Sleep by design.</div>
   <canvas class="fx" id="fx"></canvas>
 </div>
@@ -115,10 +119,8 @@
   </section>
   <!-- ▼ COR · 강현명 -->
   <section data-k="cor">
-    <div class="pane" style="display:grid; grid-template-columns:1.15fr .85fr; gap:60px; align-items:center"><div><p class="kicker" data-in>Item 01 · Body pillow · 강현명</p><h2 class="hx" data-in style="--i:1; font-size:120px">NOCTA <em>COR</em></h2><p class="sub" data-in style="--i:2">안고 눕기만 하면 심박·호흡을 읽어 동기화하고, 서서히 이끈다. 확인할 필요가 없는 수면.</p></div>
-      <div class="shot" data-in style="--i:2; height:520px; background:#141b57"><img src="assets/cor-a-render.jpg" alt="" style="object-fit:contain"></div></div>
-    <div class="pane"><p class="kicker" data-in>COR · Form factor</p><h2 class="hx" data-in style="--i:1">C형 vs <em>분절형 원통</em></h2>
-      <div class="cols two" style="margin-top:48px"><div class="shot" data-in style="--i:2; height:500px"><img src="assets/cor-a-life.jpg" alt=""></div><div class="shot" data-in style="--i:3; height:500px"><img src="assets/cor-b-life.jpg" alt=""></div></div></div>
+    <!-- COR 3D 뷰어 (강현명 · cor/ 폴더, 원본 nocta-cor). 창 전체를 채우고, 조작은 뷰어 아래 유리 패널에서 -->
+    <div class="pane is-full"><iframe class="viewer3d" data-src="cor/index.html?embed" title="NOCTA COR 3D 뷰어" allow="fullscreen"></iframe></div>
   </section>
   <!-- ▼ SONNO PRO · 권재현 -->
   <section data-k="sonno">
@@ -129,13 +131,14 @@
   </section>
   <!-- ▼ HYPNOS · 배상준 -->
   <section data-k="hypnos">
-    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><p class="kicker" data-in>Item 03 · All-in-one sleep system · 배상준</p><h2 class="hx" data-in style="--i:1; font-size:120px">HYP<em>NOS</em></h2><p class="sub" data-in style="--i:2">가습기 + 무드등 + 약 보관함을 하나로, 잠든 뒤엔 손댈 필요 없게.</p></div>
+    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><p class="kicker" data-in>Item 01 · All-in-one sleep system · 배상준</p><h2 class="hx" data-in style="--i:1; font-size:120px">HYP<em>NOS</em></h2><p class="sub" data-in style="--i:2">가습기 + 무드등 + 약 보관함을 하나로, 잠든 뒤엔 손댈 필요 없게.</p></div>
       <div class="shot" data-in style="--i:2; height:540px; background:#2a3268"><img src="assets/hypnos-3d.jpg" alt="" style="object-fit:contain"></div></div>
     <div class="pane"><p class="kicker" data-in>Hypnos · Design 1 / 2</p><h2 class="hx" data-in style="--i:1">단일 매스 vs <em>독립적인 볼륨</em></h2>
       <div class="cols two" style="margin-top:48px"><div class="shot" data-in style="--i:2; height:500px"><img src="assets/hypnos-a.jpg" alt=""></div><div class="shot" data-in style="--i:3; height:500px"><img src="assets/hypnos-b.jpg" alt=""></div></div></div>
   </section>
 </template>
 
+<script src="js/vendor/nocta-shader.js"></script>   <!-- js/shader-src 에서 빌드 (WebGPU) -->
 <script src="js/lab.js"></script>
 <script src="js/logo-data.js"></script>
 <script src="content.js"></script>

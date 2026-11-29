@@ -36,7 +36,7 @@ const G = {
     ":": [...Array.from({ length: 11 }, (_, r) => [0, r]), ...Array.from({ length: 11 }, (_, r) => [1, r])],
     o: [[2, 0], [2, 1], [3, 1], [3, 2], [4, 2], [4, 3], [5, 3], [5, 4]],
     O: [[9, 0], ...Array.from({ length: 10 }, (_, r) => [9, r + 1]), ...Array.from({ length: 11 }, (_, r) => [10, r]).slice(1),
-        [6, 4], [6, 5], [7, 5], [7, 6], [8, 6], [7, 7], [8, 7], [8, 8], [8, 9], [7, 9], [8, 10]],
+        [6, 4], [6, 5], [7, 5], [7, 6], [8, 6], [7, 7], [8, 7], [8, 8], [8, 9], [8, 10]],
   }),
   // WHY SLEEP — 점점 커지는 막대 (투자·성장)
   why: grid(15, 10, {
@@ -56,17 +56,19 @@ const G = {
       if (d1 < 5.2 && d2 > 4.4) (d2 > 5.6 ? m.O : m.o).push([c, r]); }
     return grid(12, 11, m); })(),
 };
+// 첫 번째 색 = 타일의 대표색 (타일은 이 한 색으로 빛남). 나머지는 타일을 열었을 때 창 배경에 섞임
 const AURA = {
-  why: ["#2bd4ff", "#3d5bff", "#9b6bff"], whynot: ["#ff5e9e", "#7b5cff", "#3d6bff"], brand: ["#a6d600", "#3d6bff", "#6a4cff"],
-  cor: ["#3ee6e0", "#3d6bff", "#8a5cff"], sonno: ["#9a5cff", "#ff4fb3", "#3d6bff"], hypnos: ["#6f8cff", "#b14cff", "#ff9d5c"],
+  why: ["#3d6bff", "#2bd4ff", "#9b6bff"], whynot: ["#ff5e9e", "#7b5cff", "#3d6bff"], brand: ["#a6d600", "#3d6bff", "#6a4cff"],
+  cor: ["#3ee6e0", "#3d6bff", "#8a5cff"], sonno: ["#9a5cff", "#ff4fb3", "#3d6bff"], hypnos: ["#ff9d5c", "#b14cff", "#6f8cff"],
 };
 const SECTIONS = [
-  { k: "why", row: "team", name: "WHY SLEEP", desc: "잠에 투자하는 사람들" },
-  { k: "whynot", row: "team", name: "WHY NOT", desc: "그런데도 못 자는 이유" },
-  { k: "brand", row: "team", name: "NOCTA LAB", desc: "Sleep by design." },
-  { k: "cor", row: "item", name: "COR", desc: "안고 눕기만 하면 SYNK" },
-  { k: "sonno", row: "item", name: "SONNO PRO", desc: "폰을 맡기고 잠드는 디톡스" },
-  { k: "hypnos", row: "item", name: "HYPNOS", desc: "가습 · 무드등 · 약함 올인원" },
+  // v = 타일 빛 구성: core(가운데 빛) ring(가장자리 링) bands(위아래 물결 띠) rise(아래에서 차오름) top(위에서 내려옴) sweep(대각 모서리)
+  { k: "why", row: "team", name: "WHY SLEEP", desc: "잠에 투자하는 사람들", v: "core" },
+  { k: "whynot", row: "team", name: "WHY NOT", desc: "그런데도 못 자는 이유", v: "ring" },
+  { k: "brand", row: "team", name: "NOCTA LAB", desc: "브랜딩 스토리", v: "bands" },
+  { k: "hypnos", row: "item", name: "HYPNOS", desc: "올인원 시스템", v: "rise" },
+  { k: "sonno", row: "item", name: "SONNO PRO", desc: "스마트폰 프리즌", v: "top" },
+  { k: "cor", row: "item", name: "COR", desc: "바디필로우", v: "sweep" },
 ];
 
 const NOTI = [

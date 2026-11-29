@@ -3,7 +3,14 @@
 (() => {
   const $ = s => document.querySelector(s), stage = $("#stage");
   Lab.fit(stage);
-  const dots = new Lab.Dots(stage.querySelector(".dots"));
+  // 배경: Figma "Liquid Metal" 셰이더(도트 마스크) + 같은 12px 격자 위 심박 파동. WebGPU가 없으면 도트만으로 그린다
+  const useShader = !!(window.NoctaShader && NoctaShader.supported);
+  const dots = new Lab.Dots(stage.querySelector(".dots"), { gap: 12, size: 3.2, off: 6, base: useShader ? 0 : .8, hot: .997 });
+  dots.autoWave = false;   // 배경엔 퍼지는 파동 없이 셰이더의 유기적인 흐름만
+  const hexC = h => ({ r: parseInt(h.slice(1, 3), 16) / 255, g: parseInt(h.slice(3, 5), 16) / 255, b: parseInt(h.slice(5, 7), 16) / 255, a: 1 });
+  if (useShader) NoctaShader.mount(document.getElementById("liquid"), {   // 파라미터는 Figma 기제디 1209:19324 그대로, 색만 덱 팔레트(남색 → 라벤더)
+    bands: 1.2, definition: 6, frequency: 1.37, speed: .55, exposure: 1.41, saturation: 1.89, contrastAmt: 2.52, amplitude: .62, grain: .12, featureScale: .7, seed: 542,
+    color1: hexC("#070b33"), color2: hexC("#4b56c8"), color3: hexC("#9aa4ff"), color4: hexC("#c9cfff") });
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
   const sstep = (x, a, b) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
   const fitK = () => parseFloat(getComputedStyle(stage).getPropertyValue("--fit")) || 1;
@@ -22,18 +29,37 @@
     rows.forEach((row, y) => [...row].forEach((c, x) => {
       const cx = x * gap, cy = y * gap;
       if (c === "L") s += `<circle class="on" cx="${cx}" cy="${cy}" r="${R.L}" fill="#C8FF00" style="filter:drop-shadow(0 0 6px #C8FF00)"/>`;
-      else if (c === "O" || c === "o") s += `<circle class="on" style="--d:${(Math.random() * 4).toFixed(2)}s" cx="${cx}" cy="${cy}" r="${R[c]}" fill="#E9E8F6"/>`;
+      else if (c === "O" || c === "o") s += `<circle class="on" style="--d:${(x * .22 + y * .08).toFixed(2)}s" cx="${cx}" cy="${cy}" r="${R[c]}" fill="#E9E8F6"/>`;   // 왼쪽에서 오른쪽으로 지나가는 반짝임 물결
       else if (c === ":") s += `<circle cx="${cx}" cy="${cy}" r="${R[":"]}" fill="#E9E8F6" opacity=".55"/>`;
-      else s += `<circle cx="${cx}" cy="${cy}" r="${R["."]}" fill="#E9E8F6" opacity=".14"/>`;
+      // "." (아주 흐린 격자 점)은 그리지 않음 — 타일 뒤 큰 로고가 깔끔하게
     }));
     return s + "</svg>";
   }
+  // 타일 색을 조금 차분하게: AURA 색을 남회색(#2a2f63) 쪽으로 30% 섞는다 (시트 배경도 같은 색을 써서 열릴 때 이어짐)
+  const mute = (h, t = .3) => { const n = parseInt(h.slice(1), 16), m = [42, 47, 99];
+    return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v + (m[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+  for (const k in AURA) AURA[k] = AURA[k].map(c => mute(c));
+  // 멤버 버튼(원형): 타일 글리프와 같은 도트 문법으로 그린 사람. 몸은 원 아래까지 내려가서 원의 곡선을 따라 잘림(일자로 끊기지 않음)
+  { const R = 36, IN = 29.5, G4 = 4.2;                                  // 버튼 반지름 · 도트가 들어가는 반지름 · 도트 간격
+    const head = (x, y) => Math.hypot(x, y + 9.5) - 9.4;               // 머리 (음수 = 안쪽)
+    const body = (x, y) => Math.hypot(x / 20.5, (y - 25.5) / 19) - 1;  // 어깨~몸 (아래로 열린 반원)
+    let s = `<svg width="${R * 2}" height="${R * 2}" viewBox="${-R} ${-R} ${R * 2} ${R * 2}">`;
+    for (let gy = -7; gy <= 7; gy++) for (let gx = -7; gx <= 7; gx++) {
+      const x = gx * G4, y = gy * G4 + 1.4;
+      if (Math.hypot(x, y) > IN) continue;                               // 원 밖 도트는 버림 → 몸 아래가 원을 따라 둥글게 끝남
+      const d = Math.min(head(x, y), y > 5 ? body(x, y) * 19.5 : 9);
+      if (d > .6) continue;
+      const edge = Math.hypot(x, y) > IN - 3.5;                          // 원 가장자리 쪽은 작게
+      s += `<circle class="on" style="--d:${((gx + 7) * .2 + (gy + 7) * .1).toFixed(2)}s" cx="${x}" cy="${y}" r="${d < -2.6 && !edge ? 1.75 : 1.25}" fill="#F2F3FF"/>`;
+    }
+    s += `<circle cx="${3 * G4}" cy="${-4 * G4 + 1.4}" r="1.9" fill="#C8FF00" style="filter:drop-shadow(0 0 3px #C8FF00)"/>`;   // 라임 포인트
+    document.getElementById("avatar").innerHTML = s + "</svg>"; }
   SECTIONS.forEach(s => { const [a, b, c] = AURA[s.k]; s.bg = `radial-gradient(70% 80% at 15% 110%, ${a}aa, transparent 60%), radial-gradient(60% 70% at 95% 100%, ${b}99, transparent 60%), radial-gradient(50% 50% at 60% 0%, ${c}55, transparent 70%), #0c0e34`; });
   const tpl = $("#pages").content;
   SECTIONS.forEach((s, i) => {
-    const [c1, c2, c3] = AURA[s.k];
-    const html = `<article class="tile" style="--tbg:${s.bg};--i:${i};--c1:${c1};--c2:${c2};--c3:${c3}" data-k="${s.k}"><div class="aura"><i></i><i></i><i></i></div><div class="fringe"><i></i><i></i></div><div class="frost"></div>
-      <span class="chk"></span><div class="gly">${glyph(G[s.k])}</div><div class="tx"><h3>${s.name}</h3><p>${s.desc}</p></div><span class="prog"><i></i></span></article>`;
+    const [c1] = AURA[s.k];   // 타일은 색 하나 (레퍼런스 위젯처럼 한 색의 유기적인 빛)
+    const html = `<article class="tile" style="--tbg:${s.bg};--i:${i};--c1:${c1}" data-k="${s.k}" data-v="${s.v || "ring"}"><div class="aura"><i></i><i></i><i></i><i></i></div><div class="core"></div><div class="frost"></div>
+      <span class="chk"></span><div class="gly">${glyph(G[s.k], { scale: 2.5 })}</div><div class="eblur"></div><div class="tx"><h3>${s.name}</h3><p>${s.desc}</p></div><span class="prog"><i></i></span></article>`;
     (s.row === "team" ? $("#gTeam") : $("#gItem")).insertAdjacentHTML("beforeend", html);
     s.pages = [...tpl.querySelector(`[data-k="${s.k}"]`).children];
   });
@@ -61,34 +87,74 @@
     for (const p of P) {
       if (p.t0 != null) { const u = clamp((now - p.t0) / p.dur, 0, 1), e = p.ease(u); p.x = lerp(p.fx, p.tx, e); p.y = lerp(p.fy, p.ty, e); p.a = lerp(p.fa, p.ta, u); p.s = lerp(p.fs, p.ts, u); if (u > .5) p.c = p.tc; }
       else if (p.vx != null) { p.x += p.vx; p.y += p.vy; p.vx *= .955; p.vy *= .955; }
+      if (p.fd) p.a = p.fa0 * Math.max(0, 1 - (now - p.fd) / 650);   // 실제 글리프로 넘겨줄 때 서서히 사라짐
       if (p.a <= .01) continue;
       ctx.globalAlpha = p.a; ctx.drawImage(spr(p.c), p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
     }
     ctx.globalAlpha = 1;
-    if (single) { const k = 1 + single.pulse * .8, d = DOT * 1.6 * k;
-      ctx.globalAlpha = .35 * single.pulse; ctx.drawImage(spr("#C8FF00"), 960 - d * 1.6, 540 - d * 1.6, d * 3.2, d * 3.2);
-      ctx.globalAlpha = 1; ctx.drawImage(spr("#C8FF00"), 960 - d / 2, 540 - d / 2, d, d); single.pulse *= .92; }
+    if (single) { const k = 1 + single.pulse * .8, d = (LOGO.limeS || DOT) * k;   // 박동이 잦아들면 로고 라임 점과 정확히 같은 크기·자리
+      if (single.on == null) single.on = 1; single.on = Math.min(1, single.on + .03);   // 처음엔 천천히 켜짐 (약 0.6초)
+      ctx.globalAlpha = .35 * single.pulse * single.on; ctx.drawImage(spr("#C8FF00"), 960 - d * 1.6, 540 - d * 1.6, d * 3.2, d * 3.2);
+      ctx.globalAlpha = single.on; ctx.drawImage(spr("#C8FF00"), 960 - d / 2, 540 - d / 2, d, d); single.pulse *= .92; }
     if (fxOn) requestAnimationFrame(fxLoop);
   }
   const fxStart = () => { if (!fxOn) { fxOn = true; requestAnimationFrame(fxLoop); } };
 
   // ---------- 로고 PNG → 도트 중심 좌표 (덩어리 찾기) ----------
-  const LOGO = { pts: null, box: null };
+  // LOGO.pts = 최종 자리(전체 로고가 화면 가운데, 라임 점 높이 = 540) · isMark = 초승달 마크 도트인지
+  // dx = 마크만 화면 가운데에 둘 때 옮기는 거리 (라임 점이 정확히 960,540) · cutX = 마크와 글자 경계
+  const LOGO = { pts: null, isMark: null, dx: 0, cutX: 0 };
   function readLogo() {
     const img = $("#logoImg"); if (!img.naturalWidth) return;
     const w = img.naturalWidth, h = img.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
+    // 가장자리 반투명 픽셀(ALPHA 미만)은 빼고 덩어리를 찾아야 붙어 있는 도트가 한 덩어리로 뭉개지지 않는다
+    const ALPHA = 215, GROW = 1.12;   // GROW: 빠진 가장자리만큼 점 지름 보정
     const x = c.getContext("2d"); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, w, h).data, seen = new Uint8Array(w * h), blobs = [];
     for (let i = 0; i < w * h; i++) {
-      if (seen[i] || d[i * 4 + 3] < 128) continue;
+      if (seen[i] || d[i * 4 + 3] < ALPHA) continue;
       const st = [i]; seen[i] = 1; let sx = 0, sy = 0, n = 0, r = 0, g = 0, b = 0;
       while (st.length) { const q = st.pop(), qx = q % w, qy = (q / w) | 0; sx += qx; sy += qy; n++; r += d[q * 4]; g += d[q * 4 + 1]; b += d[q * 4 + 2];
-        for (const nq of [q + 1, q - 1, q + w, q - w]) if (nq >= 0 && nq < w * h && !seen[nq] && d[nq * 4 + 3] >= 128 && Math.abs((nq % w) - qx) <= 1) { seen[nq] = 1; st.push(nq); } }
+        for (const nq of [q + 1, q - 1, q + w, q - w]) if (nq >= 0 && nq < w * h && !seen[nq] && d[nq * 4 + 3] >= ALPHA && Math.abs((nq % w) - qx) <= 1) { seen[nq] = 1; st.push(nq); } }
       if (n > 4) blobs.push({ x: sx / n, y: sy / n, n, c: `rgb(${(r / n) | 0},${(g / n) | 0},${(b / n) | 0})` });
     }
     const med = blobs.map(b => b.n).sort((a, b) => a - b)[blobs.length >> 1], diam = 2 * Math.sqrt(med / Math.PI);
-    const k = DOT / diam, W = w * k, H = h * k, ox = 960 - W / 2, oy = 470 - H / 2;   // 로고 도트 지름 = DOT
-    LOGO.pts = blobs.map(b => ({ x: ox + b.x * k, y: oy + b.y * k, c: b.c, s: 2 * Math.sqrt(b.n / Math.PI) * k }));
-    Object.assign(img.style, { left: ox + "px", top: oy + "px", width: W + "px", height: H + "px" });
+    // 라임 점 찾기 = 라임색 덩어리 중 가장 왼쪽 것 (달 안의 점. NOCTA 글자도 라임이라 '가장 라임다운 것'으로 고르면 N을 집는다)
+    const limeLike = b => { const [r, g, bl] = b.c.match(/\d+/g).map(Number); return g > 170 && bl < 120 && g - bl > 110; };
+    const lime = blobs.filter(limeLike).reduce((m, b) => b.x < m.x ? b : m);
+    // 마크와 글자의 경계 = 라임색 글자(NOCTA) 픽셀이 처음 나오는 x 에서 도트 반 칸 왼쪽
+    //   (덩어리 중심이 아니라 픽셀을 직접 훑어서, N 첫 획의 실제 왼쪽 가장자리를 찾음)
+    let firstLetter = w;
+    for (let x = Math.ceil(lime.x + diam * 1.5); x < w && firstLetter === w; x++) for (let y = 0; y < h; y++) {
+      const i = (y * w + x) * 4; if (d[i + 3] > 100 && d[i + 1] > 170 && d[i + 2] < 110 && d[i + 1] - d[i + 2] > 110) { firstLetter = x; break; } }
+    const cut = firstLetter - diam * .45;
+    const k = DOT / diam, W = w * k, H = h * k, ox = 960 - W / 2, oy = 540 - lime.y * k;   // 로고 도트 지름 = DOT, 라임 점 높이 = 화면 중심
+    LOGO.pts = blobs.map(b => ({ x: ox + b.x * k, y: oy + b.y * k, c: b.c, s: 2 * Math.sqrt(b.n / Math.PI) * k * GROW }));
+    LOGO.isMark = blobs.map(b => b.x < cut);
+    LOGO.dx = 960 - (ox + lime.x * k); LOGO.cutX = ox + cut * k;
+    LOGO.limeS = 2 * Math.sqrt(lime.n / Math.PI) * k * GROW;   // 로고 라임 점 지름 = 심박 점의 평상시 지름
+    const box = { left: ox + "px", top: oy + "px", width: W + "px", height: H + "px" };
+    Object.assign(img.style, box);
+    // 전환용 이미지 2장 (원본 PNG 그대로라 도트가 뭉개지지 않음): 마크만 / 글자만
+    for (const id of ["logoMark", "logoText"]) {
+      const el = $("#" + id); if (el.src !== img.src) el.src = img.src;   // 좌표를 잰 바로 그 이미지(logo-data.js)를 그대로 씀
+      Object.assign(el.style, box);
+      el.style.setProperty("--cut", (cut * k) + "px"); el.style.setProperty("--lx", (lime.x * k) + "px"); el.style.setProperty("--ly", (lime.y * k) + "px");
+      el.style.setProperty("--dx", LOGO.dx + "px"); el.style.setProperty("--r0", (LOGO.limeS / 2 + .5) + "px");
+      el.style.setProperty("--a0", (cut * k + LOGO.dx) + "px");   // 글자가 펼쳐지기 시작하는 곳 = 가운데 선 달의 오른쪽 가장자리
+    }
+    $("#tagline").style.top = (oy + H + 52) + "px";
+    // NOCTA LAB 타일 로고 = 실제 로고 PNG의 달 도트를 격자로 옮긴 것 (라임 점 위치까지 원본과 같음)
+    {
+      const mk = blobs.filter(b => b.x < cut), maxN = Math.max(...mk.map(b => b.n));
+      const big = mk.filter(b => b.n > maxN * .12);                       // 아주 작은 격자 점은 버림
+      const nn = big.map(a => Math.min(...big.filter(b => b !== a).map(b => Math.hypot(a.x - b.x, a.y - b.y)))).sort((a, b) => a - b);
+      const pitch = nn[nn.length >> 1], x0 = Math.min(...big.map(b => b.x)), y0 = Math.min(...big.map(b => b.y));
+      const cells = {}; let C = 0, Rw = 0;
+      big.forEach(b => { const c = Math.round((b.x - x0) / pitch), r = Math.round((b.y - y0) / pitch); C = Math.max(C, c); Rw = Math.max(Rw, r);
+        (cells[r] ||= {})[c] = b === lime ? "L" : b.n > maxN * .55 ? "O" : b.n > maxN * .28 ? "o" : ":"; });
+      G.brand = Array.from({ length: Rw + 1 }, (_, r) => Array.from({ length: C + 1 }, (_, c) => cells[r]?.[c] || " ").join(""));
+      const bt = tiles.find(t => t.dataset.k === "brand"); if (bt) bt.querySelector(".gly").innerHTML = glyph(G.brand, { scale: 2.5 });
+    }
   }
   (window.NOCTA_LOGO && ($("#logoImg").src = window.NOCTA_LOGO), $("#logoImg").complete) ? readLogo() : $("#logoImg").addEventListener("load", readLogo);
 
@@ -100,48 +166,60 @@
     const el = document.createElement("div"); el.className = "noti";
     el.innerHTML = `<span class="ic" style="background:${col}">${app[0]}</span><div class="tx"><b><span>${app} · ${ttl}</span><small>${mins}</small></b><p>${msg}</p></div>`;
     if (stack.children.length < 6) stack.prepend(el);
-    else { // 폰 밖으로 쏟아짐
-      el.classList.add("spill"); const side = Math.random() < .5;
-      el.style.left = (side ? 90 + Math.random() * 440 : 1260 + Math.random() * 440) + "px"; el.style.top = (70 + Math.random() * 880) + "px";
+    else { // 폰 밖으로 쏟아짐 — 뒤로 갈수록 점점 커져서 마지막엔 화면 전체를 덮는다
+      el.classList.add("spill");
+      const n = notiN - 6, g = Math.min(4.6, 1 + n * n * .012 + n * .06);
+      el.style.left = (Math.random() * 1920 - 197) + "px"; el.style.top = (Math.random() * 1080 - 40) + "px";
+      el.style.scale = g; el.style.zIndex = 11 + notiN;
       el.style.rotate = (Math.random() * 14 - 7) + "deg"; hero.appendChild(el);
     }
-    hrV = Math.min(118, hrV + 1.6); $("#hr").textContent = Math.round(hrV);
+    hrV = Math.min(118, hrV + 1.6);   // 심박은 숫자 대신 배경 파동으로만 느껴지게
     dots.set({ arousal: Math.min(1, .3 + notiN / 26), bpm: hrV });
-    $("#heroMeter").style.opacity = notiN > 2 ? 1 : 0;
   }
-  function resetHero() { stack.innerHTML = ""; hero.querySelectorAll(".spill").forEach(e => e.remove()); notiN = 0; hrV = 84; $("#hr").textContent = 84; }
+  // 알림이 다 쌓이면 키를 누르지 않아도 바로 클라이맥스로 (누르면 더 빨리 넘어감)
+  const AUTO_AT = 34;
   function attractLoop() {
     if (!attract) return;
-    if (notiN > 34) { resetHero(); loopT = setTimeout(attractLoop, 1400); return; }
-    pushNoti(); loopT = setTimeout(attractLoop, Math.max(170, 1100 - notiN * 42));
+    if (notiN >= AUTO_AT) { climax(); return; }
+    pushNoti(); loopT = setTimeout(attractLoop, Math.max(70, 520 - notiN * 22));
   }
 
   // ======================= 클라이맥스 =======================
   let phase = "hero", climaxing = false, skip = false;
-  const W8 = ms => wait(skip ? 0 : ms);
-  const beat = () => { single.pulse = 1; dots.wave(); const ring = document.createElement("div"); ring.className = "ring"; stage.appendChild(ring); setTimeout(() => ring.remove(), 2700); };
+  const SPEED = .65;   // 오프닝 전체 속도 (1 = 원래, 작을수록 빠름)
+  const W8 = ms => wait(skip ? 0 : ms * SPEED);
+  const beat = () => { single.pulse = 1; const ring = document.createElement("div"); ring.className = "ring"; stage.appendChild(ring); setTimeout(() => ring.remove(), 2700); };
   async function climax() {
     if (climaxing) { skip = true; return; } climaxing = true; attract = false; clearTimeout(loopT);
-    while (notiN < 22) pushNoti();
-    await W8(300);
-    // 1) 알림과 폰이 같은 크기의 점으로 부서진다
-    P = [];
-    [...hero.querySelectorAll(".noti"), $("#phone")].forEach(el => {
-      const r = rectOf(el), isPhone = el.id === "phone";
-      sampleRect(r, 20, isPhone ? "#8C96FF" : "#FFFFFF").forEach(q => {
-        const ang = Math.atan2(q.y - 540, q.x - 960) + (Math.random() - .5), sp = 3 + Math.random() * 12;
-        P.push({ x: q.x, y: q.y, c: Math.random() < .07 ? "#C8FF00" : q.c, s: DOT, a: .95, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp });
-      });
+    while (notiN < AUTO_AT) pushNoti();
+    await W8(150);
+    // 1) 어둠이 화면 가장자리에서 가운데 한 점으로 조여든다 — 어둠이 닿는 알림부터 흐려지며 가운데 쪽으로 살짝 끌려간다
+    dots.set({ arousal: .25, bpm: 90 });
+    const night = $("#night"), NIGHT = 1900 * SPEED, FADE = 700 * SPEED + 250, R0 = 1400, R1 = -240;
+    // 성능: 화면을 덮은 알림 30여 장이 각자 backdrop-filter(뒤 흐림)를 가진 채 겹쳐 움직이면 GPU가 매 프레임 화면 전체 블러를 장 수만큼 다시 계산해
+    //       프레임이 50~90ms로 끊긴다(측정: JS 0ms, 렌더 5ms, 나머지는 GPU 합성). 어두워지는 동안은 흐림을 끄고 불투명도·이동만 움직인다.
+    const rects = new Map([...hero.querySelectorAll(".spill"), $("#phone")].map(el => [el, rectOf(el)]));   // 레이아웃을 먼저 한 번에 읽음
+    hero.classList.add("sleeping");
+    night.style.transitionDuration = NIGHT + "ms"; night.classList.add("fall");
+    const ez = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // CSS cubic-bezier(.6,0,.4,1) 근사
+    const reach = d => { // 반지름이 d 에 닿는 시각(ms)
+      let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; (R0 + (R1 - R0) * ez(m) + 60 > d) ? lo = m : hi = m; } return lo * NIGHT; };
+    rects.forEach((r, el) => {
+      const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      const d = Math.hypot(cx - 960, cy - 540) + Math.min(r.w, r.h) * .25, k = 40 / (Math.hypot(cx - 960, cy - 540) || 1);
+      el.animate([                                           // 합성기만 쓰는 속성(불투명도·이동)만 → 큰 레이어를 다시 그리지 않음
+        { translate: "0 0", opacity: 1 },
+        { translate: `${(960 - cx) * k}px ${(540 - cy) * k}px`, opacity: 0 },
+      ], { duration: FADE, delay: Math.max(0, reach(d) - FADE * .4), easing: "cubic-bezier(.4,0,.7,1)", fill: "forwards" });
     });
-    hero.style.visibility = "hidden"; fxStart(); dots.set({ arousal: 1, bpm: 120, autoWave: false, center: [960, 540] });
+    // 2) 어둠이 다 모이는 지점(화면 가운데)에서 라임 점이 피어난다
+    await wait(skip ? 0 : NIGHT * .86);
+    single = { pulse: 1.2, on: 0 }; fxStart(); beat();
+    await wait(skip ? 0 : NIGHT * .14 + 60);
+    const blk = $("#black"); blk.style.transition = "none"; blk.style.opacity = 1; blk.offsetWidth; blk.style.transition = "";
+    hero.style.visibility = "hidden"; night.classList.remove("fall"); night.style.transitionDuration = "0ms"; P = [];
     await W8(700);
-    // 2) 한 점으로 빨려 들어가고, 세상이 꺼진다
-    $("#black").style.opacity = 1;
-    moveTo([{ x: 960, y: 540 }], { dur: 1100, spread: 400, ease: u => u * u * u });
-    P.forEach(p => { p.ta = 0; });
-    await W8(1500);
-    P = []; single = { pulse: 0 };
-    // 3) 심박 한 점 — 점·링·배경 파동이 모두 같은 중심(960,540), 점점 느려진다
+    // 3) 심박 한 점 — 점·링이 같은 중심(960,540), 점점 느려진다
     dots.set({ arousal: 0, bpm: 72, glow: .5 });
     const gaps = [200, 760, 890, 1050];
     for (let i = 0; i < gaps.length; i++) {
@@ -150,46 +228,50 @@
       if (i === 3) $("#black").style.opacity = 0;
     }
     await W8(450);
-    // 4) 점이 터지며 로고 PNG의 도트 자리로 — 다 모이면 실제 로고 이미지로 교체
-    single = null;
+    // 4) 심박 라임 점이 그 자리 그대로 로고의 라임 점이 되고, 그 둘레로 초승달이 천천히 번지듯 피어난다 (글자는 아직 없음)
     if (!LOGO.pts) readLogo();
-    P = LOGO.pts.map(() => ({ x: 960, y: 540, c: "#C8FF00", s: DOT, a: 1 }));
-    moveTo(LOGO.pts, { dur: 1400, order: (p, t) => Math.hypot(t.x - 960, t.y - 470) * .5 + Math.random() * 120 });
+    const mark = $("#logoMark"), text = $("#logoText");
+    mark.classList.add("on");
+    await W8(40); mark.classList.add("bloom");
     dots.set({ bpm: 60 });
-    await W8(1900);
-    $("#logoImg").style.opacity = 1; P.forEach(p => p.a = 0);   // 같은 자리 같은 크기 → 이음새 없이
+    await W8(2300); single = null;                 // 마크가 다 피어난 뒤 심박 점을 치움 (같은 자리·같은 크기라 이음새 없음)
+    // 5) 로고 전체(달 + 글자)가 함께 왼쪽으로 이동하고, 글자는 왼쪽(N)부터 차례로 생겨난다
+    mark.classList.add("glide"); text.classList.add("on", "glide", "grow");
+    await W8(2800);                                // 글자 생겨남(1.8s)이 끝난 다음 최종 로고로 교체
+    // 같은 자리 같은 이미지로 교체 — 전환용 이미지는 애니메이션 없이 즉시 치움 (안 그러면 달이 흐려지며 가운데로 되돌아가는 잔상이 남음)
+    $("#logoImg").style.transition = "none"; $("#logoImg").style.opacity = 1; $("#logoImg").offsetWidth; $("#logoImg").style.transition = "";
+    for (const el of [mark, text]) { el.style.transition = "none"; el.classList.remove("on", "bloom", "glide", "grow"); el.offsetWidth; el.style.transition = ""; }
     await W8(200);
     $("#tagline").style.opacity = 1;
-    await W8(1500);
-    // 5) 로고의 도트가 6개 타일의 글리프 도트 자리로 내려앉는다
+    await W8(1400);
+    // 6) 로고의 도트가 6개 타일의 글리프 도트 자리로 내려앉는다
     $("#tagline").style.opacity = 0;
     hero.classList.add("gone");
     const home = $("#home"); home.classList.add("birth", "show");   // 배치 계산을 위해 표시 (타일은 글리프 둘레로만 잘림)
     tiles.forEach(t => {
-      const tr = rectOf(t), gr = rectOf(t.querySelector(".gly svg")), pad = 18;
-      t.style.setProperty("--clip0", `inset(${gr.y - tr.y - pad}px ${tr.x + tr.w - gr.x - gr.w - pad}px ${tr.y + tr.h - gr.y - gr.h - pad}px ${gr.x - tr.x - pad}px round 36px)`);
+      t.style.setProperty("--clip0", "inset(36% 28% 36% 28% round 60px)");
       t.style.clipPath = "inset(50% 50% 50% 50% round 30px)";   // 처음엔 완전히 숨김
     });
     const targets = []; tiles.forEach((t, ti) => t.querySelectorAll(".gly circle.on").forEach(c => { const r = rectOf(c); targets.push({ x: r.x + r.w / 2, y: r.y + r.h / 2, s: r.w, c: c.getAttribute("fill"), ti }); }));
-    const logoP = LOGO.pts.map(q => ({ x: q.x, y: q.y, c: q.c, s: q.s, a: 1 }));
+    const logoP = LOGO.pts.map(q => ({ x: q.x, y: q.y, c: q.c, s: q.s, a: 0 }));
     P = logoP; $("#logoImg").style.opacity = 0;
     // 가까운 타일부터: 목표를 x 순서로 섞지 않고, 파티클도 x 순으로 짝지어 흐름이 엉키지 않게
     P.sort((a, b) => a.x - b.x); targets.sort((a, b) => (a.x + a.y * .3) - (b.x + b.y * .3));
     moveTo(targets, { dur: 1200, ease: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, order: (p, t) => t.ti * 90 + Math.random() * 150 });
+    P.forEach(p => { p.ta = .85; });   // 타일 뒤 로고가 처음엔 같은 밝기(.85)로 나타났다가 은은하게(.2) 가라앉는다
     await W8(1250);
-    // 6) 글리프 둘레의 유리 캡슐이 생기고 → 타일 전체로 부풀어 오른다 (타일마다 시차)
+    // 7) 글리프 둘레의 유리 캡슐이 생기고 → 타일 전체로 부풀어 오른다 (타일마다 시차)
     for (let ti = 0; ti < tiles.length; ti++) {
       const t = tiles[ti];
       setTimeout(() => {
         t.style.transition = "none"; t.style.clipPath = ""; t.offsetWidth; t.style.transition = "";   // --clip0 (캡슐) 상태
-        P.forEach((p, i) => { if (targets[i % targets.length].ti === ti) p.a = 0; });                // 같은 자리의 실제 글리프로 교체
+        P.forEach((p, i) => { if (targets[i % targets.length].ti === ti) { p.fd = performance.now(); p.fa0 = p.a; } });   // 같은 자리의 실제 글리프로 부드럽게 교체
         requestAnimationFrame(() => setTimeout(() => t.classList.add("born"), 140));
       }, skip ? 0 : ti * 110 + 300 * (ti % 3 === 0 ? 0 : .3));
     }
     await W8(700); home.classList.add("up");
-    await W8(900);
+    await W8(1500);
     fxOn = false; ctx.clearRect(0, 0, 1920, 1080); P = [];
-    dots.set({ autoWave: true });
     phase = "home"; climaxing = false; skip = false; go(0, true);
   }
 
@@ -201,7 +283,7 @@
   function geom(el) { const r = rectOf(el); return { t: r.y - INSET, l: r.x - INSET, r: 1920 - INSET - (r.x + r.w), b: 1080 - INSET - (r.y + r.h), ox: r.x - INSET + r.w / 2, oy: r.y - INSET + r.h / 2 }; }
   function render(p) {
     const g = SH.g, q = clamp(p, 0, 1), i = 1 - Math.min(p, 1), T = g.t * i, L = g.l * i, Rr = g.r * i, B = g.b * i;
-    Object.assign(sheet.style, { top: INSET + T + "px", left: INSET + L + "px", right: INSET + Rr + "px", bottom: INSET + B + "px", borderRadius: lerp(52, 64, sstep(q, 0, .9)) + "px", opacity: sstep(p, 0, .15) });
+    Object.assign(sheet.style, { top: INSET + T + "px", left: INSET + L + "px", right: INSET + Rr + "px", bottom: INSET + B + "px", borderRadius: lerp(92, 64, sstep(q, 0, .9)) + "px", opacity: sstep(p, 0, .15) });
     Object.assign(sc.style, { left: -L + "px", top: -T + "px", transformOrigin: `${g.ox}px ${g.oy}px`, transform: `scale(${lerp(.8, 1, p)})`, opacity: sstep(p, .3, .8) });
     if (SH.el) SH.el.style.opacity = 1 - sstep(p, 0, .15);
     homeEl.style.transform = q > .001 ? `scale(${1 - .05 * q})` : ""; dim.style.opacity = .6 * q;
@@ -282,10 +364,11 @@
     () => { if (phase === "home") { if (cur === 0) location.reload(); else go(cur - 1); } },
     { escape: () => { if (membersOn) return members(false); if (phase === "home" && SH.open >= 0) go(steps.findIndex(s => s.home === SH.open + 1)); }, m: () => phase === "home" && members() });
   stage.addEventListener("click", e => { if (phase === "hero") climax(); });
+  // 시트 안 뷰어(iframe)에 포커스가 있어도 → ← Esc 로 발표를 넘길 수 있게 (cor/index.html?embed 가 키를 보내 줌)
+  addEventListener("message", e => { if (e.data && e.data.nocta === "key") dispatchEvent(new KeyboardEvent("keydown", { key: e.data.key })); });
 
   dots.set({ arousal: .3, bpm: 84, glow: .5 });
-  $("#heroMeter").style.opacity = 0;
   if (location.hash === "#home") { hero.classList.add("gone"); homeEl.classList.add("show"); phase = "home"; go(0, true); }
-  else setTimeout(attractLoop, 600);
+  else setTimeout(attractLoop, 400);
   window.Main = { go, climax, steps, get phase() { return phase; } };
 })();

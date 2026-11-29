@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOCTA LAB COR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- 글꼴: NOCTA 디자인 시스템과 같음 (Poppins + Pretendard, 숫자·라벨은 DM Mono) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* NOCTA LAB COR 3D 뷰어 — 화면 장식은 NOCTA 디자인 시스템(최종발표 덱)에 맞춤. 3D 모델·재질·기능은 원본 그대로.
+   덱 안에 넣을 때: cor/index.html?embed  → 로고 숨김(시트 머리글과 겹치지 않게), 키 → 덱으로 전달 */
+:root{color-scheme:dark;--navy:#030622;--ink:#ECECE6;--ink-dim:rgba(236,236,230,.62);--ink-faint:rgba(236,236,230,.38);--lime:#C8FF00;--lav:#B4BEFF;
+  --f-sans:"Poppins","Pretendard Variable","Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;--f-mono:"DM Mono",ui-monospace,monospace;
+  --spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy);color:var(--ink);
+  font:15px/1.4 var(--f-sans);-webkit-font-smoothing:antialiased}
+#stage canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#stage canvas{z-index:1;touch-action:none}
+#stage{z-index:1}
+/* 모서리 측정 표시 — 라벤더로 아주 옅게 */
+.cross{display:none}   /* 덱 디자인 시스템에 없는 장식이라 숨김 */
+.cross::before,.cross::after{content:"";position:absolute;background:var(--lav)}
+.cross::before{left:8px;top:0;width:1px;height:18px}.cross::after{top:8px;left:0;height:1px;width:18px}
+.c1{right:28px;top:28px}.c2{left:28px;bottom:28px}.c3{right:28px;bottom:28px}
+.logo{position:fixed;left:clamp(16px,3vw,36px);top:clamp(14px,2.6vw,30px);width:clamp(170px,22vw,300px);height:auto;pointer-events:none;z-index:3}
+.embed .logo{display:none}
+/* 조작 패널 — 덱 타일과 같은 유리: 어두운 반투명 + 블러 + 우윳빛 안쪽 테두리 */
+.dock{position:fixed;left:50%;bottom:clamp(14px,3.2vh,34px);transform:translateX(-50%);z-index:3;
+  width:min(860px,calc(100% - 24px));padding:10px 22px;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),rgba(12,14,50,.62);border-radius:30px;
+  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),inset 0 0 10px 3px rgba(255,255,255,.12),inset 0 0 28px 8px rgba(225,230,255,.06),0 30px 70px -28px #000}
+.row{display:flex;align-items:center;gap:16px;min-height:50px}
+.row+.row{border-top:1px solid rgba(236,236,230,.08)}
+.row.two{justify-content:space-between;flex-wrap:wrap;gap:6px 24px}
+.grp{display:flex;align-items:center;gap:12px}
+.lbl{width:3.6em;flex:none;font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+.dock input[type=range]{flex:1;appearance:none;-webkit-appearance:none;height:40px;background:transparent;cursor:pointer;margin:0}
+.dock input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:rgba(236,236,230,.18)}
+.dock input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:rgba(236,236,230,.18)}
+.dock input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--lime);margin-top:-8.5px;box-shadow:0 0 0 4px rgba(200,255,0,.18),0 0 18px rgba(200,255,0,.55);transition:scale .4s var(--spring)}
+.dock input[type=range]:active::-webkit-slider-thumb{scale:1.2}
+.dock input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--lime)}
+.dock input:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:4px}
+.val{width:3.4em;text-align:right;font:500 15px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--lime)}
+.tog{display:flex;align-items:center;gap:9px;cursor:pointer;white-space:nowrap;min-height:40px;user-select:none;font-size:14px;color:var(--ink-dim)}
+.tog input{position:absolute;opacity:0}
+.sw{width:38px;height:22px;border-radius:11px;background:rgba(236,236,230,.16);position:relative;transition:background .3s;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .45s var(--spring)}
+.tog input:checked+.sw{background:var(--lime)}
+.tog input:checked+.sw::after{transform:translateX(16px);background:var(--navy)}
+.tog input:checked~*,.tog:has(input:checked){color:var(--ink)}
+.tog input:focus-visible+.sw{outline:2px solid var(--lime);outline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+/* 버튼 — 덱의 pill: 은은한 유리, 선택되면 라임 */
+.chips button,.seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;
+  font-size:13px;color:var(--ink-dim);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);
+  transition:background .2s,color .2s,box-shadow .2s,scale .45s var(--spring)}
+.chips button:hover,.seg button:hover{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(200,255,0,.45)}
+.chips button:active,.seg button:active{scale:.94}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--lime);color:var(--navy);box-shadow:0 0 18px -4px rgba(200,255,0,.7);font-weight:500}
+.chips button:focus-visible,.seg button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.chips button[hidden]{display:none}
+.chips i{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.seg{display:flex;gap:4px;flex:none;padding:3px;border-radius:999px;background:rgba(0,0,0,.18)}
+.seg button{padding:0 12px;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.04em;font-variant-numeric:tabular-nums;background:transparent;box-shadow:none}
+#loading{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font:500 12px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);pointer-events:none;text-align:center}
+#loading b{display:block;width:200px;height:3px;margin-top:14px;border-radius:3px;background:rgba(236,236,230,.12);overflow:hidden}
+#loading b i{display:block;height:100%;width:0;background:var(--lime);box-shadow:0 0 10px var(--lime);transition:width .3s}
+/* 패브릭 터치 발광 — Siri 빛: 흰 중심 + 시안·민트(위) · 핑크·마젠타(왼쪽 아래) · 블루(오른쪽)가 천천히 도는 부드러운 빛.
+   제품 위에 screen 으로 겹쳐서 천 안에서 빛이 나는 것처럼 보이게 함. 위치·크기는 패브릭의 화면 영역에 맞춤 */
+#glow{position:fixed;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:screen;border-radius:50%;filter:blur(26px)}
+#glow i{position:absolute;inset:-8%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.55) 32%,rgba(255,255,255,0) 62%),
+             conic-gradient(from 210deg,#ff5fc8,#c44dff,#5a6bff,#29c6ff,#2fe0c0,#7ff0d8,#ff9ad6,#ff5fc8);
+  -webkit-mask:radial-gradient(closest-side,#000 55%,transparent 100%);mask:radial-gradient(closest-side,#000 55%,transparent 100%);
+  animation:glowspin 6s linear infinite}
+@keyframes glowspin{to{rotate:360deg}}
+/* 자막 — 덱의 pill: 유리 + 상태 점 */
+#caption{position:fixed;left:50%;bottom:calc(clamp(14px,3.2vh,34px) + 190px);translate:-50% 12px;z-index:3;display:flex;align-items:center;gap:12px;
+  padding:12px 24px;border-radius:999px;opacity:0;pointer-events:none;white-space:nowrap;
+  font:500 18px/1 var(--f-sans);letter-spacing:-.01em;color:var(--ink);
+  background:rgba(12,14,50,.62);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),inset 0 0 10px 3px rgba(255,255,255,.12);transition:opacity .4s,translate .6s var(--spring)}
+#caption.on{opacity:1;translate:-50% 0}
+#caption .dot{width:10px;height:10px;border-radius:50%;background:var(--ink-faint)}
+#caption.heat .dot{background:#ff6a3d;box-shadow:0 0 12px #ff6a3d}
+#caption small{font:500 12px/1 var(--f-mono);letter-spacing:.14em;color:var(--ink-faint);margin-left:4px}
+#error{display:none;position:fixed;top:16px;right:16px;max-width:420px;z-index:4;background:rgba(60,0,20,.85);color:#ffd6dc;
+  border-radius:18px;padding:12px 16px;font-size:13px;white-space:pre-wrap;box-shadow:inset 0 0 0 1px #ff5c7a}
+@media (prefers-reduced-motion:reduce){.sw,.sw::after,.chips button,.seg button{transition:none}}
+@media (max-width:700px){.dock{padding:6px 14px}.row{flex-wrap:wrap;gap:6px 12px;padding:4px 0}.lbl{width:auto}.c1,.c2,.c3{display:none}}
+</style>
+
+<!-- Three.js 0.170.0 을 vendor/ 에 함께 넣어 인터넷 없이도 열림 (원본은 CDN 사용) -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+<script>
+  // ?embed : 덱(최종발표) 안에 들어갈 때 — 로고 숨김, 발표 이동 키는 덱으로 넘김
+  if (/[?&]embed\b/.test(location.search)) {
+    document.documentElement.classList.add('embed');
+    addEventListener('keydown', e => {
+      if (e.target.closest && e.target.closest('input,button')) return;   // 슬라이더·버튼 조작 키는 뷰어가 씀
+      if (['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', 'Escape', ' ', 'Enter', 'f', 'F'].includes(e.key)) {
+        e.preventDefault(); parent.postMessage({ nocta: 'key', key: e.key }, '*');
+      }
+    });
+  }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<i class="cross c1"></i><i class="cross c2"></i><i class="cross c3"></i>
+<img class="logo" src="logo.svg" alt="NOCTA LAB">
+<div class="dock">
+  <div class="row">
+    <input id="slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="신장">
+    <span class="val" id="tVal">0%</span>
+    <div class="seg" role="group" aria-label="조절 대상">
+      <button type="button" data-target="all" aria-pressed="true">전체</button><button type="button" data-target="mid" aria-pressed="false">가운데만</button><button type="button" data-target="ends" aria-pressed="false">양옆만</button>
+    </div>
+    <div class="seg" role="group" aria-label="모듈 수">
+      <button type="button" data-count="1" aria-pressed="true">×1</button><button type="button" data-count="2" aria-pressed="false">×2</button><button type="button" data-count="3" aria-pressed="false">×3</button>
+    </div>
+  </div>
+  <div class="row">
+    <span class="lbl">보기</span>
+    <label class="tog"><input type="checkbox" id="showPiston"><span class="sw"></span>피스톤</label>
+    <label class="tog"><input type="checkbox" id="showHeat"><span class="sw"></span>열선</label>
+    <label class="tog"><input type="checkbox" id="showFabric"><span class="sw"></span>패브릭</label>
+  </div>
+  <div class="row">
+    <span class="lbl">부품</span>
+    <div class="chips" role="group" aria-label="부품 확대">
+      <button type="button" data-focus="all" aria-pressed="true">전체</button>
+      <button type="button" data-focus="connector" aria-pressed="false">충전부/연결부</button>
+      <button type="button" data-focus="coil" aria-pressed="false">코일</button>
+      <button type="button" data-focus="haptic" aria-pressed="false">햅틱</button>
+      <button type="button" data-focus="sensor" aria-pressed="false">센서</button>
+      <button type="button" data-focus="gear" aria-pressed="false">기어</button>
+    </div>
+  </div>
+</div>
+<div id="loading">모델 불러오는 중<b><i id="bar"></i></b></div>
+<!-- 패브릭 터치 발광 (Siri 빛 레퍼런스) + 자막 -->
+<div id="glow" aria-hidden="true"><i></i></div>
+<div id="caption" role="status" aria-live="polite"><span class="dot"></span><span class="tx"></span></div>
+<div id="error"></div>
+
+<!-- =====================================================================
+     배경: 덱과 같은 Liquid Metal 도트 (마우스에 반응, 신장 값에 따라 흐름이 늘어남)
+     ===================================================================== -->
+<script>
+{
+  // 배경: 최종발표 덱과 같은 디자인 — Figma "Liquid Metal" 셰이더 수식으로 흐르는 띠를 만들고,
+  //       그 밝기를 12px 격자의 같은 크기 도트로만 보여줌 (남색 → 라벤더). 마우스 근처는 살짝 밝아짐.
+  // 화면에 직접 올리지 않고 3D 장면의 배경 텍스처로 들어감 (그래야 3D 물체 뒤에 그려지고 유리에 굴절되어 보임)
+  const cv = document.createElement('canvas');
+  const ctx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, S = 12, cols = 0, rows = 0, seeds = null;
+  const mouse = { x: -9999, y: -9999, k: 0, tk: 0 };
+  window.__stretch = 0;
+  window.__bg = { canvas: cv, version: 0 };
+
+  // 덱 배경 셰이더와 같은 4색 (color1~4) + 같은 파라미터
+  const PAL = [[7, 11, 51], [75, 86, 200], [154, 164, 255], [201, 207, 255]];
+  const P = { bands: 1.2, frequency: 1.37, speed: 0.55, amplitude: 0.62, featureScale: 0.7, seed: 542 };
+  const BUCKETS = 14;
+  const COL = Array.from({ length: BUCKETS }, (_, b) => {
+    const v = b / (BUCKETS - 1), f = Math.min(2.999, v * 3), i = Math.floor(f), t = f - i;
+    const c = PAL[i].map((x, k) => Math.round(x + (PAL[i + 1][k] - x) * t));
+    return `rgba(${c[0]},${c[1]},${c[2]},${(0.18 + 0.72 * Math.pow(v, 1.4)).toFixed(3)})`;
+  });
+
+  function hash(i, j) { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); }
+  function resize() {
+    W = Math.max(1, innerWidth); H = Math.max(1, innerHeight);
+    cv.width = W; cv.height = H;
+    S = Math.max(9, Math.min(14, W / 160));            // 덱 배경과 같은 12px 안팎 격자
+    cols = Math.ceil(W / S) + 1; rows = Math.ceil(H / S) + 1;
+    seeds = new Float32Array(cols * rows);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) seeds[j * cols + i] = hash(i, j);
+  }
+  addEventListener('resize', resize); resize();
+  addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.tk = 1; });
+  document.addEventListener('pointerleave', () => { mouse.tk = 0; });
+
+  // Liquid Metal 셰이더(fs_main)의 띠 계산을 그대로 옮김 → 0~1
+  const ANG = P.seed * 2.3999632, CA = Math.cos(ANG), SA = Math.sin(ANG);
+  function liquid(px, py, T, k) {
+    const aspect = W / H, x0 = (px / W * 2 - 1) * aspect * k, y0 = -(py / H * 2 - 1);
+    let qx = (CA * x0 + SA * y0) * P.featureScale, qy = (-SA * x0 + CA * y0) * P.featureScale;
+    let a = 0.883862, d = -1.968811;
+    for (let j = 2; j < 6; j++) {
+      const nx = qx + P.amplitude * Math.sin(qy * P.frequency * j + T + a + 0.185610 * j) / j;
+      const ny = qy + P.amplitude * Math.sin(qx * P.frequency * j + T + d + 0.435062 * j) / j;
+      qx = nx; qy = ny;
+      a += Math.cos(j + d * 1.2 + qx * 2 - T + 0.946699);
+      d += Math.sin(j * qy + a + 0.842443 + T + 0.186654);
+    }
+    const L = Math.hypot(qy + a * 0.2, qx + d * 0.2) * P.bands + 0.185610;
+    const v = ((0.5 + 0.5 * Math.sin(L + 1)) * 0.5 + (0.5 + 0.5 * Math.sin(L + 4)) + (0.5 + 0.5 * Math.sin(L + 9)) * 0.5) * 0.5;
+    return Math.min(1, Math.max(0, (v - 0.3) / 0.4));
+  }
+
+  let last = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden || now - last < 50) return;        // 20fps면 충분 (천천히 흐름)
+    last = now;
+    const T = reduce ? 0 : now * 0.001 * 0.3 * P.speed, st = window.__stretch || 0, k = 1 / (1 + st * 0.3);
+    mouse.k += (mouse.tk - mouse.k) * 0.15;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // 바탕: 덱 무대와 같은 남색 그라데이션
+    const bg = ctx.createRadialGradient(W / 2, 0, 0, W / 2, 0, Math.max(W, H) * 1.1);
+    bg.addColorStop(0, '#0b1250'); bg.addColorStop(.55, '#00062F'); bg.addColorStop(1, '#000214');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    const paths = Array.from({ length: BUCKETS }, () => new Path2D()), lime = new Path2D();
+    const R = Math.min(W, H) * 0.18, rad = Math.max(1.3, S * 0.135), o = S / 2;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = i * S + o, y = j * S + o, h = seeds[j * cols + i];
+      let v = liquid(x, y, T, k);
+      if (mouse.k > 0.01) { const dd = Math.hypot(x - mouse.x, y - mouse.y); if (dd < R) { const f = 1 - dd / R; v += f * f * 0.3 * mouse.k; } }
+      if (h > 0.9975) { lime.moveTo(x + rad, y); lime.arc(x, y, rad, 0, Math.PI * 2); continue; }   // 드문 라임 반짝임
+      const b = Math.min(BUCKETS - 1, Math.max(0, Math.round(v * (BUCKETS - 1))));
+      paths[b].moveTo(x + rad, y); paths[b].arc(x, y, rad, 0, Math.PI * 2);
+    }
+    for (let b = 0; b < BUCKETS; b++) { ctx.fillStyle = COL[b]; ctx.fill(paths[b]); }
+    ctx.fillStyle = 'rgba(200,255,0,.55)'; ctx.fill(lime);
+    // 가장자리를 살짝 어둡게 (제품에 시선)
+    const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.78);
+    g.addColorStop(0, 'rgba(0,2,20,0)'); g.addColorStop(1, 'rgba(0,2,20,0.7)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    window.__bg.version++;
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+
+<!-- =====================================================================
+     3D
+     ===================================================================== -->
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* =====================================================================
+   ★ 설정
+   ===================================================================== */
+const CONFIG = {
+  MODEL_URL: 'model.glb',            // 같은 폴더의 모델 파일
+  DISPLAY_AXIS: [1, 0, 0],            // 화면에서 피스톤이 나오는 방향 (왼쪽 → 오른쪽)
+  MAX_STRETCH: 0.5,                   // 슬라이더 끝(100%)에서의 신장 정도 (1 = 원래 최대)
+  FROM_CENTER: true,                  // true: 제품 가운데 기준으로 양쪽으로 늘어남 / false: 충전부 쪽 고정
+
+  // ★ 부품: role 'fixed' = 실린더와 함께 고정 / 'moving' = 피스톤과 함께 이동
+  //         focus = 확대 버튼으로 찾아가는 부품 묶음
+  //   여기 없는 이름(PCB 부품)은 'moving', 이름 없는 부품은 코일로 처리
+  PARTS: {
+    'Cylinder': { role: 'fixed',  mat: 'glassCylinder' },
+    'Piston':   { role: 'moving', mat: 'glassPiston' },
+    '충전부':   { role: 'fixed',  mat: 'chrome', focus: 'charge' },
+    '연결부':   { role: 'moving', mat: 'chrome', focus: 'link' },
+    '기계1':    { role: 'moving', mat: 'aluminum', focus: 'coil' },
+    '기계2':    { role: 'moving', mat: 'steel',  focus: 'haptic' },
+    '기계3':    { role: 'moving', mat: 'keep',   focus: 'sensor' },   // 파일의 빨강·파랑 유지
+    '기계4':    { role: 'fixed',  mat: 'gearbox', focus: 'gear' },
+  },
+
+  // ★ 외피: 양 끝 컬러 → 가운데 흰색
+  //   EDGE: 양 끝에서 컬러가 흰색으로 바뀌는 구간 (외피 길이 대비)
+  SKIN: { COLOR_MID: '#f2f5f3', EDGE: 0.38, TRANSMISSION: 0.55, ROUGHNESS: 0.55 },
+
+  // ★ 컬러 (민트 단일). END: 외피 양 끝 / CYL: 실린더 끝 옅은 색 / PISTON: 피스톤 유리 색
+  THEMES: {
+    mint: { END: '#22d3c5', CYL: '#c8f4ef', PISTON: '#dcf9f5' },
+  },
+
+  // ★ 열선: 켜면 외피가 서서히 붉어짐 (SECONDS: 완전히 붉어지는 데 걸리는 시간)
+  HEAT: { COLOR: '#ff4a1c', AMOUNT: 0.72, SECONDS: 2.0 },
+
+  // ★ 실린더·피스톤 (frosted glass)
+  GLASS: { ROUGHNESS: 0.14, FOCUS_ROUGHNESS: 0.02, CYLINDER_START: '#ffffff', GRADIENT_FROM: 0.35, GRADIENT_TO: 1.0, PISTON_TRANSMISSION: 0.84 },
+  //   PISTON_TRANSMISSION: 피스톤 유리 투명도 (1 = 완전 투명, 원본 1 → 살짝 덜 투명하게 0.84)
+  //   FOCUS_ROUGHNESS: 부품 확대 시 유리를 투명하게 (내부가 선명하게 보이도록)
+
+  // ★ 패브릭 바디필로우
+  //   BODY_IMG/END_IMG: 몸통·끝 패널 원단 이미지 / BODY_TILES: 둘레에 반복되는 장 수(짝수, 클수록 무늬 작아짐)
+  //   END/MID: 끝·가운데 바탕색(그라데이션) / LINE: 격자 선 색 / PANEL: 끝 패널 바탕 / EDGE: 끝에서 흰색으로 바뀌는 구간
+  FABRIC: { BODY_IMG: 'fabric_body.jpg', END_IMG: 'fabric_end.jpg', BODY_ASPECT: 1130 / 942,  BODY_TILES: 2, END: '#22d3c5', MID: '#f2f5f3', LINE: '#14b3a6', LINE_ALPHA: 1.0, PANEL: '#22d3c5', PIPING: '#ede6d3', EDGE: 0.4, PADDING: 0.14, FILL: 0.75, SMOOTH: 0.38 },
+  //   FILL: 모듈 사이 잘록한 곳을 메우는 폭 / SMOOTH: 윤곽을 부드럽게 하는 정도 (클수록 둥글둥글, 작을수록 외피를 따라감)
+  //   PANEL: 양 끝 원형 패널·지퍼 테이프·손잡이 색 / PIPING: 이음선 파이핑 색
+};
+/* ===================================================================== */
+
+const MAT = {
+  steel:     () => new THREE.MeshPhysicalMaterial({ color: '#c9cdd2', metalness: 1, roughness: 0.28 }),
+  darkSteel: () => new THREE.MeshPhysicalMaterial({ color: '#80868e', metalness: 1, roughness: 0.34 }),
+  aluminum:  () => new THREE.MeshPhysicalMaterial({ color: '#b9bfc7', metalness: 1, roughness: 0.46 }),
+  brass:     () => new THREE.MeshPhysicalMaterial({ color: '#d2a54c', metalness: 1, roughness: 0.3 }),
+  chrome:    () => new THREE.MeshPhysicalMaterial({ color: '#e7eaee', metalness: 1, roughness: 0.16, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
+  tin:       () => new THREE.MeshPhysicalMaterial({ color: '#dcdfe2', metalness: 1, roughness: 0.24 }),
+  gold:      () => new THREE.MeshPhysicalMaterial({ color: '#e5c46b', metalness: 1, roughness: 0.22 }),
+  pcb:       () => new THREE.MeshPhysicalMaterial({ color: '#16201b', metalness: 0, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3 }),
+  black:     () => new THREE.MeshPhysicalMaterial({ color: '#141414', metalness: 0, roughness: 0.55 }),
+  white:     () => new THREE.MeshPhysicalMaterial({ color: '#e9e9e4', metalness: 0, roughness: 0.8 }),
+  amber:     () => new THREE.MeshPhysicalMaterial({ color: '#e0a52a', metalness: 0, roughness: 0.5 }),
+};
+const cache = {};
+const mat = (k) => (cache[k] ||= MAT[k]());
+const BY_COLOR = {
+  '449648': 'pcb', 'f5f5f6': 'tin', 'f6f6f3': 'white', '191919': 'black', 'a0a0a0': 'steel',
+  'e8ad23': 'amber', 'f4e5a7': 'gold', 'f3cb7c': 'brass', 'c0c0c0': 'steel', '000000': 'steel',
+};
+const colorKey = (m) => {
+  const c = m && m.color; if (!c) return '000000';
+  const h = (x) => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, '0');
+  return h(c.r) + h(c.g) + h(c.b);
+};
+
+// ---------- 장면 ----------
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const bgTex = new THREE.CanvasTexture(window.__bg.canvas);
+bgTex.colorSpace = THREE.SRGBColorSpace;
+scene.background = bgTex;
+let bgVersion = -1;
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xffffff, 1.3); key.position.set(1, 2, 1.5); scene.add(key);
+const rim = new THREE.DirectionalLight(0xd8ffe0, 0.5); rim.position.set(-2, -1, -1.5); scene.add(rim);
+
+const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 1000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+const container = new THREE.Group();
+scene.add(container);
+
+const gradUniforms = {
+  uAxis: { value: new THREE.Vector3(0, 1, 0) }, uMin: { value: 0 }, uMax: { value: 1 },
+  uFrom: { value: 0 }, uTo: { value: 1 }, uColA: { value: new THREE.Color() }, uColB: { value: new THREE.Color() },
+};
+const themeUniforms = { uEnd: { value: new THREE.Color() }, uMid: { value: new THREE.Color(CONFIG.SKIN.COLOR_MID) } };
+let pistonGlass = null, cylGlass = null;
+const heatUniforms = { uHeat: { value: 0 }, uHeatColor: { value: new THREE.Color(CONFIG.HEAT.COLOR) } };
+let heatTarget = 0;
+
+// ---------- UI ----------
+const $ = (id) => document.getElementById(id);
+const slider = $('slider'), tVal = $('tVal'), errorBox = $('error'), loading = $('loading'), bar = $('bar');
+let tmpl = null, modules = [], moduleCount = 1, fabric = null;
+
+function moduleLen(t) { return (tmpl.hi - tmpl.lo) + t * tmpl.travel; }
+// 조절 대상: 'all' = 모든 모듈 / 'mid' = 가운데 모듈만 (나머지는 0%)
+let target = 'all';
+function moduleTs(t) {
+  const n = modules.length || moduleCount, mid = Math.floor(n / 2);
+  return Array.from({ length: n }, (_, i) => (target === 'mid' && i !== mid) || (target === 'ends' && i === mid) ? 0 : t);
+}
+function applyT(t) {
+  tVal.textContent = Math.round(t * 100) + '%';
+  window.__stretch = t;
+  if (!tmpl) return;
+  t *= CONFIG.MAX_STRETCH;                         // 슬라이더 100% = 최대 신장의 MAX_STRETCH배
+  // 늘어난 길이의 절반만큼 전체를 뒤로 밀어서, 제품 가운데를 기준으로 양쪽으로 늘고 줄게 함
+  const ts = moduleTs(t);
+  const shift = CONFIG.FROM_CENTER ? -(ts.reduce((a, b) => a + b, 0) * tmpl.travel) / 2 : 0;
+  if (fabric) fabric.group.position.copy(tmpl.axis).multiplyScalar(shift);
+  let off = 0;
+  modules.forEach((m, i) => {
+    m.root.position.copy(tmpl.axis).multiplyScalar(off + shift);
+    m.skin.morphTargetInfluences[0] = ts[i];
+    m.moving.position.copy(tmpl.axis).multiplyScalar(ts[i] * tmpl.travel);
+    off += moduleLen(ts[i]);
+  });
+  if (fabric && fabric.group.visible) updateFabric(t);
+}
+slider.addEventListener('input', () => applyT(parseFloat(slider.value)));
+
+function setPistonView(on) {
+  $('showPiston').checked = on;
+  modules.forEach((m) => {
+    m.skin.visible = !on;
+    m.root.traverse((o) => { if (o.userData.connector) o.visible = !on; });   // 피스톤 보기에서는 충전부·연결부도 숨김
+  });
+}
+function setFabric(on) {
+  $('showFabric').checked = on;
+  if (!fabric) return;
+  fabric.group.visible = on;
+  if (on) applyT(parseFloat(slider.value));   // 최대치 제한(MAX_STRETCH)까지 반영해서 다시 계산
+}
+$('showPiston').addEventListener('change', (e) => { setPistonView(e.target.checked); if (!e.target.checked) setGlassClear(false); });
+$('showHeat').addEventListener('change', (e) => { heatTarget = e.target.checked ? 1 : 0; });
+$('showFabric').addEventListener('change', (e) => { setFabric(e.target.checked); if (e.target.checked) say('패브릭을 터치해 보세요', '한 번 · 열선 끔   두 번 · 열선 켬', false, 2600); });
+
+// ---------- 패브릭 터치: 한 번 = 열선 꺼짐 (1회 발광) · 두 번 = 열선 켜짐 (2회 발광) — 패브릭을 입혔을 때만 ----------
+const glowEl = $('glow'), capEl = $('caption'), ray = new THREE.Raycaster();
+let tapDown = null, tapTimer = 0, capTimer = 0;
+function say(text, sub, heat, ms = 1800) {
+  capEl.querySelector('.tx').innerHTML = text + (sub ? ` <small>${sub}</small>` : '');
+  capEl.classList.toggle('heat', !!heat); capEl.classList.add('on');
+  clearTimeout(capTimer); capTimer = setTimeout(() => capEl.classList.remove('on'), ms);
+}
+function fabricHit(e) {      // 터치한 곳이 패브릭(천) 위인지
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
+  return ray.intersectObject(fabric.group, true).length > 0;
+}
+function placeGlow() {       // 발광을 패브릭의 화면 영역(타원)에 맞춤
+  const box = new THREE.Box3().setFromObject(fabric.group), r = renderer.domElement.getBoundingClientRect();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const v = new THREE.Vector3();
+  for (let i = 0; i < 8; i++) {
+    v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(camera);
+    const sx = (v.x + 1) / 2 * r.width + r.left, sy = (1 - v.y) / 2 * r.height + r.top;
+    x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+  }
+  const w = (x1 - x0) * .92, h = (y1 - y0) * .92;
+  Object.assign(glowEl.style, { left: (x0 + x1) / 2 - w / 2 + 'px', top: (y0 + y1) / 2 - h / 2 + 'px', width: w + 'px', height: h + 'px' });
+}
+function pulse(times) {      // 1초 동안 부드럽게 차올랐다 가라앉는 빛 × times
+  placeGlow(); glowEl.getAnimations().forEach((a) => a.cancel());
+  const one = [{ opacity: 0, scale: .9 }, { opacity: .92, scale: 1.04, offset: .42 }, { opacity: 0, scale: 1 }];
+  const frames = times === 1 ? one : [
+    { opacity: 0, scale: .9 }, { opacity: .9, scale: 1.04, offset: .2 }, { opacity: .12, scale: .98, offset: .46 },
+    { opacity: .95, scale: 1.06, offset: .68 }, { opacity: 0, scale: 1 }];
+  glowEl.animate(frames, { duration: times === 1 ? 1000 : 1700, easing: 'ease-in-out', fill: 'forwards' });
+}
+function setHeatByTouch(on) {
+  $('showHeat').checked = on; heatTarget = on ? 1 : 0;
+  pulse(on ? 2 : 1);
+  say(on ? '열선 켜짐' : '열선 꺼짐', on ? 'HEAT ON' : 'HEAT OFF', on);
+}
+renderer.domElement.addEventListener('pointerdown', (e) => { tapDown = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  const d = tapDown; tapDown = null;
+  if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 350) return;   // 끌어서 돌리기는 무시
+  if (!fabric || !$('showFabric').checked || !fabric.group.visible || !fabricHit(e)) return;           // 패브릭을 입혔을 때 천을 눌렀을 때만
+  if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; setHeatByTouch(true); }                          // 두 번 = 켬
+  else tapTimer = setTimeout(() => { tapTimer = 0; setHeatByTouch(false); }, 280);                       // 한 번 = 끔
+});
+function setTarget(v) {
+  target = v;
+  document.querySelectorAll('[data-target]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.target === v ? 'true' : 'false'));
+}
+document.querySelectorAll('[data-target]').forEach((b) => b.addEventListener('click', () => {
+  setTarget(b.dataset.target);
+  if (b.dataset.target !== 'all' && moduleCount < 3) { document.querySelector('[data-count="3"]').click(); return; }
+  applyT(parseFloat(slider.value)); fitCamera(false);
+}));
+document.querySelectorAll('[data-count]').forEach((b) => b.addEventListener('click', () => {
+  moduleCount = +b.dataset.count;
+  if (moduleCount < 3 && target !== 'all') setTarget('all');
+  document.querySelectorAll('[data-count]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  layoutModules();
+}));
+let linkFlip = false;
+document.querySelectorAll('[data-focus]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-focus]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  focusPart(b.dataset.focus);
+}));
+
+let currentTheme = 'mint';
+function setTheme(name) {
+  const T = CONFIG.THEMES[name]; if (!T) return;
+  currentTheme = name;
+  themeUniforms.uEnd.value.set(T.END);
+  gradUniforms.uColB.value.set(T.CYL);
+  if (pistonGlass) pistonGlass.color.set(T.PISTON);
+  document.querySelectorAll('[data-theme-btn]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.themeBtn === name ? 'true' : 'false'));
+}
+function setGlassClear(on) {
+  const r = on ? CONFIG.GLASS.FOCUS_ROUGHNESS : CONFIG.GLASS.ROUGHNESS;
+  for (const m of [cylGlass, pistonGlass]) if (m) {
+    m.roughness = r;
+    m.envMapIntensity = on ? 0.12 : 1;        // 확대 시 유리 반사를 줄여 내부가 가리지 않게
+    m.specularIntensity = on ? 0.15 : 1;
+  }
+}
+document.querySelectorAll('[data-theme-btn]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeBtn)));
+
+function showError(msg) { errorBox.textContent = msg; errorBox.style.display = msg ? 'block' : 'none'; }
+
+function toFloat(geo) {
+  const g = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal']) {
+    const a = geo.attributes[name]; if (!a) continue;
+    const arr = new Float32Array(a.count * 3);
+    for (let i = 0; i < a.count; i++) { arr[i * 3] = a.getX(i); arr[i * 3 + 1] = a.getY(i); arr[i * 3 + 2] = a.getZ(i); }
+    g.setAttribute(name, new THREE.BufferAttribute(arr, 3));
+  }
+  if (geo.index) g.setIndex(geo.index.clone());
+  else { const idx = new Uint32Array(geo.attributes.position.count); for (let i = 0; i < idx.length; i++) idx[i] = i; g.setIndex(new THREE.BufferAttribute(idx, 1)); }
+  if (!g.attributes.normal) g.computeVertexNormals();
+  return g;
+}
+
+/* =====================================================================
+   외피 모프 + 그라데이션 + 열선(붉어짐)
+   ===================================================================== */
+function buildSkin(base, stretched) {
+  const posA = base.geometry.attributes.position, posB = stretched.geometry.attributes.position;
+  if (posA.count !== posB.count) throw new Error(`외피 정점 수가 다릅니다: ${posA.count} / ${posB.count}`);
+  const n = posA.count, wa = [], wb = [], d = [];
+  for (let i = 0; i < n; i++) {
+    const a = new THREE.Vector3().fromBufferAttribute(posA, i).applyMatrix4(base.matrixWorld);
+    const b = new THREE.Vector3().fromBufferAttribute(posB, i).applyMatrix4(stretched.matrixWorld);
+    wa.push(a); wb.push(b); d.push(b.clone().sub(a));
+  }
+  let axis = d.reduce((acc, v) => acc.add(v), new THREE.Vector3()).normalize();
+  const findRings = (ax) => {
+    let lo = Infinity, hi = -Infinity; const s = wa.map((p) => p.dot(ax));
+    for (const v of s) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    const eps = (hi - lo) * 0.002, cap = [];
+    s.forEach((v, i) => { if (v >= hi - eps) cap.push(i); });
+    return { cap, lo, hi };
+  };
+  let rings = findRings(axis);
+  axis = rings.cap.reduce((acc, i) => acc.add(d[i]), new THREE.Vector3()).normalize();
+  rings = findRings(axis);
+  const travel = rings.cap.reduce((acc, i) => acc + d[i].dot(axis), 0) / rings.cap.length;
+
+  const geo = toFloat(base.geometry);
+  const invBase = base.matrixWorld.clone().invert();
+  const morphPos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) wb[i].clone().applyMatrix4(invBase).toArray(morphPos, i * 3);
+  const geoB = geo.clone(); geoB.setAttribute('position', new THREE.BufferAttribute(morphPos, 3)); geoB.computeVertexNormals();
+  geo.morphAttributes.position = [new THREE.BufferAttribute(morphPos.slice(), 3)];
+  geo.morphAttributes.normal = [geoB.attributes.normal];
+
+  // 컬러 - 흰색 - 컬러 (색은 셰이더에서 정해서 버튼으로 바로 전환)
+  const S = CONFIG.SKIN, lo = rings.lo, hi = rings.hi;
+  const gw = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const s = (wa[i].dot(axis) - lo) / (hi - lo || 1);
+    gw[i] = THREE.MathUtils.smoothstep(s, 0, S.EDGE) * THREE.MathUtils.smoothstep(1 - s, 0, S.EDGE);
+  }
+  geo.setAttribute('gradW', new THREE.BufferAttribute(gw, 1));
+  geo.computeBoundingBox(); geo.computeBoundingSphere();
+  const size = geo.boundingSphere.radius * base.matrixWorld.getMaxScaleOnAxis();
+
+  base.geometry = geo;
+  base.material = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, metalness: 0, roughness: S.ROUGHNESS,
+    transmission: S.TRANSMISSION, thickness: size * 0.03, ior: 1.45, side: THREE.DoubleSide,
+  });
+  base.material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, heatUniforms, themeUniforms);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float gradW; varying float vGradW;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGradW = gradW;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uHeat; uniform vec3 uHeatColor; uniform vec3 uEnd; uniform vec3 uMid; varying float vGradW;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        diffuseColor.rgb = mix(uEnd, uMid, vGradW);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uHeatColor, uHeat * ${CONFIG.HEAT.AMOUNT.toFixed(3)});`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHeatColor * uHeat * 0.06;');
+  };
+  base.updateMorphTargets();
+  base.morphTargetInfluences[0] = 0;
+  stretched.visible = false;
+
+  // 패브릭용: 축 위치별 외피 바깥 반지름 (기본형 / 늘어난 형태)
+  const cx = new THREE.Vector3();
+  for (const p of wa) cx.add(p.clone().addScaledVector(axis, -p.dot(axis)));
+  cx.divideScalar(n);
+  const BINS = 96;
+  const env = (pts, a0, a1) => {
+    const R = new Float32Array(BINS).fill(-1);
+    for (const p of pts) {
+      const a = p.dot(axis), s = (a - a0) / (a1 - a0);
+      const b = Math.min(BINS - 1, Math.max(0, Math.floor(s * BINS)));
+      const r = p.clone().addScaledVector(axis, -a).sub(cx).length();
+      if (r > R[b]) R[b] = r;
+    }
+    for (let b = 0; b < BINS; b++) if (R[b] < 0) R[b] = b > 0 ? R[b - 1] : 0;
+    return R;
+  };
+  const R0 = env(wa, lo, hi), R1 = env(wb, lo, hi + travel);
+  let rmax = 0; for (const r of R0) rmax = Math.max(rmax, r);
+  return { axis, travel, size, lo, hi, center: cx, R0, R1, rmax };
+}
+
+function glassMaterial(color, size, gradient) {
+  const m = new THREE.MeshPhysicalMaterial({
+    color, metalness: 0, roughness: CONFIG.GLASS.ROUGHNESS,
+    transmission: 1, thickness: size * 0.0036, ior: 1.46,
+    specularIntensity: 1, clearcoat: 0.1, clearcoatRoughness: 0.4,
+  });
+  if (gradient) {
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, gradUniforms);
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 uAxis; uniform float uMin; uniform float uMax; varying float vGrad;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrad = (dot(transformed, uAxis) - uMin) / max(uMax - uMin, 1e-6);');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uFrom; uniform float uTo; uniform vec3 uColA; uniform vec3 uColB; varying float vGrad;')
+        .replace('vec4 diffuseColor = vec4( diffuse, opacity );',
+                 'vec4 diffuseColor = vec4( mix(uColA, uColB, smoothstep(uFrom, uTo, vGrad)) * diffuse, opacity );');
+    };
+  }
+  return m;
+}
+
+/* =====================================================================
+   패브릭 바디필로우: 모듈 전체를 덮는 천. 외피가 늘고 줄면 따라서 부풀고 줄어듦
+   ===================================================================== */
+// ---------- 패브릭 텍스처: 직조 결(노멀맵) + 남색 패턴 3종(색상맵) ----------
+function weaveNormalMap() {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(N, N);
+  const T = 16, h = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const cx = Math.floor(x / T), cy = Math.floor(y / T), fx = (x % T) / T, fy = (y % T) / T;
+    const warpOver = (cx + cy) % 2 === 0;               // 평직: 날실·씨실이 번갈아 위로
+    const thread = warpOver ? Math.sin(Math.PI * fx) : Math.sin(Math.PI * fy);
+    const bulge = warpOver ? Math.sin(Math.PI * fy) : Math.sin(Math.PI * fx);
+    h[y * N + x] = 0.6 * thread * (0.55 + 0.45 * bulge) + 0.05 * Math.random();
+  }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const hx = h[y * N + ((x + 1) % N)] - h[y * N + ((x - 1 + N) % N)];
+    const hy = h[((y + 1) % N) * N + x] - h[((y - 1 + N) % N) * N + x];
+    const v = new THREE.Vector3(-hx * 2.2, -hy * 2.2, 1).normalize();
+    const o = (y * N + x) * 4;
+    img.data[o] = (v.x * 0.5 + 0.5) * 255; img.data[o + 1] = (v.y * 0.5 + 0.5) * 255; img.data[o + 2] = (v.z * 0.5 + 0.5) * 255; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+// ---------- 모듈 실루엣에서 가져온 유기적 패턴 (흰색 = 리브/그물, 검정 = 구멍) ----------
+// 보로노이 셀의 경계(F2-F1)를 리브로 써서, 모듈처럼 굵기가 자연스럽게 변하는 그물을 만든다
+function makeLatticeMask() {
+  // 가로(u) = 둘레 한 바퀴, 세로(v) = 모듈 한 개 길이. 원단에 붙어서 같이 늘어남
+  const W = 1024, H = 1024, COLS = 12, ROWS = 4, CIRC = 2.6;   // CIRC: 둘레/모듈 길이 비율
+  const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+  // 모듈 양 끝(이음부)으로 갈수록 셀이 촘촘·좁아지도록 세로 좌표를 휘게 함
+  const warp = (v) => v - 0.13 * Math.sin(2 * Math.PI * v) / (2 * Math.PI) * 2.2;
+  const seeds = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    seeds.push({
+      u: (c + (r % 2 ? 0.5 : 0) + (hash(c, r) - 0.5) * 0.22) / COLS,
+      v: warp((r + 0.5 + (hash(r, c + 9) - 0.5) * 0.2) / ROWS),
+      k: 0.9 + 0.2 * hash(c + 3, r + 7),          // 셀 크기 편차
+    });
+  }
+  const metric = (a, b) => { let du = Math.abs(a.u - b.u); du = Math.min(du, 1 - du); let dv = Math.abs(a.v - b.v); dv = Math.min(dv, 1 - dv); return Math.hypot(du * CIRC, dv); };
+  for (const a of seeds) { let m = 9; for (const b of seeds) if (a !== b) m = Math.min(m, metric(a, b)); a.hole = m * 0.5 * (0.9 + 0.12 * a.k); }
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(W, H);
+  for (let y = 0; y < H; y++) {
+    const v = (y + 0.5) / H;
+    for (let x = 0; x < W; x++) {
+      const u = (x + 0.5) / W;
+      // 가장 가까운 구멍 기준으로 타원 구멍 (세로로 긴 계란형, 위아래 끝이 살짝 뾰족)
+      let q = 9;
+      for (const s of seeds) {
+        let du = Math.abs(u - s.u); du = Math.min(du, 1 - du);
+        let dv = v - s.v; if (dv > 0.5) dv -= 1; if (dv < -0.5) dv += 1;
+        const ex = du * CIRC / (s.hole * 0.82), ey = Math.abs(dv) / (s.hole * 1.45);
+        const d = Math.pow(Math.pow(ex, 2) + Math.pow(ey, 1.7), 0.5);          // 지수 <2 → 끝이 살짝 뾰족한 잎 모양
+        if (d < q) q = d;
+      }
+      const px = 1.5 / W / 0.05;
+      const web = THREE.MathUtils.smoothstep(q, 1 - px, 1 + px);
+      const ring = Math.max(0, 1 - Math.abs(q - 0.8) / 0.035) * 0.5;        // 안쪽 메아리 선 (리브 두께감)
+      const m = Math.min(1, web + ring) * 255;
+      const o = (y * W + x) * 4;
+      img.data[o] = img.data[o + 1] = img.data[o + 2] = m; img.data[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+}
+
+// 끝 패널: 모듈 윗면 구조 (작은 가운데 구멍 + 방사형 길쭉한 구멍 8개 + 바깥 둥근 구멍 8개 + 물결 외곽)
+function makeRosetteMask() {
+  const N = 1024, TAU = Math.PI * 2;
+  const seeds = [{ x: 0, y: 0, sr: 0.42 }];                              // 가운데: 작게
+  for (let k = 0; k < 8; k++) {                                         // 안쪽: 방사 방향으로 길쭉
+    const a = (k / 8) * TAU;
+    seeds.push({ x: Math.cos(a) * 0.36, y: Math.sin(a) * 0.36, a, sr: 1.0, st: 0.5 });
+  }
+  for (let k = 0; k < 8; k++) {                                         // 바깥: 둥글고 큼
+    const a = ((k + 0.5) / 8) * TAU;
+    seeds.push({ x: Math.cos(a) * 0.7, y: Math.sin(a) * 0.7, a, sr: 0.95, st: 1.0 });
+  }
+  for (let k = 0; k < 16; k++) {                                        // 테두리 밖: 셀을 닫아주는 가상 점
+    const a = ((k + 0.25) / 16) * TAU;
+    seeds.push({ x: Math.cos(a) * 1.18, y: Math.sin(a) * 1.18, a, sr: 1, st: 1, outer: true });
+  }
+  // 각 구멍 크기: 이웃 간격의 절반 정도
+  const metricR = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  for (const a of seeds) { let m = 9; for (const b of seeds) if (a !== b && !b.outer) m = Math.min(m, metricR(a, b)); a.hole = m * 0.62; }
+  seeds[0].hole *= 0.42;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(N, N);
+  for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
+    const x = (px + 0.5) / N * 2 - 1, y = (py + 0.5) / N * 2 - 1, r = Math.hypot(x, y);
+    let q = 9;
+    for (const s of seeds) {
+      if (s.outer) continue;
+      const dx = x - s.x, dy = y - s.y;
+      let d;
+      if (s.a === undefined) d = Math.hypot(dx, dy) / s.hole;
+      else {
+        const ca = Math.cos(s.a), sa = Math.sin(s.a), rr = dx * ca + dy * sa, tt = -dx * sa + dy * ca;
+        // 안쪽 구멍: 방사 방향으로 길고 바깥쪽이 넓은 계란형 / 바깥 구멍: 둥근 형태
+        const taper = s.st < 1 ? 1 + 0.35 * rr / s.hole : 1;
+        d = Math.pow(Math.pow(Math.abs(rr) / (s.hole * s.sr * (s.st < 1 ? 1.35 : 0.95)), 1.8) + Math.pow(Math.abs(tt) / (s.hole * s.st * 1.1 * Math.max(0.3, taper)), 2), 0.5);
+      }
+      if (d < q) q = d;
+    }
+    const ap = 2.5 / N / 0.05;
+    let web = THREE.MathUtils.smoothstep(q, 1 - ap, 1 + ap);
+    const ring = Math.max(0, 1 - Math.abs(q - 0.8) / 0.035) * 0.5;
+    const edge = 0.93 + 0.03 * Math.cos(Math.atan2(y, x) * 8);           // 물결 외곽선
+    const rim = Math.max(0, 1 - Math.abs(r - edge) / 0.012);
+    const m = (r > 0.995 ? 1 : Math.min(1, web + ring * (r < edge ? 1 : 0) - (r > edge - 0.0 && r < 0.99 ? 0 : 0) + 0 * rim)) * 255;
+    const o = (py * N + px) * 4;
+    img.data[o] = img.data[o + 1] = img.data[o + 2] = m; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8;
+  return t;
+}
+
+// 직조 결 높이 텍스처 (색에 곱해서 천 질감이 눈에 보이게)
+function weaveHeightMap() {
+  const N = 128, T = 16, c = document.createElement('canvas'); c.width = c.height = N;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const cx = Math.floor(x / T), cy = Math.floor(y / T), fx = (x % T) / T, fy = (y % T) / T;
+    const over = (cx + cy) % 2 === 0;
+    const h = (over ? Math.sin(Math.PI * fx) : Math.sin(Math.PI * fy)) * (0.6 + 0.4 * (over ? Math.sin(Math.PI * fy) : Math.sin(Math.PI * fx)));
+    const g = Math.round(255 * Math.min(1, Math.max(0, h * 0.9 + 0.08 * Math.random())));
+    const o = (y * N + x) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = g; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+let fabUniformsRef = null;
+function loadFabricTex(url, wrap) {
+  const t = new THREE.TextureLoader().load(url);
+  t.wrapS = t.wrapT = wrap; t.anisotropy = 8;
+  return t;
+}
+
+/* =====================================================================
+   패브릭 바디필로우 커버
+   - 몸통(패턴) + 양 끝 원형 패널(단색) + 이음선 파이핑 + 아래쪽 지퍼 + 윗면 손잡이 + 라임 라벨 탭
+   - 외피가 늘어나면 길어지면서 가늘어지고, 줄어들면 짧고 통통해짐. 디테일도 함께 따라감
+   ===================================================================== */
+function buildFabric(s) {
+  const RINGS = 180, SEG = 96;
+  const group = new THREE.Group(); group.visible = false;
+  container.add(group);
+
+  // --- 커버 천 ---
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((RINGS + 1) * (SEG + 1) * 3), 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((RINGS + 1) * (SEG + 1) * 2), 2));
+  geo.setAttribute('panel', new THREE.BufferAttribute(new Float32Array((RINGS + 1) * (SEG + 1)), 1));
+  const idx = [];
+  for (let i = 0; i < RINGS; i++) for (let j = 0; j < SEG; j++) {
+    const a = i * (SEG + 1) + j, b = a + 1, c = a + SEG + 1, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  geo.setIndex(idx);
+  geo.setAttribute('puv', new THREE.BufferAttribute(new Float32Array((RINGS + 1) * (SEG + 1) * 2), 2));
+  geo.setAttribute('fgrad', new THREE.BufferAttribute(new Float32Array((RINGS + 1) * (SEG + 1)), 1));
+  const FB = CONFIG.FABRIC;
+  const fabUniforms = fabUniformsRef = {
+    tBody: { value: loadFabricTex(CONFIG.FABRIC.BODY_IMG, THREE.RepeatWrapping) }, tRose: { value: loadFabricTex(CONFIG.FABRIC.END_IMG, THREE.ClampToEdgeWrapping) },
+    uRoseC: { value: new THREE.Vector2(581.5 / 1167, 1 - 582.5 / 1167) }, uRoseS: { value: 2 * (562 / 1167) / 0.95 },
+    uEndCol: { value: new THREE.Color(FB.END) }, uMidCol: { value: new THREE.Color(FB.MID) },
+    uLine: { value: new THREE.Color(FB.LINE) }, uLineA: { value: FB.LINE_ALPHA },
+    uRoseBg: { value: new THREE.Color(FB.PANEL) }, uRoseLine: { value: new THREE.Color(FB.MID) },
+    uRep: { value: new THREE.Vector2(1, 1) }, tWeave: { value: weaveHeightMap() },
+  };
+  const nm = weaveNormalMap(); nm.repeat.set(48, 16);
+  const material = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0.9, metalness: 0,
+    sheen: 0.25, sheenColor: new THREE.Color('#7f9cd6'), sheenRoughness: 0.7,
+    normalMap: nm, normalScale: new THREE.Vector2(0.4, 0.4),
+  });
+  material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, fabUniforms);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float panel; attribute vec2 puv; attribute float fgrad; uniform vec2 uRep;\nvarying float vPanel; varying vec2 vPuv; varying vec2 vBodyUv; varying float vFgrad;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPanel = panel; vPuv = puv; vFgrad = fgrad; vBodyUv = uv * uRep;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform sampler2D tBody; uniform sampler2D tRose; uniform sampler2D tWeave; uniform vec2 uRoseC; uniform float uRoseS;
+        uniform vec3 uEndCol; uniform vec3 uMidCol; uniform vec3 uLine; uniform float uLineA; uniform vec3 uRoseBg; uniform vec3 uRoseLine;
+        varying float vPanel; varying vec2 vPuv; varying vec2 vBodyUv; varying float vFgrad;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        {
+          // 받은 원단 이미지를 그대로 사용 (sRGB → linear)
+          vec3 body = pow(texture2D(tBody, vBodyUv).rgb, vec3(2.2));
+          vec2 ruv = uRoseC + (vPuv - 0.5) * uRoseS;   // 문양 끝이 파팅라인 링 안쪽(95%)에 오도록 확대, 중심 맞춤
+          vec3 rose = pow(texture2D(tRose, ruv).rgb, vec3(2.2));
+          diffuseColor.rgb = mix(body, rose, step(0.5, vPanel));
+          float wv = texture2D(tWeave, vBodyUv * vec2(48.0, 16.0)).r;   // 직조 결: 실 사이 골을 어둡게
+          diffuseColor.rgb *= mix(0.93, 1.02, wv);
+        }`);
+  };
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.frustumCulled = false;
+  group.add(mesh);
+
+  // --- 디테일 재질 ---
+  const piping = new THREE.MeshPhysicalMaterial({ color: CONFIG.FABRIC.PIPING, roughness: 0.75, sheen: 0.6, sheenColor: new THREE.Color('#ffffff') });
+  const tape = new THREE.MeshPhysicalMaterial({ color: CONFIG.FABRIC.LINE, roughness: 0.85, side: THREE.DoubleSide });
+  const metal = new THREE.MeshPhysicalMaterial({ color: '#d9dde2', metalness: 1, roughness: 0.25 });
+  const strapMat = new THREE.MeshPhysicalMaterial({ color: CONFIG.FABRIC.LINE, roughness: 0.85 });
+  const labelMat = new THREE.MeshPhysicalMaterial({ color: CONFIG.FABRIC.MID, roughness: 0.7, side: THREE.DoubleSide });
+
+  const pipeA = new THREE.Mesh(new THREE.BufferGeometry(), piping), pipeB = new THREE.Mesh(new THREE.BufferGeometry(), piping);
+  const zipTape = new THREE.Mesh(new THREE.BufferGeometry(), tape);
+  const TEETH = 900;
+  const teeth = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), metal, TEETH);
+  teeth.frustumCulled = false;
+  const pull = new THREE.Group();
+  const slider = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), metal);
+  const tab = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), metal);
+  pull.add(slider, tab);
+  const strap = new THREE.Mesh(new THREE.BufferGeometry(), strapMat);
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), labelMat);
+  for (const m of [pipeA, pipeB, zipTape, strap]) m.frustumCulled = false;
+  group.add(pipeA, pipeB);
+
+  // 축에 수직인 두 방향 (u, v)
+  const ax = s.axis.clone();
+  const u = new THREE.Vector3(1, 0, 0); if (Math.abs(u.dot(ax)) > 0.9) u.set(0, 0, 1);
+  u.addScaledVector(ax, -u.dot(ax)).normalize();
+  const v = new THREE.Vector3().crossVectors(ax, u);
+  return {
+    group, mesh, geo, RINGS, SEG, u, v, s,
+    pipeA, pipeB, zipTape, teeth, pull, slider, tab, strap, label,
+    PN: 420, raw: new Float32Array(420), tmpP: new Float32Array(420), P: new Float32Array(420),
+  };
+}
+
+function updateFabric(t) {
+  const F = fabric, s = F.s, ax = s.axis, rmax = s.rmax;
+  // 모듈별 신장 값과 길이 → 체인 위 각 위치에서의 외피 바깥 반지름
+  const ts = moduleTs(t), lens = ts.map((ti) => (s.hi - s.lo) + ti * tmpl.travel);
+  const offs = []; let total = 0; for (const l of lens) { offs.push(total); total += l; }
+  const BINS = s.R0.length;
+  const skinR = (x) => {
+    const local = x - s.lo; if (local < 0 || local > total) return 0;
+    let i = 0; while (i < lens.length - 1 && local > offs[i] + lens[i]) i++;
+    const f0 = Math.min(1, Math.max(0, (local - offs[i]) / lens[i]));
+    const fb = f0 * (BINS - 1), b = Math.floor(fb), f = fb - b, b2 = Math.min(BINS - 1, b + 1);
+    const r0 = s.R0[b] * (1 - f) + s.R0[b2] * f, r1 = s.R1[b] * (1 - f) + s.R1[b2] * f;
+    return r0 + (r1 - r0) * ts[i];
+  };
+  // 프로파일: 외피 윤곽 → 최대값 필터(모듈 사이 잘록한 이음부 메움) → 가우시안(큰 흐름만 남김) → 여유
+  const FB = CONFIG.FABRIC, PN = F.PN;
+  const pA = s.lo - rmax, pB = s.lo + total + rmax, pdx = (pB - pA) / (PN - 1);
+  const raw = F.raw, tmpP = F.tmpP, P = F.P;
+  for (let i = 0; i < PN; i++) raw[i] = skinR(pA + i * pdx);
+  const win = Math.max(1, Math.round(rmax * FB.FILL / pdx));
+  for (let i = 0; i < PN; i++) { let m = 0; for (let k = -win; k <= win; k++) { const j = i + k; if (j >= 0 && j < PN && raw[j] > m) m = raw[j]; } tmpP[i] = m; }
+  const sig = Math.max(1, Math.round(rmax * FB.SMOOTH / pdx));
+  let peak = 0;
+  for (let i = 0; i < PN; i++) {
+    let acc = 0, wsum = 0;
+    for (let k = -2 * sig; k <= 2 * sig; k++) { const j = Math.min(PN - 1, Math.max(0, i + k)); const g = Math.exp(-(k * k) / (2 * sig * sig)); acc += tmpP[j] * g; wsum += g; }
+    P[i] = acc / wsum; if (P[i] > peak) peak = P[i];
+  }
+  const pad = rmax * FB.PADDING, R = peak + pad;
+  const profAt = (x) => { const k = (x - pA) / pdx, i = Math.max(0, Math.min(PN - 2, Math.floor(k))), f = Math.min(1, Math.max(0, k - i)); return P[i] * (1 - f) + P[i + 1] * f; };
+  // 양 끝: 그 부근의 굵기에 맞춰 둥글게 마감
+  const endR = (x) => { let m = 0; for (let k = 0; k <= 10; k++) m = Math.max(m, profAt(x + (k / 10) * rmax * 0.8)); return m; };
+  const RA = endR(s.lo) + pad, RB = Math.max(...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => profAt(s.lo + total - (k / 10) * rmax * 0.8))) + pad;
+  const x0 = s.lo - RA * 0.3, x1 = s.lo + total + RB * 0.3;
+  const capA = RA * 0.95, capB = RB * 0.95;
+  const half = (x1 - x0) / 2, mid = (x0 + x1) / 2;
+  const seamA = capA * 0.42, seamB = capB * 0.42;
+  const radiusAt = (x) => {
+    let r = profAt(Math.min(Math.max(x, s.lo), s.lo + total)) + pad;
+    const dA = x - x0, dB = x1 - x;
+    if (dA < capA) { const c = 1 - dA / capA; r *= Math.sqrt(Math.max(0, 1 - c * c)); }
+    if (dB < capB) { const c = 1 - dB / capB; r *= Math.sqrt(Math.max(0, 1 - c * c)); }
+    return Math.max(r, 0);
+  };
+  const isPanelAt = (x) => (x - x0) < seamA || (x1 - x) < seamB;
+  // 둘레 방향 각도 a에서의 표면 위치
+  const tmp = new THREE.Vector3();
+  const surf = (x, a, out, extra = 0) => {
+    const r = radiusAt(x) + extra, ca = Math.cos(a), sa = Math.sin(a);
+    return out.copy(s.center).addScaledVector(ax, x).addScaledVector(F.u, r * ca).addScaledVector(F.v, r * sa);
+  };
+  const radialDir = (a, out) => out.copy(F.u).multiplyScalar(Math.cos(a)).addScaledVector(F.v, Math.sin(a));
+
+  // 화면 기준 '아래'와 '위' 방향의 각도 (지퍼는 아래, 손잡이는 위)
+  const down = new THREE.Vector3(0, -1, 0).applyQuaternion(container.quaternion.clone().invert());
+  const aDown = Math.atan2(down.dot(F.v), down.dot(F.u)), aUp = aDown + Math.PI;
+
+  // --- 커버 천 ---
+  const pos = F.geo.attributes.position.array, uv = F.geo.attributes.uv.array, pan = F.geo.attributes.panel.array;
+  const puv = F.geo.attributes.puv.array, fg = F.geo.attributes.fgrad.array;
+  const rSeamA = Math.max(1e-6, radiusAt(x0 + seamA)), rSeamB = Math.max(1e-6, radiusAt(x1 - seamB));
+  const GE = CONFIG.FABRIC.EDGE;
+  let pq = 0;
+  const restLen = s.hi - s.lo;
+  { // 이미지 비율 유지: 둘레 nU장, 모듈 길이당 nV장 (원단 정지 상태 기준이라 늘이면 함께 늘어남)
+    const FBc = CONFIG.FABRIC, C = 2 * Math.PI * s.rmax * (1 + FBc.PADDING);
+    const nU = FBc.BODY_TILES, nV = FBc.BODY_ASPECT * nU * restLen / C;
+    F.mesh.material.userData.rep = F.mesh.material.userData.rep || null;
+    fabUniformsRef.uRep.value.set(nU, nV);
+  }
+  let o = 0, q = 0, w = 0;
+  for (let i = 0; i <= F.RINGS; i++) {
+    const k = i / F.RINGS, e = 0.5 - 0.5 * Math.cos(Math.PI * k);
+    const x = x0 + (x1 - x0) * e;
+    const r = radiusAt(x), isPanel = isPanelAt(x) ? 1 : 0;
+    // 원단 좌표: 늘어나기 전 위치 기준 (텍스처가 원단에 붙어서 같이 늘어남, 한쪽에서 생겨나지 않음)
+    let restV;
+    { const local = x - s.lo;
+      if (local <= 0) restV = local / restLen;
+      else if (local >= total) restV = lens.length + (local - total) / restLen;
+      else { let i = 0; while (i < lens.length - 1 && local > offs[i] + lens[i]) i++; restV = i + (local - offs[i]) / lens[i]; } }
+    // 끝 패널 로제트 좌표: 끝에서 바라본 원형 투영 (가운데 = 0, 이음선 = 0.5)
+    const rho = isPanel ? 0.5 * Math.min(1, x < mid ? r / rSeamA : r / rSeamB) : 0;
+    // 그라데이션: 양 끝 민트 → 가운데 흰색
+    const gs = (x - x0) / (x1 - x0), gw = THREE.MathUtils.smoothstep(gs, 0, GE) * THREE.MathUtils.smoothstep(1 - gs, 0, GE);
+    const cxp = tmp.copy(s.center).addScaledVector(ax, x);
+    for (let j = 0; j <= F.SEG; j++) {
+      const a = (j / F.SEG) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      pos[o++] = cxp.x + r * (ca * F.u.x + sa * F.v.x);
+      pos[o++] = cxp.y + r * (ca * F.u.y + sa * F.v.y);
+      pos[o++] = cxp.z + r * (ca * F.u.z + sa * F.v.z);
+      uv[q++] = j / F.SEG; uv[q++] = restV;
+      pan[w] = isPanel; fg[w++] = gw;
+      puv[pq++] = 0.5 + rho * ca; puv[pq++] = 0.5 + rho * sa;
+    }
+  }
+  F.geo.attributes.position.needsUpdate = true; F.geo.attributes.uv.needsUpdate = true; F.geo.attributes.panel.needsUpdate = true;
+  F.geo.attributes.puv.needsUpdate = true; F.geo.attributes.fgrad.needsUpdate = true;
+  F.geo.computeVertexNormals(); F.geo.computeBoundingSphere();
+
+  // --- 파이핑: 패널 이음선을 따라 도는 끈 ---
+  const pr = R * 0.016;
+  const seamXs = [x0 + seamA, x1 - seamB];
+  [F.pipeA, F.pipeB].forEach((m, k) => {
+    const x = seamXs[k], pts = [];
+    for (let j = 0; j <= 96; j++) pts.push(surf(x, (j / 96) * Math.PI * 2, new THREE.Vector3(), pr * 0.4));
+    m.geometry.dispose();
+    m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, pr, 8, true);
+  });
+
+
+}
+
+/* =====================================================================
+   모델 구성
+   ===================================================================== */
+function setupModel(gltfScene) {
+  tmpl = null; modules = []; fabric = null;
+  container.clear();
+  container.quaternion.identity();
+  container.add(gltfScene);
+  container.updateMatrixWorld(true);
+
+  const tops = [...gltfScene.children];
+  const norm = (s) => (s || '').replace(/_\d+$/, '').replace(/_/g, ' ').trim();
+  const byName = (nm) => tops.filter((o) => norm(o.name) === nm);
+  const firstMesh = (o) => { let m = null; o.traverse((x) => { if (!m && x.isMesh) m = x; }); return m; };
+
+  const skinBaseObj = byName('Skin Base')[0], skinStrObj = byName('Skin Stretched')[0];
+  if (!skinBaseObj || !skinStrObj) throw new Error('Skin_Base / Skin_Stretched를 찾지 못했습니다.');
+  const skinBase = firstMesh(skinBaseObj), skinStr = firstMesh(skinStrObj);
+  const s = buildSkin(skinBase, skinStr);
+
+  const buckets = new Map();
+  const add = (role, mk, focus, mesh) => {
+    const g = toFloat(mesh.geometry).applyMatrix4(mesh.matrixWorld);
+    const k = [role, mk, focus || ''].join('|');
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(g);
+  };
+  const unnamed = [];
+  for (const top of tops) {
+    if (top === skinBaseObj || top === skinStrObj) continue;
+    const nm = norm(top.name);
+    const part = CONFIG.PARTS[nm] || CONFIG.PARTS[top.name];
+    const meshes = []; top.traverse((x) => x.isMesh && meshes.push(x));
+    let verts = 0; for (const m of meshes) verts += m.geometry.attributes.position.count;
+    if (!top.name && verts > 150000) continue;               // 외피 복사본 제외
+    if (!top.name) { unnamed.push({ meshes, verts }); continue; }
+    const role = part ? part.role : 'moving';
+    const focusOf = part ? part.focus : 'sensor';        // 이름이 따로 없는 부품(PCB 기판 묶음) = 센서
+    for (const m of meshes) {
+      let mk = part ? part.mat : (BY_COLOR[colorKey(m.material)] || 'steel');
+      if (mk === 'gearbox') mk = colorKey(m.material) === 'f3cb7c' ? 'brass' : 'steel';
+      if (mk === 'keep') mk = 'keep#' + colorKey(m.material);
+      add(role, mk, focusOf, m);
+    }
+  }
+  // 이름 없는 부품 = 코일(기계1): 가장 큰 덩어리는 알루미늄, 나머지는 어두운 강철
+  unnamed.sort((a, b) => b.verts - a.verts);
+  unnamed.forEach((u, i) => u.meshes.forEach((m) => add('moving', i === 0 ? 'aluminum' : 'darkSteel', 'coil', m)));
+
+  const root = new THREE.Group(); root.userData.role = 'module';
+  container.add(root);
+  root.attach(skinBase); skinBase.userData.role = 'skin';
+  container.remove(gltfScene);
+  const moving = new THREE.Group(); moving.userData.role = 'moving'; root.add(moving);
+  const fixed = new THREE.Group(); root.add(fixed);
+  let cylGeo = null;
+  for (const [k, geos] of buckets) {
+    const [role, mk, focus] = k.split('|');
+    const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+    if (!geo) continue;
+    let material;
+    if (mk === 'glassCylinder') { material = cylGlass = glassMaterial(0xffffff, s.size, true); cylGeo = geo; }
+    else if (mk === 'glassPiston') { material = pistonGlass = glassMaterial(0xffffff, s.size, false); pistonGlass.transmission = CONFIG.GLASS.PISTON_TRANSMISSION; }
+    else if (mk.startsWith('keep#')) material = new THREE.MeshPhysicalMaterial({ color: '#' + mk.slice(5), metalness: 0.15, roughness: 0.38, clearcoat: 0.4 });
+    else material = mat(mk) || mat('steel');
+    const mesh = new THREE.Mesh(geo, material);
+    if (focus) mesh.userData.focus = focus;
+    if (mk === 'pcb') mesh.userData.pcb = true;
+    if (focus === 'charge' || focus === 'link') mesh.userData.connector = true;
+    (role === 'fixed' ? fixed : moving).add(mesh);
+  }
+  if (cylGeo) {
+    const pa = cylGeo.attributes.position, v = new THREE.Vector3();
+    let a = Infinity, b = -Infinity;
+    for (let i = 0; i < pa.count; i++) { const p = v.fromBufferAttribute(pa, i).dot(s.axis); if (p < a) a = p; if (p > b) b = p; }
+    const G = CONFIG.GLASS;
+    gradUniforms.uAxis.value.copy(s.axis); gradUniforms.uMin.value = a; gradUniforms.uMax.value = b;
+    gradUniforms.uFrom.value = G.GRADIENT_FROM; gradUniforms.uTo.value = G.GRADIENT_TO;
+    gradUniforms.uColA.value.set(G.CYLINDER_START);
+  }
+
+  tmpl = { root, axis: s.axis, travel: s.travel, lo: s.lo, hi: s.hi };
+  fabric = buildFabric(s);
+  setTheme(currentTheme);
+  container.quaternion.setFromUnitVectors(s.axis.clone().normalize(), new THREE.Vector3(...CONFIG.DISPLAY_AXIS).normalize());
+  const have = new Set(); root.traverse((o) => o.userData.focus && have.add(o.userData.focus));
+  document.querySelectorAll('[data-focus]').forEach((b) => {
+    const f = b.dataset.focus;
+    b.hidden = !(f === 'all' || have.has(f) || (f === 'connector' && (have.has('charge') || have.has('link'))));
+  });
+  layoutModules();
+}
+
+function findRole(root, role) { let r = null; root.traverse((o) => { if (!r && o.userData.role === role) r = o; }); return r; }
+function layoutModules() {
+  if (!tmpl) return;
+  for (const m of modules) if (m.root !== tmpl.root) container.remove(m.root);
+  modules = [];
+  for (let i = 0; i < moduleCount; i++) {
+    const root = i === 0 ? tmpl.root : tmpl.root.clone(true);
+    if (i > 0) container.add(root);
+    modules.push({ root, skin: findRole(root, 'skin'), moving: findRole(root, 'moving') });
+  }
+  setPistonView($('showPiston').checked);
+  setFabric($('showFabric').checked);
+  applyT(parseFloat(slider.value));
+  document.querySelectorAll('[data-focus]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.focus === 'all' ? 'true' : 'false'));
+  fitCamera(true);
+}
+
+/* ---------- 카메라 ---------- */
+let fly = null;
+const VIEW_DIR = new THREE.Vector3(0.25, 0.35, 1).normalize();
+function flyTo(center, radius, instant, dir) {
+  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+  const dist = radius / Math.sin(Math.min(vFov, hFov) / 2) * 0.95;
+  const pos = center.clone().addScaledVector(dir || VIEW_DIR, dist);
+  if (instant) { controls.target.copy(center); camera.position.copy(pos); controls.update(); fly = null; return; }
+  fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: center.clone(), start: performance.now(), dur: 900 };
+}
+function fitCamera(instant) {
+  if (!tmpl) return;
+  const t = parseFloat(slider.value);
+  applyT(1); container.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  for (const m of modules) box.expandByObject(m.root);
+  applyT(t);
+  if (box.isEmpty()) return;
+  const sphere = box.getBoundingSphere(new THREE.Sphere());
+  camera.near = sphere.radius / 300; camera.far = sphere.radius * 100; camera.updateProjectionMatrix();
+  flyTo(sphere.center, sphere.radius, instant);
+}
+function boxOf(root, focus) {
+  container.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  root.traverse((o) => { if (o.isMesh && o.userData.focus === focus) box.expandByObject(o); });
+  return box;
+}
+function focusPart(f) {
+  if (!tmpl) return;
+  if (f === 'all') { setGlassClear(false); fitCamera(false); return; }
+  setFabric(false);
+  let box, dir = null;
+  if (f === 'connector') {
+    setGlassClear(false);
+    setPistonView(false);                           // 충전부·연결부는 외피와 함께 봄
+    if (modules.length > 1) box = boxOf(modules[0].root, 'link').union(boxOf(modules[1].root, 'charge'));
+    else { linkFlip = !linkFlip; box = boxOf(modules[0].root, linkFlip ? 'link' : 'charge'); }
+  } else {
+    setPistonView(true);                            // 내부 부품은 외피를 걷어내고
+    setGlassClear(true);                            // 유리를 투명하게 해서 선명하게 봄
+    box = boxOf(modules[0].root, f);
+  }
+  if (box.isEmpty()) return;
+  const sph = box.getBoundingSphere(new THREE.Sphere());
+  const r = Math.max(sph.radius * 1.8, tmpl.travel * 0.3);
+  flyTo(sph.center, r, false, dir);
+}
+// PCB 기판의 가장 얇은 방향 = 기판 면의 법선. 부품이 많은 쪽에서 비스듬히 바라봄
+function pcbViewDir(root) {
+  container.updateMatrixWorld(true);
+  const inv = container.matrixWorld.clone().invert();
+  const board = new THREE.Box3(), parts = new THREE.Box3(), tmpBox = new THREE.Box3();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.computeBoundingBox();
+    tmpBox.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    if (o.userData.pcb) board.union(tmpBox); else if (o.userData.focus === 'sensor') parts.union(tmpBox);
+  });
+  if (board.isEmpty()) return null;
+  const size = board.getSize(new THREE.Vector3());
+  const k = size.x <= size.y && size.x <= size.z ? 'x' : size.y <= size.z ? 'y' : 'z';
+  const nrm = new THREE.Vector3(); nrm[k] = 1;
+  const bc = board.getCenter(new THREE.Vector3()), pc = parts.isEmpty() ? bc : parts.getCenter(new THREE.Vector3());
+  if (pc[k] < bc[k]) nrm[k] = -1;
+  const side = new THREE.Vector3().crossVectors(nrm, tmpl.axis).normalize();
+  return nrm.clone().addScaledVector(side, 0.3).normalize().applyQuaternion(container.quaternion);
+}
+
+/* ---------- 불러오기 ---------- */
+function jsonToGlb(json) {
+  const buf = json.buffers && json.buffers[0];
+  let bin = new Uint8Array(0);
+  if (buf && buf.uri && buf.uri.startsWith('data:')) {
+    const raw = atob(buf.uri.slice(buf.uri.indexOf(',') + 1));
+    bin = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+    delete buf.uri;
+  }
+  const jsonBytes = new TextEncoder().encode(JSON.stringify(json));
+  const jsonLen = Math.ceil(jsonBytes.length / 4) * 4, binLen = Math.ceil(bin.length / 4) * 4;
+  const total = 20 + jsonLen + (bin.length ? 8 + binLen : 0);
+  const out = new ArrayBuffer(total), dv = new DataView(out), u8 = new Uint8Array(out);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, jsonLen, true); dv.setUint32(16, 0x4E4F534A, true);
+  u8.set(jsonBytes, 20); u8.fill(0x20, 20 + jsonBytes.length, 20 + jsonLen);
+  if (bin.length) { const o = 20 + jsonLen; dv.setUint32(o, binLen, true); dv.setUint32(o + 4, 0x004E4942, true); u8.set(bin, o + 8); }
+  return out;
+}
+async function fetchWithProgress(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const total = +res.headers.get('content-length') || 0;
+  if (!res.body || !total) return new Uint8Array(await res.arrayBuffer());
+  const reader = res.body.getReader(), chunks = []; let got = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; bar.style.width = Math.min(100, got / total * 100) + '%'; }
+  const out = new Uint8Array(got); let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
+}
+const finish = () => { loading.style.display = 'none'; };
+function parse(data) {
+  new GLTFLoader().parse(data, '', (gltf) => {
+    try { setupModel(gltf.scene); } catch (e) { showError(e.message); console.error(e); }
+    finish();
+  }, (e) => { showError('모델을 읽지 못했습니다: ' + (e?.message || e)); finish(); });
+}
+async function load(url) {
+  try {
+    const bytes = await fetchWithProgress(url);
+    parse(url.toLowerCase().endsWith('.json') ? jsonToGlb(JSON.parse(new TextDecoder().decode(bytes))) : bytes.buffer);
+  } catch (e) { showError(`모델을 불러오지 못했습니다: ${url}\n` + (e?.message || e)); finish(); }
+}
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', async (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) parse(await f.arrayBuffer()); });
+
+/* ---------- 크기: 컨테이너 크기를 따라감 (슬라이드용) ---------- */
+function resize() {
+  const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight;
+  renderer.setSize(w, h, false);
+  renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+  // 하단 조작부 높이만큼 화면 중심을 위로 올려서 모델이 가리지 않게
+  const dock = document.querySelector('.dock'), dh = dock ? Math.min(h * 0.45, dock.offsetHeight + 24) : 0;
+  camera.aspect = w / (h + dh);
+  camera.setViewOffset(w, h + dh, 0, dh, w, h);
+  camera.updateProjectionMatrix();
+  fitCamera(true);
+}
+stage.style.cssText = 'position:fixed;inset:0';
+new ResizeObserver(resize).observe(stage);
+addEventListener('resize', resize);
+resize();
+
+let lastT = performance.now(), heatLast = performance.now(), bgW = 0, bgH = 0;
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  if (document.hidden) return;
+  if (window.__bg.version !== bgVersion) {
+    bgVersion = window.__bg.version;
+    const cv = window.__bg.canvas;
+    if (cv.width !== bgW || cv.height !== bgH) { bgW = cv.width; bgH = cv.height; bgTex.dispose(); }   // 화면 크기가 바뀌면 배경 텍스처 새로 만듦
+    bgTex.needsUpdate = true;
+  }
+  const h = heatUniforms.uHeat, realDt = (now - heatLast) / 1000; heatLast = now;   // 열선: 실제 시간 기준으로 서서히 붉어지고 식음
+  h.value += Math.sign(heatTarget - h.value) * Math.min(Math.abs(heatTarget - h.value), realDt / CONFIG.HEAT.SECONDS);
+  if (fly) {
+    const k = Math.min(1, (now - fly.start) / fly.dur), e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
+    if (k >= 1) fly = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+controls.addEventListener('start', () => { fly = null; });
+
+window.__viewer = { camera, controls, scene, renderer };
+load(CONFIG.MODEL_URL);
+</script>
+</body>
+</html>

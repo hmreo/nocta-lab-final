@@ -24,10 +24,10 @@ http.createServer((req, res) => {
     if (range) { // 영상 탐색(seek)용 Range 요청 지원
       const start = range[1] ? Number(range[1]) : 0;
       const end = range[2] ? Number(range[2]) : data.length - 1;
-      res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${data.length}`, 'Content-Length': end - start + 1 });
+      res.writeHead(206, { 'Cache-Control': 'no-cache', 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${data.length}`, 'Content-Length': end - start + 1 });
       return res.end(data.subarray(start, end + 1));
     }
-    res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes' });
+    res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' });   // 수정한 파일이 바로 보이게
     res.end(data);
   });
 }).listen(port, () => console.log(`Glass Folder → http://localhost:${port}`));

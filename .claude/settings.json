@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "nocta": {
+      "source": { "source": "github", "repo": "hmreo/nocta-lab-final" }
+    }
+  },
+  "enabledPlugins": {
+    "nocta-deck@nocta": true
+  }
+}

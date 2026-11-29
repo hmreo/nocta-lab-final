@@ -303,7 +303,7 @@
       if (SH.el && SH.el !== el) { cancelAnimationFrame(SH.raf); SH.raf = 0; done(); SH.p = 0; SH.v = 0; }
       track.innerHTML = ""; s.pages.forEach((p, j) => { const c = p.cloneNode(true); c.style.left = j * W + "px"; track.appendChild(c); });
       track.querySelectorAll(".qr").forEach(q => q.innerHTML = window.__QR);
-      track.querySelectorAll("iframe[data-src]").forEach(f => f.src = f.dataset.src);   // 앱은 열 때만 불러옴
+      track.querySelectorAll("iframe[data-src]").forEach(f => f.src = f.dataset.src + (f.dataset.src.includes("?") ? "&" : "?") + "v=" + (window.V || Date.now()));   // 앱은 열 때만 불러옴
       $("#shTitle").textContent = s.name; sheet.style.setProperty("--tbg", s.bg);
       $("#shDots").innerHTML = s.pages.length > 1 ? "<i></i>".repeat(s.pages.length) : "";
       SH.g = geom(el); SH.el = el; el.classList.add("src"); SH.open = i; sheet.classList.add("show");

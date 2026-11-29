@@ -66,7 +66,7 @@ const SECTIONS = [
   { k: "why", row: "team", name: "WHY SLEEP", desc: "잠에 투자하는 사람들", v: "core" },
   { k: "whynot", row: "team", name: "WHY NOT", desc: "그런데도 못 자는 이유", v: "ring" },
   { k: "brand", row: "team", name: "NOCTA LAB", desc: "브랜딩 스토리", v: "bands" },
-  { k: "hypnos", row: "item", name: "HYPNOS", desc: "올인원 시스템", v: "rise" },
+  { k: "hypnos", row: "item", name: "HYPNOS", desc: "올인원 슬립 시스템", v: "rise" },
   { k: "sonno", row: "item", name: "SONNO PRO", desc: "스마트폰 프리즌", v: "top" },
   { k: "cor", row: "item", name: "COR", desc: "스마트 바디필로우", v: "sweep" },
 ];

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NOCTA LAB · 3조 최종발표</title>
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/deck.css" />
+<link rel="stylesheet" href="css/lab.css" />
+<link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas class="dots"></canvas>
+
+  <!-- ===== 홈 ===== -->
+  <div class="home" id="home">
+    <div class="top"><img class="logo" src="assets/nocta-logo.png" alt="NOCTA LAB">
+      <button class="avatar" id="avatar" aria-label="멤버"><svg width="34" height="40" viewBox="0 0 34 40"><g fill="#fff"><circle cx="13" cy="5" r="3.4"/><circle cx="21" cy="5" r="3.4"/><circle cx="13" cy="13" r="3.4"/><circle cx="21" cy="13" r="3.4"/><circle cx="5" cy="25" r="3.4"/><circle cx="13" cy="25" r="3.4"/><circle cx="21" cy="25" r="3.4"/><circle cx="29" cy="25" r="3.4"/><circle cx="5" cy="33" r="3.4"/><circle cx="13" cy="33" r="3.4"/><circle cx="21" cy="33" r="3.4"/><circle cx="29" cy="33" r="3.4"/></g></svg></button></div>
+    <div class="grid" id="gTeam" style="top:162px"></div>
+    <div class="grid" id="gItem" style="top:590px"></div>
+  </div>
+  <div class="mdim" id="mdim"></div>
+  <div class="members" id="members">
+    <img class="mx" src="assets/nocta-logo.png" alt="">
+    <div class="mcard" style="--i:0"><img src="assets/m-kang.jpg" alt=""><div><h4>강현명</h4><span class="role">COR</span>
+      <dl><dt>학번</dt><dd>202320002</dd><dt>나이</dt><dd>24</dd><dt>사는 곳</dt><dd>전주</dd><dt>취미</dt><dd>카메라, 오디오</dd></dl></div><span class="tag">#찌미 집사</span></div>
+    <div class="mcard" style="--i:1"><img src="assets/m-kwon.jpg" alt=""><div><h4>권재현</h4><span class="role">SONNO PRO</span>
+      <dl><dt>학번</dt><dd>202320004</dd><dt>나이</dt><dd>23</dd><dt>사는 곳</dt><dd>함안</dd><dt>취미</dt><dd>타로, 수영</dd></dl></div><span class="tag">#아루마루 집사</span></div>
+    <div class="mcard" style="--i:2"><img src="assets/m-bae.jpg" alt=""><div><h4>배상준</h4><span class="role">HYPNOS</span>
+      <dl><dt>학번</dt><dd>202320021</dd><dt>나이</dt><dd>24</dd><dt>사는 곳</dt><dd>대전</dd><dt>취미</dt><dd>여행, 도마뱀 밥주기</dd></dl></div><span class="tag">#게코 집사</span></div>
+  </div>
+  <div class="dim" id="dim"></div>
+  <div class="sheet" id="sheet"><div class="sc" id="sc">
+    <div class="sh-head"><div class="back" id="back"></div><h3 id="shTitle"></h3><span class="count" id="shCount"></span></div>
+    <div class="track" id="track"></div>
+    <div class="sh-dots" id="shDots"></div>
+  </div></div>
+
+  <!-- ===== 히어로 ===== -->
+  <div class="hero" id="hero">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen">
+        <div class="wall"></div>
+        <div class="sb"><span>SKT</span><span class="icons">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.5 1.5a4.4 4.4 0 0 0-6.2 0zM1.1 4.5a9.7 9.7 0 0 1 13.8 0l-1.5 1.5a7.6 7.6 0 0 0-10.8 0z" fill="#fff"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="#fff" opacity=".4"/><rect x="2" y="2" width="15" height="9" rx="2.4" fill="#fff"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="#fff" opacity=".4"/></svg></span></div>
+        <svg class="lockic" viewBox="0 0 15 20"><path d="M3.5 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="#fff" stroke-width="2"/><rect x="0" y="8" width="15" height="12" rx="3" fill="#fff"/></svg>
+        <div class="ios-date">11월 27일 목요일</div>
+        <div class="ios-time" id="lockTime">22:46</div>
+        <div class="stack" id="stack"></div>
+        <div class="qbtn l"><svg width="16" height="24" viewBox="0 0 16 24"><path d="M2 1h12v4l-3 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9L2 5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+        <div class="qbtn r"><svg width="24" height="20" viewBox="0 0 24 20"><path d="M2 5h5l2-3h6l2 3h5v13H2z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="11" r="4" fill="none" stroke="#fff" stroke-width="1.8"/></svg></div>
+        <div class="homebar"></div>
+      </div>
+      <img class="frame" src="assets/iphone-frame.png" alt="">
+    </div>
+    <div class="hero-meter" id="heroMeter"><span class="k">HEART RATE</span><span class="n" id="hr">84</span><span class="k">BPM · AROUSAL ↑</span></div>
+    <div class="press" id="press">PRESS → TO SLEEP</div>
+  </div>
+  <div class="black" id="black"></div>
+  <img class="logo-img" id="logoImg" src="assets/nocta-logo.png" alt="NOCTA LAB">
+  <div class="tagline" id="tagline">Sleep by design.</div>
+  <canvas class="fx" id="fx"></canvas>
+</div>
+
+<!-- 시트 페이지 -->
+<!-- =====================================================================
+     발표 페이지 — 홈 타일을 열면 나오는 화면들
+     · <section data-k="…"> 하나 = 타일 하나 (data-k 는 content.js 의 SECTIONS k 와 같아야 함)
+     · 그 안의 <div class="pane"> 하나 = 한 장. 늘리거나 지우면 장 수가 자동으로 바뀐다
+     · data-in 이 붙은 요소는 순서대로 떠오른다 (style="--i:2" = 2번째)
+     · 자주 쓰는 클래스: kicker(작은 머리글) hx(큰 제목, <em>은 라임) sub(설명) g(유리 카드) big(큰 숫자)
+       is-key(라임 강조 카드) shot(이미지 칸) cols two(2단) bars/bar(막대그래프 --v 높이)
+     ===================================================================== -->
+<template id="pages">
+  <!-- ▼ WHY SLEEP -->
+  <section data-k="why">
+    <div class="pane"><p class="kicker" data-in>Chapter 01 · Why sleep</p><h2 class="hx" data-in style="--i:1">잠을 <em>줄이던</em> 시대에서<br>잠에 <em>투자하는</em> 시대로</h2>
+      <div class="shift"><div class="g" data-in style="--i:2"><h4>이전 트렌드</h4><p style="font-size:34px">잠을 줄여 자기계발<br><span style="color:var(--ink-dim)">미라클 모닝</span></p></div><span class="arrow" data-in style="--i:3">→</span>
+        <div class="g is-key" data-in style="--i:4"><h4>최근 트렌드</h4><div class="big">90<small>%</small></div><p style="margin-top:12px">“잠을 잘 자는 것도 자기관리”<br><span style="color:var(--ink-faint);font-size:18px">엠브레인 트렌드모니터 2026 · 성인 1,000명</span></p></div></div></div>
+    <div class="pane"><p class="kicker" data-in>Chapter 01 · Market</p><h2 class="hx" data-in style="--i:1">수면 산업, 14년 만에 <em>10배</em></h2>
+      <div class="bars" style="height:400px"><div class="bar" style="--i:0;--v:9"><b>4,800억</b><i></i>2011</div><div class="bar" style="--i:1;--v:50"><b>약 3조</b><i></i>2021</div><div class="bar is-key" style="--i:2;--v:80"><b>약 5조</b><i></i>2025</div>
+        <div class="g is-key" data-in style="--i:4; flex:1.4; align-self:center"><h4>올리브영 멜라토닌 관련 매출</h4><div class="big">+810<small>%</small></div><p style="margin-top:10px;color:var(--ink-dim)">2026.1–9 · 전년 동기 대비</p></div></div>
+      <p class="t-small" data-in style="--i:5; margin-top:26px">출처 · 한국수면산업협회</p></div>
+    <div class="pane"><p class="kicker" data-in>Chapter 01 · Generation</p><h2 class="hx" data-in style="--i:1">2030은 <em>회복</em>을 위해 잔다</h2>
+      <div class="cols two"><div class="g" data-in style="--i:2"><h4>5060 · 숙면에 관심 갖는 이유</h4><p style="font-size:34px">1 건강문제 개선<br>2 면역력 증진</p></div><div class="g is-key" data-in style="--i:3"><h4 style="color:var(--lime)">2030 · 숙면에 관심 갖는 이유</h4><p style="font-size:34px">1 스트레스 해소<br>2 업무·학업 효율</p></div></div>
+      <div class="cols" style="grid-template-columns:repeat(3,1fr); margin-top:28px"><div class="g" data-in style="--i:4"><div class="big" style="font-size:72px">40.0<small>%</small></div><p>숙면 보조 콘텐츠 · 20대</p></div><div class="g" data-in style="--i:5"><div class="big" style="font-size:72px">27.1<small>%</small></div><p>숙면 보조 제품 · 20대</p></div><div class="g" data-in style="--i:6"><div class="big" style="font-size:72px">12.4<small>%</small></div><p>수면 관리 앱 · 20대</p></div></div></div>
+  </section>
+  <!-- ▼ WHY NOT -->
+  <section data-k="whynot">
+    <div class="pane"><p class="kicker" data-in>Chapter 02 · Why not</p><h2 class="hx" data-in style="--i:1">문제는 불면증보다 <em>수면 부족</em></h2>
+      <div class="cols two"><div class="g" data-in style="--i:2"><h4>번아웃 원인</h4><p style="font-size:34px">경쟁사회 · 스펙 쌓기</p></div><div class="g" data-in style="--i:3"><h4>휴식 시간</h4><p style="font-size:34px">점심 대신 <b style="color:var(--lime)">쪽잠</b>을 택하는 2030</p></div></div></div>
+    <div class="pane"><p class="kicker" data-in>Chapter 02 · Insight</p><h2 class="hx" data-in style="--i:1">잘 자려는 <em>집착</em>이<br>또 다른 각성이 된다</h2>
+      <p class="sub" data-in style="--i:2">잠자리에서는 긴장이 풀려야 자연스럽게 잠드는데, 숙면을 위해 계속 확인하고 집착하는 것이 과도한 각성을 부른다.</p>
+      <div class="row" data-in style="--i:3; gap:14px; margin-top:40px"><span class="tag">수면 점수 확인</span><span class="tag">또 확인</span><span class="tag" style="border-color:var(--lime);color:var(--lime)">Orthosomnia</span></div></div>
+    <div class="pane" style="display:grid; place-items:center"><div style="text-align:center"><p class="kicker" data-in style="justify-content:center">Chapter 02 · Persona · SWOT · Summary</p><h2 class="hx" data-in style="--i:1">(페르소나 · SWOT · 요약 자리)</h2></div></div>
+  </section>
+  <!-- ▼ NOCTA LAB (2장째 = 앱 시연) -->
+  <section data-k="brand">
+    <div class="pane" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center">
+      <img src="assets/falling.jpg" alt="" data-in style="width:900px; opacity:.6; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(closest-side,#000 50%,transparent); mask-image:radial-gradient(closest-side,#000 50%,transparent)">
+      <h2 data-in style="--i:2; margin:-110px 0 0; font: 500 150px/1 var(--f-mono); letter-spacing:.06em; color:var(--lime)">NOCTA LAB</h2>
+      <p class="sub" data-in style="--i:4; font-size:44px; color:var(--ink-strong)">Sleep by design.</p></div>
+    <div class="pane" style="display:grid; grid-template-columns: 1fr auto; gap:90px; align-items:center; padding-top:130px">
+      <div><p class="kicker" data-in>NOCTA APP · Live demo</p><h2 class="hx" data-in style="--i:1">직접 써보세요</h2>
+        <p class="sub" data-in style="--i:2">COR 타일을 눌러 체온 다이얼을 돌려보세요.<br>모든 기기가 이 앱 하나로 이어집니다.</p>
+        <div style="display:flex; gap:32px; align-items:center; margin-top:48px" data-in>
+          <div class="qr" id="qr"></div>
+          <div style="font: 500 20px/1.7 var(--f-mono); letter-spacing:.12em; color:var(--ink-dim)">QR · 배포 후 생성<br><span style="color:var(--lime)">nocta.app/demo</span><br>iPhone은 진동 대신<br>화면 반응으로 체험</div>
+        </div></div>
+      <div class="ph" data-in style="--i:2"><iframe data-src="app/index.html" title="NOCTA 앱"></iframe></div>
+    </div>
+  </section>
+  <!-- ▼ COR · 강현명 -->
+  <section data-k="cor">
+    <div class="pane" style="display:grid; grid-template-columns:1.15fr .85fr; gap:60px; align-items:center"><div><p class="kicker" data-in>Item 01 · Body pillow · 강현명</p><h2 class="hx" data-in style="--i:1; font-size:120px">NOCTA <em>COR</em></h2><p class="sub" data-in style="--i:2">안고 눕기만 하면 심박·호흡을 읽어 동기화하고, 서서히 이끈다. 확인할 필요가 없는 수면.</p></div>
+      <div class="shot" data-in style="--i:2; height:520px; background:#141b57"><img src="assets/cor-a-render.jpg" alt="" style="object-fit:contain"></div></div>
+    <div class="pane"><p class="kicker" data-in>COR · Form factor</p><h2 class="hx" data-in style="--i:1">C형 vs <em>분절형 원통</em></h2>
+      <div class="cols two" style="margin-top:48px"><div class="shot" data-in style="--i:2; height:500px"><img src="assets/cor-a-life.jpg" alt=""></div><div class="shot" data-in style="--i:3; height:500px"><img src="assets/cor-b-life.jpg" alt=""></div></div></div>
+  </section>
+  <!-- ▼ SONNO PRO · 권재현 -->
+  <section data-k="sonno">
+    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><p class="kicker" data-in>Item 02 · Forced digital detox · 권재현</p><h2 class="hx" data-in style="--i:1; font-size:120px">SONNO <em>PRO</em></h2><p class="sub" data-in style="--i:2">‘잠을 위해’. 손에서 놓지 못하는 스마트폰을 설정 시간 동안 안전하게 맡긴다.</p></div>
+      <div class="shot" data-in style="--i:2; height:540px"><img src="assets/sonno-render.jpg" alt=""></div></div>
+    <div class="pane"><p class="kicker" data-in>Sonno Pro · Scene</p><h2 class="hx" data-in style="--i:1">자발적으로 가두고, <em>안도</em>하며 잠든다</h2>
+      <div class="cols two" style="margin-top:48px"><div class="shot" data-in style="--i:2; height:500px"><img src="assets/sonno-scene.jpg" alt=""></div><div class="shot" data-in style="--i:3; height:500px"><img src="assets/sonno-scene-b.jpg" alt=""></div></div></div>
+  </section>
+  <!-- ▼ HYPNOS · 배상준 -->
+  <section data-k="hypnos">
+    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><p class="kicker" data-in>Item 03 · All-in-one sleep system · 배상준</p><h2 class="hx" data-in style="--i:1; font-size:120px">HYP<em>NOS</em></h2><p class="sub" data-in style="--i:2">가습기 + 무드등 + 약 보관함을 하나로, 잠든 뒤엔 손댈 필요 없게.</p></div>
+      <div class="shot" data-in style="--i:2; height:540px; background:#2a3268"><img src="assets/hypnos-3d.jpg" alt="" style="object-fit:contain"></div></div>
+    <div class="pane"><p class="kicker" data-in>Hypnos · Design 1 / 2</p><h2 class="hx" data-in style="--i:1">단일 매스 vs <em>독립적인 볼륨</em></h2>
+      <div class="cols two" style="margin-top:48px"><div class="shot" data-in style="--i:2; height:500px"><img src="assets/hypnos-a.jpg" alt=""></div><div class="shot" data-in style="--i:3; height:500px"><img src="assets/hypnos-b.jpg" alt=""></div></div></div>
+  </section>
+</template>
+
+<script src="js/lab.js"></script>
+<script src="js/logo-data.js"></script>
+<script src="content.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

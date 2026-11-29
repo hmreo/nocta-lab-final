@@ -2,6 +2,9 @@
 
 기초제품디자인 기말 발표용 **NOCTA LAB 최종 발표자료** 저장소입니다. 팀원들이 함께 고치고 업데이트합니다.
 
+**▶ 발표자료 바로 보기: https://hmreo.github.io/nocta-lab-final/examples/final-deck/**
+(main에 반영되면 1~2분 뒤 자동으로 갱신됩니다.)
+
 - **처음 참여한다면:** [`필독.md`](필독.md)를 먼저 읽어 주세요.
 - **작업 규칙:** [`CLAUDE.md`](CLAUDE.md)에 있습니다. Claude가 자동으로 읽고 따릅니다.
 

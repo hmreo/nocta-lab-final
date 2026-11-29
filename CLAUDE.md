@@ -1,4 +1,4 @@
-# 팀 작업 규칙 (nocta-cor-final)
+# 팀 작업 규칙 (nocta-lab-final)
 
 이 저장소는 여러 팀원이 함께 고친다. 팀원 대부분은 GitHub와 터미널을 모른다. Claude는 아래 규칙을 항상 지킨다.
 

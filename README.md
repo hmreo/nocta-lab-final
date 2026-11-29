@@ -1,4 +1,4 @@
-# NOCTA COR Final
+# NOCTA LAB Final
 
 기초제품디자인 기말 발표용 **NOCTA LAB 최종 발표자료** 저장소입니다. 팀원들이 함께 고치고 업데이트합니다.
 

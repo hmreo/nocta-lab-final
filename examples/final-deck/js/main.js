@@ -185,6 +185,9 @@
       bl.setAttribute("style", Object.entries(v).map(([p, val]) => `${p}:${val.toFixed(2)}px`).join(";"));
       bl.querySelector("svg")?.remove(); bl.insertAdjacentHTML("afterbegin", html);
     }
+    // 브랜드 둘째 장 비교의 AFTER = 첫 장과 똑같은 로고 (다 켜진 상태, 너비 1000px)
+    const cl = SECTIONS.flatMap(s => s.pages || []).map(p => p.querySelector("#cmpLogo")).find(Boolean);
+    if (cl) { cl.style.width = "100%"; cl.style.aspectRatio = w + " / " + h; cl.innerHTML = html; }
     return { w, h, html, dots, acc, LIME };
   })();
   (window.NOCTA_LOGO && ($("#logoImg").src = window.NOCTA_LOGO), $("#logoImg").complete) ? readLogo() : $("#logoImg").addEventListener("load", readLogo);
@@ -320,6 +323,8 @@
   const whyIntro = { shade: 145, zoom: 300, blackout: 420, light: 560, release: 1260, lift: 3130, grid: 4870, ready: 5230, end: 6380 };
   let whyTurn = null, whyEntry = null;
   const isWhy = () => sheet.dataset.section === "whynot";
+  // 장을 옆으로 밀지 않고 같은 자리에서 바꾸는 섹션 (chapter 2: 파동 · 브랜드: 로고 확대)
+  const OVERLAY = new Set(["whynot", "brand"]), isOver = () => OVERLAY.has(sheet.dataset.section);
 
   function drawCenterLight(opacity, pulse) {
     const size = DOT * 1.6 * (1 + pulse * .8), light = spr("#C8FF00");
@@ -448,7 +453,7 @@
     const s = SECTIONS[i], el = tiles[i];
     if (SH.open !== i) {
       if (SH.el && SH.el !== el) { cancelAnimationFrame(SH.raf); SH.raf = 0; done(); SH.p = 0; SH.v = 0; }
-      const over = s.k === "whynot";   // chapter 2 는 장을 옆으로 넘기지 않고 같은 자리에서 파동으로 바뀜
+      const over = OVERLAY.has(s.k);   // chapter 2 는 장을 옆으로 넘기지 않고 같은 자리에서 파동으로 바뀜
       sheet.dataset.section = s.k;
       track.innerHTML = ""; s.pages.forEach((p, j) => { const c = p.cloneNode(true); c.style.left = (over ? 0 : j * W) + "px"; track.appendChild(c); });
       track.querySelectorAll(".qr").forEach(q => q.innerHTML = window.__QR);
@@ -456,7 +461,7 @@
       $("#shTitle").textContent = s.name; sheet.style.setProperty("--tbg", s.bg);
       $("#shDots").innerHTML = s.pages.length > 1 ? "<i></i>".repeat(s.pages.length) : "";
       SH.g = geom(el); SH.el = el; el.classList.add("src"); SH.open = i; sheet.classList.add("show");
-      track.style.transition = "none"; track.style.translate = `${isWhy() ? 0 : -k * W}px 0`; track.offsetWidth; track.style.transition = "";
+      track.style.transition = "none"; track.style.translate = `${isOver() ? 0 : -k * W}px 0`; track.offsetWidth; track.style.transition = "";
       if (isWhy() && SH.p < .01) openWhyEntry(el);
     }
     if (!whyEntry) { SH.target = 1; run(); }
@@ -468,7 +473,14 @@
         if (whyEntry) { clearWhyEntry(); SH.p = 1; SH.v = 0; render(1); }
         clearWhyTurn(); turnWhyPage(panes[prevK], show);
       } else show();
-    } else { track.style.translate = `${-k * W}px 0`; show(); }
+    } else if (isOver()) {
+      track.style.translate = "0px 0";
+      if (prevK >= 0 && prevK !== k) { const o = panes[prevK]; o.classList.add("is-leaving"); setTimeout(() => o.classList.remove("is-leaving"), 1400); }
+      const brand = sheet.dataset.section === "brand";
+      if (brand && k === 1) { panes[1].classList.toggle("from-hero", prevK === 0); panes[1].offsetWidth; }   // 첫 장에서 올 때만 로고가 이동
+      show();
+    }
+    else { track.style.translate = `${-k * W}px 0`; show(); }
     $("#shCount").textContent = `${String(k + 1).padStart(2, "0")} / ${String(s.pages.length).padStart(2, "0")}`;
     $("#shDots").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === k));
   }

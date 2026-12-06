@@ -66,9 +66,8 @@
   <div class="night" id="night"></div>   <!-- 오프닝: 위에서부터 내려오는 어둠 -->
   <div class="black" id="black"></div>
   <img class="logo-img" id="logoImg" src="assets/nocta-logo.png" alt="NOCTA LAB">
-  <!-- 로고 전환용: 같은 PNG를 마크만 / 글자만 잘라 보여줌 -->
-  <img class="logo-mark" id="logoMark" src="assets/nocta-logo.png" alt="">
-  <img class="logo-text" id="logoText" src="assets/nocta-logo.png" alt="">
+  <!-- 로고 생성 모션: 브랜드 타일 첫 장과 같은 도트 SVG (js/main.js buildLogoSVG가 채움) -->
+  <div class="op-logo" id="opLogo"></div>
   <div class="tagline" id="tagline">Sleep by design.</div>
   <canvas class="fx" id="fx"></canvas>
 </div>
@@ -107,10 +106,10 @@
   </section>
   <!-- ▼ NOCTA LAB (2장째 = 앱 시연) -->
   <section data-k="brand">
-    <div class="pane" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center">
-      <img src="assets/falling.jpg" alt="" data-in style="width:900px; opacity:.6; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(closest-side,#000 50%,transparent); mask-image:radial-gradient(closest-side,#000 50%,transparent)">
-      <h2 data-in style="--i:2; margin:-110px 0 0; font: 500 150px/1 var(--f-mono); letter-spacing:.06em; color:var(--lime)">NOCTA LAB</h2>
-      <p class="sub" data-in style="--i:4; font-size:44px; color:var(--ink-strong)">Sleep by design.</p></div>
+    <!-- 브랜드 첫 장: 오프닝과 같은 로고 생성 모션 (라임 점 박동 → 달이 번지듯 피어남 → 왼쪽으로 이동하며 글자가 N부터 써짐). 값은 js/main.js readLogo()가 채움 -->
+    <div class="pane brand-hero">
+      <div class="bl" id="brandLogo"><i class="bl-dot"></i></div>
+      <p class="bl-tag">Sleep by design.</p></div>
     <div class="pane" style="display:grid; grid-template-columns: 1fr auto; gap:90px; align-items:center; padding-top:130px">
       <div><p class="kicker" data-in>NOCTA APP · Live demo</p><h2 class="hx" data-in style="--i:1">직접 써보세요</h2>
         <p class="sub" data-in style="--i:2">COR 타일을 눌러 체온 다이얼을 돌려보세요.<br>모든 기기가 이 앱 하나로 이어집니다.</p>

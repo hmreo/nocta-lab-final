@@ -134,14 +134,6 @@
     LOGO.limeS = 2 * Math.sqrt(lime.n / Math.PI) * k * GROW;   // 로고 라임 점 지름 = 심박 점의 평상시 지름
     const box = { left: ox + "px", top: oy + "px", width: W + "px", height: H + "px" };
     Object.assign(img.style, box);
-    // 전환용 이미지 2장 (원본 PNG 그대로라 도트가 뭉개지지 않음): 마크만 / 글자만
-    for (const id of ["logoMark", "logoText"]) {
-      const el = $("#" + id); if (el.src !== img.src) el.src = img.src;   // 좌표를 잰 바로 그 이미지(logo-data.js)를 그대로 씀
-      Object.assign(el.style, box);
-      el.style.setProperty("--cut", (cut * k) + "px"); el.style.setProperty("--lx", (lime.x * k) + "px"); el.style.setProperty("--ly", (lime.y * k) + "px");
-      el.style.setProperty("--dx", LOGO.dx + "px"); el.style.setProperty("--r0", (LOGO.limeS / 2 + .5) + "px");
-      el.style.setProperty("--a0", (cut * k + LOGO.dx) + "px");   // 글자가 펼쳐지기 시작하는 곳 = 가운데 선 달의 오른쪽 가장자리
-    }
     $("#tagline").style.top = (oy + H + 52) + "px";
     // NOCTA LAB 타일 로고 = 실제 로고 PNG의 달 도트를 격자로 옮긴 것 (라임 점 위치까지 원본과 같음)
     {
@@ -156,6 +148,45 @@
       const bt = tiles.find(t => t.dataset.k === "brand"); if (bt) bt.querySelector(".gly").innerHTML = glyph(G.brand, { scale: 2.5 });
     }
   }
+  // ---------- 로고 생성 모션 (오프닝 + 브랜드 타일 첫 장이 같은 모션을 씀) ----------
+  // 고화질 SVG(assets/nocta_lab_logo.svg)의 원을 그대로 그림. 흐린 배경 격자 점(fill-opacity 있는 원)은 뺌
+  // 점마다 등장 시각(--d): 라임 점 두근두근(브랜드: CSS .bl-dot / 오프닝: 심박 점) → 주변 작은 라임 도트가 방사형으로
+  //   → 달이 라임 점에서 가까운 순서로 번짐 → 3.7s에 로고가 제자리로 이동하며 글자가 왼쪽(N)부터 써짐
+  // 오프닝은 심박이 두근거림을 대신하므로 --sk(1.7s)만큼 앞당겨 재생 (css .op-logo)
+  const OP_SP = .8;   // 오프닝 로고 생성 속도 배율 (css .op-logo --sp 와 같은 값, 작을수록 빠름)
+  const BLOGO = (async function buildLogoSVG() {
+    const svg = new DOMParser().parseFromString(await (await fetch("assets/nocta_lab_logo.svg?v=" + (window.V || Date.now()))).text(), "image/svg+xml");
+    const [, , w, h] = svg.documentElement.getAttribute("viewBox").split(/\s+/).map(Number), CUT = 160;
+    const dots = [...svg.querySelectorAll("circle")].filter(c => !c.hasAttribute("fill-opacity"))
+      .map(c => ({ x: +c.getAttribute("cx"), y: +c.getAttribute("cy"), r: +c.getAttribute("r"), f: c.getAttribute("fill") }));
+    const lime = dots.find(d => d.x < CUT && d.f.toUpperCase() === "#C8FF00"), LIME = lime.f;
+    const rnd = (i) => { const s = Math.sin(i * 91.7 + 3.1) * 43758.5; return s - Math.floor(s); };   // 매번 같은 지터
+    const moon = dots.filter(d => d.x < CUT && d !== lime), dl = d => Math.hypot(d.x - lime.x, d.y - lime.y), minD = Math.min(...moon.map(dl)), maxD = Math.max(...moon.map(dl));
+    const tx0 = Math.min(...dots.filter(d => d.x >= CUT).map(d => d.x)), tx1 = Math.max(...dots.map(d => d.x));
+    const delay = (d, i) => d === lime ? 1.7
+      : d.x < CUT ? 2.2 + (dl(d) - minD) / (maxD - minD) * 1.3 + rnd(i) * .18   // 작은 도트 바로 뒤를 이어 가장 가까운 달 도트부터
+      : 3.7 + (d.x - tx0) / (tx1 - tx0) * 1.6 + rnd(i) * .14;
+    // 라임 점 주변 작은 도트: 원본의 흐린 격자 점 자리(= 달 도트와 같은 격자)를 그대로 씀
+    //   라임 점에서 격자 2.3칸 안쪽만 → 전체가 원형으로 보임. 가까울수록 크고 진하게, 라임 점에서 방사형으로 켜짐
+    const P = 7.44;   // 달 도트 격자 간격
+    const grid = [...svg.querySelectorAll("circle[fill-opacity]")].map(c => ({ x: +c.getAttribute("cx"), y: +c.getAttribute("cy") }))
+      .map(g => ({ ...g, t: Math.hypot(g.x - lime.x, g.y - lime.y) / P })).filter(g => g.x < CUT && g.t > .5 && g.t < 2.3);
+    const acc = grid.map(g => ({ x: g.x, y: g.y, r: lime.r * Math.max(.26, .5 - (g.t - 1) * .17), op: Math.max(.4, 1 - (g.t - 1) * .45), d: 1.8 + (g.t - 1) * .3 }));
+    const accents = acc.map(a => `<circle cx="${a.x}" cy="${a.y}" r="${a.r.toFixed(2)}" fill="${LIME}" fill-opacity="${a.op.toFixed(2)}" style="--d:${a.d.toFixed(2)}s"/>`).join("");
+    const circ = (d, i, rr, fill) => `<circle cx="${d.x}" cy="${d.y}" r="${rr.toFixed(2)}"${fill ? ` fill="${fill}"` : ""} style="--d:${delay(d, i).toFixed(2)}s"/>`;
+    const html = `<svg class="bl-svg" viewBox="0 0 ${w} ${h}" aria-label="NOCTA LAB">
+      <g class="bl-m">${dots.map((d, i) => circ(d, i, d.r, d.f)).join("")}</g>
+      <g class="bl-f" fill="#fff">${dots.map((d, i) => circ(d, i, d.r * .8)).join("")}</g>
+      <g class="bl-a">${accents}</g></svg>`;
+    // 브랜드 타일 첫 장 (로고 너비 1100px). 발표 페이지는 열 때 복제되므로 SECTIONS의 원본 페이지에 넣어둠
+    const bl = SECTIONS.flatMap(s => s.pages || []).map(p => p.querySelector("#brandLogo")).find(Boolean);
+    if (bl) {
+      const k = 1100 / w, v = { width: w * k, height: h * k, "--lx": lime.x * k, "--ly": lime.y * k, "--dx": w * k / 2 - lime.x * k, "--ld": lime.r * 2 * k };
+      bl.setAttribute("style", Object.entries(v).map(([p, val]) => `${p}:${val.toFixed(2)}px`).join(";"));
+      bl.querySelector("svg")?.remove(); bl.insertAdjacentHTML("afterbegin", html);
+    }
+    return { w, h, html, dots, acc, LIME };
+  })();
   (window.NOCTA_LOGO && ($("#logoImg").src = window.NOCTA_LOGO), $("#logoImg").complete) ? readLogo() : $("#logoImg").addEventListener("load", readLogo);
 
   // ======================= 히어로: 알림 폭탄 =======================
@@ -230,17 +261,15 @@
     await W8(450);
     // 4) 심박 라임 점이 그 자리 그대로 로고의 라임 점이 되고, 그 둘레로 초승달이 천천히 번지듯 피어난다 (글자는 아직 없음)
     if (!LOGO.pts) readLogo();
-    const mark = $("#logoMark"), text = $("#logoText");
-    mark.classList.add("on");
-    await W8(40); mark.classList.add("bloom");
+    //    (브랜드 타일 첫 장과 같은 도트 생성 모션: 라임 점 → 주변 작은 라임 도트가 방사형으로 → 달 → 로고가 왼쪽으로 이동하며 글자가 N부터)
+    const BL = await BLOGO, op = $("#opLogo"), img = $("#logoImg");
+    if (!op.firstChild) op.innerHTML = BL.html;
+    for (const k of ["left", "top", "width", "height"]) op.style[k] = img.style[k];
+    op.style.setProperty("--dx", LOGO.dx + "px");
+    op.classList.remove("play"); op.offsetWidth; op.classList.add("play");
     dots.set({ bpm: 60 });
-    await W8(2300); single = null;                 // 마크가 다 피어난 뒤 심박 점을 치움 (같은 자리·같은 크기라 이음새 없음)
-    // 5) 로고 전체(달 + 글자)가 함께 왼쪽으로 이동하고, 글자는 왼쪽(N)부터 차례로 생겨난다
-    mark.classList.add("glide"); text.classList.add("on", "glide", "grow");
-    await W8(2800);                                // 글자 생겨남(1.8s)이 끝난 다음 최종 로고로 교체
-    // 같은 자리 같은 이미지로 교체 — 전환용 이미지는 애니메이션 없이 즉시 치움 (안 그러면 달이 흐려지며 가운데로 되돌아가는 잔상이 남음)
-    $("#logoImg").style.transition = "none"; $("#logoImg").style.opacity = 1; $("#logoImg").offsetWidth; $("#logoImg").style.transition = "";
-    for (const el of [mark, text]) { el.style.transition = "none"; el.classList.remove("on", "bloom", "glide", "grow"); el.offsetWidth; el.style.transition = ""; }
+    await wait(skip ? 0 : 500); single = null;                  // 로고의 라임 점이 켜진 뒤 심박 점을 치움 (같은 자리·같은 크기라 이음새 없음)
+    await wait(skip ? 0 : 3900 * OP_SP);           // (CSS 시간이라 SPEED 대신 OP_SP 배율) 달 → 이동·글자가 다 써질 때까지
     await W8(200);
     $("#tagline").style.opacity = 1;
     await W8(1400);
@@ -253,8 +282,11 @@
       t.style.clipPath = "inset(50% 50% 50% 50% round 30px)";   // 처음엔 완전히 숨김
     });
     const targets = []; tiles.forEach((t, ti) => t.querySelectorAll(".gly circle.on").forEach(c => { const r = rectOf(c); targets.push({ x: r.x + r.w / 2, y: r.y + r.h / 2, s: r.w, c: c.getAttribute("fill"), ti }); }));
-    const logoP = LOGO.pts.map(q => ({ x: q.x, y: q.y, c: q.c, s: q.s, a: 0 }));
-    P = logoP; $("#logoImg").style.opacity = 0;
+    // 화면의 SVG 로고 도트를 같은 자리·크기·색·밝기의 파티클로 바꿔치기 (라임 점 주변 작은 도트 포함) → 로고가 사라지는 틈 없이 그대로 출발
+    const ks = parseFloat(op.style.width) / BL.w, ox0 = parseFloat(op.style.left), oy0 = parseFloat(op.style.top);
+    const scr = (d, a) => ({ x: ox0 + d.x * ks, y: oy0 + d.y * ks, c: d.f || BL.LIME, s: d.r * 2 * ks, a });
+    P = BL.dots.map(d => scr(d, 1)).concat(BL.acc.map(a => scr(a, a.op)));
+    fxStart(); requestAnimationFrame(() => requestAnimationFrame(() => op.classList.remove("play")));   // 파티클이 한 번 그려진 다음 SVG를 치움
     // 가까운 타일부터: 목표를 x 순서로 섞지 않고, 파티클도 x 순으로 짝지어 흐름이 엉키지 않게
     P.sort((a, b) => a.x - b.x); targets.sort((a, b) => (a.x + a.y * .3) - (b.x + b.y * .3));
     moveTo(targets, { dur: 1200, ease: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, order: (p, t) => t.ti * 90 + Math.random() * 150 });

@@ -338,14 +338,26 @@
   .gen .g { padding: 40px 48px; text-align: center; }
   .gen .g .gb { white-space: normal; }
   .gen-lab { margin: 0 0 18px; text-align: center; font: 600 48px/1 var(--f-sans); letter-spacing: -.01em; color: var(--ink-strong); }
-  /* 20대 · 30대 표: 첫 칸 = 방법, 나머지 = 연령대별 수치 (같은 크기). 내용 폭 전체를 씀.
-     칸마다 높이를 같게 늘리고(stretch) 아랫선을 칸에 그려서, 한 줄의 선이 어긋나지 않음 */
-  .atable { display: grid; grid-template-columns: 1.2fr 1fr 1fr; margin-top: 96px; align-items: stretch; }
-  .atable > * { display: flex; align-items: center; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
-  .atable > :nth-child(-n+3) { border-bottom-color: rgba(255,255,255,.3); }   /* 머리글 줄 아랫선 */
-  .atable > :nth-last-child(-n+3) { border-bottom: 0; }
-  .atable span { font: 500 32px/1.2 var(--f-sans); color: var(--ink); }
-  .atable b { justify-content: center; font: 600 40px/1 var(--f-sans); letter-spacing: -.01em; color: var(--ink-strong); }
+  /* 20대 · 30대 표: 머리글 줄 + 방법마다 유리 띠 한 줄. 모든 줄이 같은 칸 비율(1.2 : 1 : 1)이라 세로로 반듯하게 맞음 */
+  .arows { display: flex; flex-direction: column; gap: 24px; margin-top: 80px; }
+  /* 세대 비교(4쪽): 5060 | 2030 머리글 + 이유마다 유리 띠 */
+  .gen2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; row-gap: 24px; margin-top: 88px; }
+  .gen2 .gen-lab { margin: 0 0 4px; }
+  .gbar { padding: 30px 40px; border-radius: 24px; text-align: center; font: 600 36px/1.2 var(--f-sans); color: var(--ink-strong);
+    background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.12); }
+  .arow { display: grid; grid-template-columns: 1.2fr 1fr 1fr; align-items: center; padding: 30px 48px; border-radius: 24px;
+    background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.12); }
+  .arow.ah { background: none; border-color: transparent; padding-top: 0; padding-bottom: 6px; }
+  .arow span { font: 500 32px/1.2 var(--f-sans); color: var(--ink); }
+  .arow b { text-align: center; font: 600 40px/1 var(--f-sans); letter-spacing: -.01em; color: var(--ink-strong); }
+  /* 하나씩 내려오기: 페이지가 시작되면(.is-on) 제목 뒤로 --d 순서대로 위에서 딱 내려와 멈춤.
+     튕김 없이 빠르게 감속하고, 이동 거리(20px)를 줄 간격(24px)보다 짧게 + 위에서부터 드러나게(clip) 해서 앞 줄과 겹치지 않음.
+     앞 줄이 다 멈춘 뒤(.42s 간격 > .4s 길이) 다음 줄이 출발 */
+  .drop { opacity: 0; }
+  .is-on .drop { animation: dropIn .4s cubic-bezier(.2,.9,.25,1) calc(.45s + var(--d, 0) * .42s) both; }
+  @keyframes dropIn { from { opacity: 0; translate: 0 -20px; clip-path: inset(0 0 100% 0 round 24px); }
+    to { opacity: 1; translate: 0 0; clip-path: inset(0 0 0 0 round 24px); } }
+  @media (prefers-reduced-motion: reduce) { .drop { opacity: 1; translate: none; } .is-on .drop { animation: none; } }
   .shift .arrow { font-size: 60px; color: var(--lime); }
   /* 브랜딩 2장 '직접 써보세요' 폰: 오프닝과 같은 아이폰 프레임(assets/iphone-frame.png 736×1450, 화면 62..674 × 62..1388, r≈85).
      높이 760으로 줄여(배율 760/1450) 창 아래선에 닿지 않게 세로 가운데에 둔다.

@@ -144,9 +144,10 @@
   .tile p { margin: 16px 0 0; font-size: 23px; line-height: 1.4; color: rgba(236,236,250,.75); }
   .gly circle.on { animation: tw 3.6s ease-in-out infinite; animation-delay: var(--d); }
   @keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
-  .tile .chk { position: absolute; right: 46px; top: 46px; z-index: 4; width: 34px; height: 34px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; scale: 0; transition: scale .6s cubic-bezier(.34,1.8,.64,1); }
-  .tile .chk::after { content: ""; width: 12px; height: 7px; border: 3px solid var(--navy); border-top: 0; border-right: 0; rotate: -45deg; translate: 0 -2px; }
-  .tile.done .chk { scale: 1; }
+  /* 다 읽은 타일: 체크 표시 대신 채도만 살짝 빠지며 톤다운 ("아, 읽은 거구나" 정도) */
+  .tile .chk { display: none; }
+  .tile.done { filter: saturate(.3) brightness(.88); }
+  .home.show .tile { transition-property: opacity, translate, scale, box-shadow, filter; transition-duration: .7s, .9s, .9s, .5s, 1.2s; }
   .tile .prog { display: none; }
   .tile .prog i { display: block; height: 100%; width: 0; background: var(--lime); box-shadow: 0 0 10px var(--lime); transition: width .8s var(--ez); }
   .tile.next { box-shadow: 0 0 0 2.5px var(--lime), 0 0 70px -10px var(--lime), 0 30px 70px -28px #000; }

@@ -65,10 +65,11 @@
 
 .sheet[data-why-entry], .sheet[data-why-entry] .sc { transition-property: none; }
 .home .tile.why-entry-source { transition-property: none; }
-.why-entry-blackout {
+.why-entry-blackout {   /* 시트 안에만 깔림 — 홈 화면은 어두워지지 않음 */
   position: absolute;
   inset: 0;
-  z-index: 29;
+  z-index: 5;
+  border-radius: inherit;
   opacity: 0;
   pointer-events: none;
 }
@@ -78,11 +79,11 @@
   inset: 0;
 }
 .why-entry-blackout::before {
-  background: radial-gradient(ellipse at center, transparent 12%, #0005 53%, #000e 100%);
+  background: radial-gradient(ellipse at center, transparent 12%, #0005 53%, #000e 100%); border-radius: inherit;
   opacity: var(--why-entry-shade, 0);
 }
 .why-entry-blackout::after {
-  background: #000;
+  background: #000; border-radius: inherit;
   opacity: var(--why-entry-dark, 0);
 }
 /* Keep the floor glow separate from the glass rim. */
@@ -181,20 +182,7 @@
   scale: var(--why-turn);
   opacity: calc(.8 * (1 - var(--why-turn)));
 }
-.sc[data-why-turn="reveal"]::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 50% auto auto 50%;
-  width: 15px;
-  height: 15px;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: var(--lime);
-  box-shadow: 0 0 22px var(--lime), 0 0 52px var(--lime);
-  opacity: max(0, calc(1 - var(--why-turn) * 7));
-  pointer-events: none;
-}
+/* 장 넘김 가운데 라임 도트는 쓰지 않음 (파동 원만 남김) */
 .why-pane .hx { margin-top: 16px; font-size: 76px; text-wrap: balance; }
 .why-pane .why-kicker { margin: 0; min-height: 28px; color: var(--why-muted); }
 .why-kicker::before { border-radius: 50%; }
@@ -566,7 +554,7 @@
   box-shadow: 0 0 14px #ac8df9;
 }
 .why-pane:is(.is-on, .is-leaving, .is-closing) .why-mood-plot {
-  animation: why-mood-travel var(--why-mood-duration) linear infinite,
+  animation: why-mood-travel var(--why-mood-duration) cubic-bezier(.65,0,.35,1) infinite,   /* 멈춘 자리에서 천천히 출발 → 다음 자리에 천천히 도착 */
     why-mood-trail-length var(--why-mood-duration) linear infinite;
 }
 .why-pane:is(.is-on, .is-leaving, .is-closing) :is(.why-mood-trail, .why-mood-cursor) {

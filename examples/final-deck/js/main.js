@@ -448,9 +448,76 @@
     render(SH.p); SH.raf = requestAnimationFrame(tickS);
   }
   const run = () => { if (!SH.raf) { SH.last = performance.now(); SH.raf = requestAnimationFrame(tickS); } };
-  function done() { clearWhyEntry(); clearWhyTurn(); dots.mirrorTo(null); delete sheet.dataset.section; sheet.classList.remove("show"); if (SH.el) { SH.el.style.opacity = ""; SH.el.classList.remove("src"); } SH.el = null; SH.open = -1; homeEl.style.transform = ""; track.innerHTML = ""; }
+  // ---------- 제품 오픈 페이지 (HYPNOS · SONNO PRO · COR) ----------
+  // 타일을 열면 먼저 뜨는 표지: 남색 바탕 위 제품 도트 로고(위) · 도트 글씨 제품명(가운데) · NOCTA LAB 로고(맨 아래). 디자인 좌표는 1920×1080 기준
+  // 2초 뒤 유리(글래스모피즘)가 위를 덮고, 그 아래 표지는 서서히 사라지며, 유리 위로 본 페이지가 나타난다
+  const INTRO = { hypnos: "HYPNOS", sonno: "SONNO PRO", cor: "COR" }, INTRO_HOLD = 2000;
+  const FONT = {   // 5×7 도트 글씨
+    H: ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"], Y: ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+    P: ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."], N: ["#...#", "##..#", "##..#", "#.#.#", "#..##", "#..##", "#...#"],
+    O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."], S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+    R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"], C: [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
+    " ": ["...", "...", "...", "...", "...", "...", "..."],
+  };
+  let BLv = null; BLOGO.then(v => BLv = v);
+  const IN = { el: null, glass: null, t: 0, dis: false, anims: [] };
+  function introPaint(c, key) {
+    const k = Math.min(W / 1920, H / 1080), ox = (W - 1920 * k) / 2, oy = (H - 1080 * k) / 2;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = "#00042c"; c.fillRect(0, 0, W, H);
+    c.translate(ox, oy); c.scale(k, k);
+    // 제품 도트 로고 (타일 글리프와 같은 문법: L 라임 · O 큰 점 · o 중간 점 · : 작은 점). 보이는 점들의 가운데를 (960, 298)에 맞춤
+    const rows = G[key], pg = 42, cells = [];
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { if ("LOo:".includes(ch)) cells.push({ ch, x, y }); }));
+    const bx = (Math.min(...cells.map(q => q.x)) + Math.max(...cells.map(q => q.x))) / 2, by = (Math.min(...cells.map(q => q.y)) + Math.max(...cells.map(q => q.y))) / 2;
+    cells.forEach(({ ch, x, y }) => {
+      const px = 960 + (x - bx) * pg, py = 298 + (y - by) * pg, r = pg * { L: .5, O: .43, o: .31, ":": .2 }[ch];
+      c.globalAlpha = ch === ":" ? .55 : 1; c.fillStyle = ch === "L" ? "#C8FF00" : "#ECECE6";
+      c.shadowBlur = ch === "L" ? 24 : 0; c.shadowColor = "#C8FF00";
+      c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); c.fill();
+    });
+    c.globalAlpha = 1; c.shadowBlur = 0;
+    // 제품명 (가운데 도트 글씨)
+    const txt = INTRO[key], adv = ch => (FONT[ch] || FONT[" "])[0].length + 1, tc = [...txt].reduce((s, ch) => s + adv(ch), 0) - 1;
+    const pt = Math.min(31.6, 1500 / (tc - 1)), ty = 726 - 3 * pt; let cx = 960 - (tc - 1) / 2 * pt;
+    c.fillStyle = "#E3E9F7"; c.beginPath();
+    for (const ch of txt) { const f = FONT[ch] || FONT[" "];
+      f.forEach((row, y) => [...row].forEach((v, x) => { if (v === "#") { const px = cx + x * pt, py = ty + y * pt; c.moveTo(px + pt * .47, py); c.arc(px, py, pt * .47, 0, Math.PI * 2); } }));
+      cx += adv(ch) * pt; }
+    c.fill();
+    // 맨 아래 NOCTA LAB 로고 (초승달 + 글자, 원본 SVG 도트 그대로)
+    if (BLv) { const td = BLv.dots, x0 = Math.min(...td.map(d => d.x - d.r)), x1 = Math.max(...td.map(d => d.x + d.r)),
+        y0 = Math.min(...td.map(d => d.y - d.r)), y1 = Math.max(...td.map(d => d.y + d.r)), s = 350 / (x1 - x0);
+      td.forEach(d => { c.fillStyle = d.f; c.beginPath(); c.arc(960 + (d.x - (x0 + x1) / 2) * s, 988 + (d.y - (y0 + y1) / 2) * s, d.r * s, 0, Math.PI * 2); c.fill(); }); }
+  }
+  function killIntro() {
+    clearTimeout(IN.t); IN.anims.forEach(a => a.cancel()); IN.el?.remove(); IN.glass?.remove(); sc.classList.remove("intro-out");
+    Object.assign(IN, { el: null, glass: null, t: 0, dis: false, anims: [] });
+  }
+  function showIntro(key) {
+    killIntro();
+    const cv = document.createElement("canvas"); cv.className = "intro"; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    introPaint(cv.getContext("2d"), key); sc.appendChild(cv); IN.el = cv;
+    IN.t = setTimeout(dissolveIntro, INTRO_HOLD);
+  }
+  // 유리 덮기: 표지 위로 유리가 서서히 덮이고(흐림이 점점 짙어짐) → 그 아래 표지는 천천히 사라지고 → 유리 위로 본 페이지가 나타남
+  function dissolveIntro() {
+    if (!IN.el || IN.dis) return; IN.dis = true; clearTimeout(IN.t);
+    const pane = track.querySelectorAll(":scope > .pane")[SH.k];
+    if (REDUCED_INTRO) { pane?.classList.add("is-on"); IN.el.remove(); IN.el = null; return; }
+    const gl = document.createElement("div"); gl.className = "intro-glass"; sc.appendChild(gl); IN.glass = gl;
+    sc.classList.add("intro-out");                                   // 본 페이지(글자·헤더)를 유리보다 위로
+    const ez = "cubic-bezier(.4,0,.2,1)";
+    IN.anims.push(gl.animate([{ opacity: 0, backdropFilter: "blur(0px) saturate(100%)" }, { opacity: 1, backdropFilter: "blur(40px) saturate(150%)" }], { duration: 1000, easing: ez, fill: "forwards" }));
+    const fade = IN.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1600, delay: 300, easing: ez, fill: "forwards" }); IN.anims.push(fade);
+    setTimeout(() => { if (IN.glass === gl) pane?.classList.add("is-on"); }, 700);   // 유리가 거의 덮였을 때 본 페이지 등장
+    fade.onfinish = () => { if (IN.glass === gl) { IN.el?.remove(); IN.el = null; } };
+  }
+  const REDUCED_INTRO = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function done() { killIntro(); clearWhyEntry(); clearWhyTurn(); dots.mirrorTo(null); delete sheet.dataset.section; sheet.classList.remove("show"); if (SH.el) { SH.el.style.opacity = ""; SH.el.classList.remove("src"); } SH.el = null; SH.open = -1; homeEl.style.transform = ""; track.innerHTML = ""; }
   function openSection(i, k) {
     const s = SECTIONS[i], el = tiles[i];
+    SH.k = k;
+    if (SH.open === i && IN.el && !IN.dis) dissolveIntro();      // 오픈 페이지가 떠 있는 동안 넘기면 바로 흩어짐
     if (SH.open !== i) {
       if (SH.el && SH.el !== el) { cancelAnimationFrame(SH.raf); SH.raf = 0; done(); SH.p = 0; SH.v = 0; }
       const over = OVERLAY.has(s.k);   // chapter 2 는 장을 옆으로 넘기지 않고 같은 자리에서 파동으로 바뀜
@@ -463,10 +530,11 @@
       SH.g = geom(el); SH.el = el; el.classList.add("src"); SH.open = i; sheet.classList.add("show");
       track.style.transition = "none"; track.style.translate = `${isOver() ? 0 : -k * W}px 0`; track.offsetWidth; track.style.transition = "";
       if (isWhy() && SH.p < .01) openWhyEntry(el);
+      if (INTRO[s.k] && k === 0) showIntro(s.k);                // 제품 타일: 오픈 페이지 먼저
     }
     if (!whyEntry) { SH.target = 1; run(); }
     const panes = [...track.querySelectorAll(":scope > .pane")], prevK = panes.findIndex(p => p.classList.contains("is-on"));
-    const show = () => panes.forEach((p, j) => p.classList.toggle("is-on", j === k));
+    const show = () => panes.forEach((p, j) => p.classList.toggle("is-on", j === k && !(IN.el && !IN.dis)));   // 오픈 페이지가 걷힐 때 등장
     if (isWhy()) {
       track.style.translate = "0px 0";
       if (prevK >= 0 && prevK !== k) {
@@ -484,7 +552,7 @@
     $("#shCount").textContent = `${String(k + 1).padStart(2, "0")} / ${String(s.pages.length).padStart(2, "0")}`;
     $("#shDots").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === k));
   }
-  function closeSection() { if (SH.open < 0) return; clearWhyEntry(); clearWhyTurn(); track.querySelectorAll(".is-on").forEach(e => e.classList.remove("is-on")); SH.target = 0; run(); }
+  function closeSection() { if (SH.open < 0) return; clearTimeout(IN.t); clearWhyEntry(); clearWhyTurn(); track.querySelectorAll(".is-on").forEach(e => e.classList.remove("is-on")); SH.target = 0; run(); }
 
   const steps = [{ home: 0 }];
   SECTIONS.forEach((s, i) => { s.pages.forEach((_, k) => steps.push({ s: i, k })); steps.push({ home: i + 1 }); });

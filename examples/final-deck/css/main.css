@@ -277,6 +277,41 @@
   .sheet::after { content: ""; position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none;
     box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.5), inset 0 0 13px 5px rgba(255,255,255,.3), inset 0 0 42px 16px rgba(235,238,255,.15), inset 0 3px 2px rgba(255,255,255,.35); }
   .sc { position: absolute; }
+  /* WHY SLEEP 2장 꺾은선: 라임 도트 하나가 2011 → 2021 → 2025로 올라가고, 지나간 길에 선이 그려짐.
+     선(stroke)과 도트(offset-path)는 같은 경로·같은 시간(--D, 시작 --S). 점마다 1초 멈춤, 금액 라벨은 도트가 도착하는 순간(--t = 전체 시간 중 도착 시점 비율) 나타남 */
+  .lwrap { display: flex; align-items: center; gap: 64px; margin-top: 64px; }
+  .lchart { --D: 4.8s; --S: .7s; position: relative; width: 960px; height: 400px; flex: none; }
+  .lchart svg { position: absolute; inset: 0; overflow: visible; }
+  .lc-base { stroke: rgba(255,255,255,.22); stroke-width: 3; stroke-dasharray: .1 12; stroke-linecap: round; }
+  .lc-line { fill: none; stroke: var(--lime); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 12px rgba(200,255,0,.55)); }
+  .lc-area { fill: url(#lcg); opacity: 0; }
+  .lc-v { fill: #0c0e34; stroke: rgba(255,255,255,.85); stroke-width: 3; opacity: 0; }
+  .lc-dot { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--lime); pointer-events: none;
+    box-shadow: 0 0 0 9px rgba(200,255,0,.16), 0 0 36px 4px rgba(200,255,0,.7);
+    offset-path: path("M40 332 L470 185 L900 69"); offset-rotate: 0deg; offset-anchor: center; offset-distance: 0%; opacity: 0; }
+  .lc-pt { position: absolute; translate: -50% calc(-100% - 30px); opacity: 0; white-space: nowrap; }
+  .lc-pt b { font: 600 40px/1 var(--f-sans); color: var(--ink-strong); }
+  .lc-pt.is-key b { color: var(--lime); font-size: 52px; }
+  .lc-yr { position: absolute; top: 382px; translate: -50% 0; font: 500 22px/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-faint); }
+  .is-on .lc-line { animation: lcDraw var(--D) linear var(--S) both; }
+  .is-on .lc-dot { animation: lcDot var(--D) linear var(--S) both; }
+  .is-on .lc-v, .is-on .lc-pt { animation: lcPop .45s cubic-bezier(.34,1.56,.64,1) calc(var(--S) + var(--t) * var(--D)) both; }
+  .is-on .lc-area { animation: lcFade 1s ease calc(var(--S) + var(--D)) both; }
+  /* 1초 멈춤(0→20.8%) → 1.4초 이동 → 1초 멈춤(50→70.8%) → 1.4초 이동. 선과 도트는 같은 구간·같은 가속으로 맞물림 */
+  @keyframes lcDraw { 0%, 20.83% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.45,0,.55,1); } 50%, 70.83% { stroke-dashoffset: .495; animation-timing-function: cubic-bezier(.45,0,.55,1); } 100% { stroke-dashoffset: 0; } }
+  @keyframes lcDot { 0%, 20.83% { offset-distance: 0%; opacity: 1; animation-timing-function: cubic-bezier(.45,0,.55,1); } 50%, 70.83% { offset-distance: 50.5%; opacity: 1; animation-timing-function: cubic-bezier(.45,0,.55,1); } 100% { offset-distance: 100%; opacity: 1; } }
+  @keyframes lcPop { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+  .lc-v { transform-box: fill-box; transform-origin: center; }
+  @keyframes lcFade { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .lchart * { animation-duration: .01s !important; animation-delay: 0s !important; } }
+  /* 제품 오픈 페이지 (main.js showIntro): 창 전체를 덮는 표지 캔버스.
+     2초 뒤 유리(.intro-glass)가 그 위를 덮고 표지는 서서히 사라짐 → 본 페이지(트랙·헤더)는 유리보다 위에 나타남 (.sc.intro-out) */
+  .sc > .intro { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
+  .sc > .intro-glass { position: absolute; inset: 0; z-index: 11; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 40%, rgba(255,255,255,.06)), rgba(22,26,78,.34);
+    -webkit-backdrop-filter: blur(40px) saturate(150%); backdrop-filter: blur(40px) saturate(150%);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 0 60px rgba(255,255,255,.06); }
+  .sc.intro-out > .track, .sc.intro-out > .sh-head, .sc.intro-out > .sh-dots { z-index: 12; }
   .sh-head { position: absolute; left: 56px; right: 56px; top: 44px; display: flex; align-items: center; gap: 24px; z-index: 3; }
   .back { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: rgba(0,6,47,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
   .back::before { content: ""; width: 18px; height: 18px; border: 4px solid #fff; border-top: 0; border-right: 0; rotate: 45deg; translate: 4px 0; }
@@ -293,8 +328,32 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
   .shift { display: flex; align-items: center; gap: 40px; margin-top: 70px; }
   .shift .g { flex: 1; }
+  /* WHY SLEEP 카드 글씨: .gt 소제목 · .gb 큰 내용 · .gs 한 줄 요약 (작은 장식 글씨 대신 읽히는 크기) */
+  .g .gt { margin: 0 0 16px; font: 600 28px/1.2 var(--f-sans); color: var(--ink-dim); }
+  .g .gb { margin: 0; font: 700 40px/1.4 var(--f-sans); letter-spacing: -.015em; color: var(--ink-strong); white-space: nowrap; }   /* 한 줄로 */
+  .g .gs { margin: 20px 0 0; font: 500 24px/1.3 var(--f-sans); color: var(--ink-dim); }
+  .hx.one { font-size: 72px; white-space: nowrap; }   /* 한 줄 제목 (긴 제목은 조금 작게) */
+  /* 세대 비교: 5060 | 2030 머리글 + 각자 카드. 내용 폭 전체를 반반 → 양옆 여백이 같고, 머리글·카드 내용 모두 가운데 */
+  .gen { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .gen .g { padding: 40px 48px; text-align: center; }
+  .gen .g .gb { white-space: normal; }
+  .gen-lab { margin: 0 0 18px; text-align: center; font: 600 48px/1 var(--f-sans); letter-spacing: -.01em; color: var(--ink-strong); }
+  /* 20대 · 30대 표: 첫 칸 = 방법, 나머지 = 연령대별 수치 (같은 크기). 내용 폭 전체를 씀.
+     칸마다 높이를 같게 늘리고(stretch) 아랫선을 칸에 그려서, 한 줄의 선이 어긋나지 않음 */
+  .atable { display: grid; grid-template-columns: 1.2fr 1fr 1fr; margin-top: 96px; align-items: stretch; }
+  .atable > * { display: flex; align-items: center; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .atable > :nth-child(-n+3) { border-bottom-color: rgba(255,255,255,.3); }   /* 머리글 줄 아랫선 */
+  .atable > :nth-last-child(-n+3) { border-bottom: 0; }
+  .atable span { font: 500 32px/1.2 var(--f-sans); color: var(--ink); }
+  .atable b { justify-content: center; font: 600 40px/1 var(--f-sans); letter-spacing: -.01em; color: var(--ink-strong); }
   .shift .arrow { font-size: 60px; color: var(--lime); }
-  .ph { position: relative; width: 430px; height: 860px; border-radius: 64px; overflow: hidden; box-shadow: 0 0 0 10px #10142e, 0 0 0 12px rgba(255,255,255,.16), 0 50px 120px -30px #000; background: #030622; }
-  .ph iframe { position: absolute; left: 0; top: 0; width: 430px; height: 932px; border: 0; transform: scale(.9228); transform-origin: 0 0; }
+  /* 브랜딩 2장 '직접 써보세요' 폰: 오프닝과 같은 아이폰 프레임(assets/iphone-frame.png 736×1450, 화면 62..674 × 62..1388, r≈85).
+     높이 760으로 줄여(배율 760/1450) 창 아래선에 닿지 않게 세로 가운데에 둔다.
+     화면 칸(612×1326)은 앱 기준 크기 430×932와 비율이 같아서, 앱을 그대로 넣고 배율(612/430 × 760/1450)만 줄이면 꽉 맞고 쏠리지 않음 */
+  .ph { --k: .52414; position: relative; width: calc(736px * var(--k)); height: calc(1450px * var(--k)); filter: drop-shadow(0 50px 60px rgba(0,0,0,.55)); }
+  .ph-scr { position: absolute; left: calc(62px * var(--k)); top: calc(62px * var(--k)); width: calc(612px * var(--k)); height: calc(1326px * var(--k));
+    border-radius: calc(85px * var(--k)); overflow: hidden; background: #030622; }
+  .ph-scr iframe { position: absolute; left: 0; top: 0; width: 430px; height: 932px; border: 0; transform: scale(calc(612 / 430 * var(--k))); transform-origin: 0 0; }
+  .ph-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
   .qr { width: 300px; height: 300px; border-radius: 28px; background: #fff; display: grid; place-items: center; padding: 22px; box-sizing: border-box; }
   .qr svg { width: 100%; height: 100%; }

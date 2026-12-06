@@ -37,6 +37,11 @@
       Object.assign(this.tgt, o);
     }
     wave() { this.waves.push(performance.now()); }
+    // 다른 캔버스에 이 도트 필드를 그대로 비춰 그림 (chapter 2 시트 배경)
+    mirrorTo(canvas) {
+      this.mirror = canvas?.getContext("2d") ?? null;
+      if (this.mirror) this.mirror.globalCompositeOperation = "copy";
+    }
     // 점들이 글자/형태로 모임
     assemble(text, { x = 960, y = 540, size = 240, font = "700 1em Poppins, sans-serif", step = 9 } = {}) {
       const oc = document.createElement("canvas"); oc.width = 1920; oc.height = 1080;
@@ -57,6 +62,7 @@
       if (this.phase >= 1) { this.phase -= 1; if (this.autoWave) this.waves.push(now); }
       this.waves = this.waves.filter(w => now - w < 5200);
       this.draw(now);
+      if (this.mirror) { const { width, height } = this.mirror.canvas; this.mirror.drawImage(this.cv, 0, 0, width, height); }
       requestAnimationFrame(this.tick);
     };
     draw(now) {

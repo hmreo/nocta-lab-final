@@ -10,7 +10,7 @@
   window.load = (src) => document.write(src.endsWith(".css")
     ? `<link rel="stylesheet" href="${src}?v=${V}">`
     : `<script src="${src}?v=${V}"><\/script>`);
-  ["css/tokens.css", "css/deck.css", "css/lab.css", "css/main.css"].forEach(load);
+  ["css/tokens.css", "css/deck.css", "css/lab.css", "css/main.css", "css/chapter2.css"].forEach(load);
 </script>
 </head>
 <body>
@@ -38,6 +38,8 @@
   </div>
   <div class="dim" id="dim"></div>
   <div class="sheet" id="sheet"><div class="sc" id="sc">
+    <div class="why-sky" aria-hidden="true"><canvas class="why-dots" width="1920" height="1080"></canvas></div>
+    <div class="ring why-page-wave" aria-hidden="true"></div>
     <div class="sh-head"><div class="back" id="back"></div><h3 id="shTitle"></h3><span class="count" id="shCount"></span></div>
     <div class="track" id="track"></div>
     <div class="sh-dots" id="shDots"></div>
@@ -123,12 +125,129 @@
   </section>
   <!-- ▼ WHY NOT -->
   <section data-k="whynot">
-    <div class="pane"><h2 class="hx" data-in style="--i:1">문제는 불면증보다 <em>수면 부족</em></h2>
-      <div class="cols two"><div class="g" data-in style="--i:2"><h4>번아웃 원인</h4><p style="font-size:34px">경쟁사회 · 스펙 쌓기</p></div><div class="g" data-in style="--i:3"><h4>휴식 시간</h4><p style="font-size:34px">점심 대신 <b style="color:var(--lime)">쪽잠</b>을 택하는 2030</p></div></div></div>
-    <div class="pane"><h2 class="hx" data-in style="--i:1">잘 자려는 <em>집착</em>이<br>또 다른 각성이 된다</h2>
-      <p class="sub" data-in style="--i:2">잠자리에서는 긴장이 풀려야 자연스럽게 잠드는데, 숙면을 위해 계속 확인하고 집착하는 것이 과도한 각성을 부른다.</p>
-      <div class="row" data-in style="--i:3; gap:14px; margin-top:40px"><span class="tag">수면 점수 확인</span><span class="tag">또 확인</span><span class="tag" style="border-color:var(--lime);color:var(--lime)">Orthosomnia</span></div></div>
-    <div class="pane" style="display:grid; place-items:center"><div style="text-align:center"><h2 class="hx" data-in style="--i:1">(페르소나 · SWOT · 요약 자리)</h2></div></div>
+    <div class="pane why-pane">
+      <p class="kicker why-kicker">Chapter 02 / 그런데도 못 자는 이유</p>
+      <h2 class="hx">문제는 불면증보다 <em>수면 부족</em></h2>
+      <p class="why-lead">경쟁 속에서 일과 스펙 쌓기를 병행하는 2030은 번아웃을 겪고, 잠잘 시간까지 줄어듭니다.</p>
+
+      <figure class="why-day">
+        <figcaption>2030의 하루 <span>예시 일정</span></figcaption>
+        <ol class="why-day-bar" aria-label="오전 8시부터 다음 날 오전 8시까지의 예시 일정">
+          <li class="why-day-work"><time datetime="08:00">08:00</time><b>일</b></li>
+          <li class="why-day-lunch"><time datetime="12:00">12:00</time><b>쪽잠</b><span aria-hidden="true">점심</span></li>
+          <li class="why-day-work"><time datetime="13:00">13:00</time><b>일</b></li>
+          <li class="why-day-busy"><time datetime="19:00">19:00</time><b>스펙 쌓기</b></li>
+          <li class="why-day-busy why-day-late"><time datetime="22:00">22:00</time><b>자기계발</b></li>
+          <li class="why-day-sleep"><time datetime="02:00">02:00</time><b>수면</b><time class="why-day-end" datetime="08:00">08:00</time></li>
+        </ol>
+        <div class="why-day-window"><span>새벽 2시로 밀린 취침</span></div>
+      </figure>
+
+      <p class="why-quote">“점심 먹을 시간에 잠을 잡니다. 이게 지금 2030의 수면입니다.”</p>
+    </div>
+
+    <div class="pane why-pane">
+      <p class="kicker why-kicker">Chapter 02 / 핵심 인사이트</p>
+      <div class="why-insight">
+        <div class="why-insight-copy">
+          <h2 class="hx">잘 자려는 <em>집착</em>이<br>또 다른 각성이 된다</h2>
+          <p class="why-lead">숙면을 위해 노력하는 건 좋은 일입니다.<br>잠은 몸의 긴장이 풀릴 때 자연스럽게 옵니다.</p>
+          <div class="why-definition">
+            <h3>오쏘솜니아 <span>Orthosomnia</span></h3>
+            <p>수면 데이터를 반복해 확인하고 집착하면서 불안과 각성이 커져 잠을 방해하는 현상입니다.</p>
+          </div>
+        </div>
+
+        <figure class="why-orbit" aria-label="수면 점수 확인에서 불안, 각성, 점수 하락, 다시 확인으로 이어지는 악순환">
+          <div class="why-orbit-ring" aria-hidden="true"></div>
+          <div class="why-orbit-motion" aria-hidden="true">
+            <i class="why-orbit-arrow" style="--pos:10%"></i><i class="why-orbit-arrow" style="--pos:29%"></i>
+            <i class="why-orbit-arrow" style="--pos:50%"></i><i class="why-orbit-arrow" style="--pos:71%"></i>
+            <i class="why-orbit-arrow" style="--pos:90%"></i><i class="why-orbit-runner"></i>
+          </div>
+          <ol class="why-orbit-steps">
+            <li>수면 점수 확인</li><li>불안</li><li>각성</li><li>점수 하락</li><li>다시 확인</li>
+          </ol>
+          <div class="why-notification">
+            <i aria-hidden="true"></i>
+            <div><p>수면 앱 <span>어젯밤</span></p><strong>수면 점수 <em>62점</em></strong><small>목표 미달</small></div>
+          </div>
+        </figure>
+      </div>
+      <p class="why-quote">“1장에서 말한 통제감, 기억하시나요? 통제하려 할수록 잠은 멀어집니다.”</p>
+    </div>
+
+    <div class="pane why-pane">
+      <div class="why-persona-intro">
+        <div>
+          <p class="kicker why-kicker">Chapter 02 / 페르소나</p>
+          <h2 class="hx"><em>징징이</em>의 하루</h2>
+          <p class="why-lead">25세 직장인. 낮에는 성과 압박과 번아웃에 시달리고, 밤에는 숙면 콘텐츠와 워치에 의지합니다.</p>
+        </div>
+        <img class="why-persona-photo" src="assets/why-persona.jpg" alt="잠옷 모자를 쓰고 침대에 누워 있는 징징이" width="950" height="722">
+      </div>
+
+      <figure class="why-persona">
+        <figcaption>하루 동안의 긴장도 <span>가상 페르소나의 감정 곡선</span></figcaption>
+        <div class="why-mood-plot" aria-hidden="true">
+          <div class="why-mood-area">
+            <div class="why-mood-fill"></div>
+            <div class="why-mood-points"><i style="--y:88px"></i><i style="--y:158px"></i><i style="--y:110px"></i><i style="--y:40px"></i></div>
+          </div>
+          <svg class="why-mood-trace" viewBox="0 0 1568 212" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="why-mood-gradient">
+                <stop offset="0" stop-color="#a990ff"/>
+                <stop offset=".72" stop-color="#dfd5ff"/>
+                <stop offset="1" stop-color="#c7b6ff"/>
+              </linearGradient>
+              <path id="why-mood-curve" data-node-id="1244:45163" pathLength="1" d="M 0 113 C 90 112 128 90 196 90 S 454 160 588 160 S 851 112 980 112 S 1244 42 1372 42 S 1508 59 1558 68"/>
+            </defs>
+            <use class="why-mood-line" href="#why-mood-curve"/>
+            <use class="why-mood-trail" href="#why-mood-curve"/>
+            <use class="why-mood-cursor" data-node-id="1244:45166" href="#why-mood-curve"/>
+          </svg>
+        </div>
+        <ol class="why-persona-events">
+          <li><span>낮</span><b>성과 압박</b><p>일을 해도 업무가 쌓여 지침</p></li>
+          <li><span>점심</span><b>밥 대신 쪽잠</b><p>잠깐이나마 긴장이 풀림</p></li>
+          <li><span>밤</span><b>ASMR 재생</b><p>누워서 들어도 잠이 오지 않음</p></li>
+          <li><span>새벽</span><b>워치로 점수 확인</b><p>수면 점수를 보며 다시 불안해짐</p></li>
+        </ol>
+      </figure>
+
+      <p class="why-quote">“신경 쓰지 않아도 알아서 잘 자고 싶다.”</p>
+    </div>
+
+    <div class="pane why-pane why-swot-pane">
+      <p class="kicker why-kicker">Chapter 02 / SWOT</p>
+      <h2 class="hx"><em>NOCTA LAB</em>의 강점과 기회</h2>
+      <div class="why-swot">
+        <article class="why-swot-key"><span aria-hidden="true">S</span><div><h3>강점</h3><ul><li>사용자가 확인할 필요 없는 자동 수면 관리</li><li>앱 하나로 이어지는 제품 3종</li></ul></div></article>
+        <article><span aria-hidden="true">W</span><div><h3>약점</h3><ul><li>신생 브랜드의 낮은 신뢰도</li><li>가격 부담, 센서 정확도에 대한 의문</li></ul></div></article>
+        <article class="why-swot-key"><span aria-hidden="true">O</span><div><h3>기회</h3><ul><li>국내 수면 산업 <strong>약 5조 원</strong> (2025년 추산)</li><li>올리브영 멜라토닌 관련 상품 매출 <strong>+810%</strong></li><li>웰니스 소비를 이끄는 2030</li></ul></div></article>
+        <article><span aria-hidden="true">T</span><div><h3>위협</h3><ul><li>이미 자리 잡은 웨어러블과 수면 앱</li><li>수면 데이터 수집에 대한 개인정보 우려</li><li>제품 효과 검증 요구</li></ul></div></article>
+      </div>
+      <p class="why-quote">확인 부담을 덜어주는 수면 관리. <strong>그래서 우리가 할 수 있다.</strong></p>
+    </div>
+
+    <div class="pane why-pane">
+      <p class="kicker why-kicker">Chapter 02 / Summary</p>
+      <h2 class="hx">관리하지 않아도 <em>관리되는 잠</em></h2>
+      <ol class="why-bridge">
+        <li><span>Needs</span><p>2030은 회복을 위해<br>잘 자고 싶다.</p></li>
+        <li><span>Insight</span><p>잘 자려는 노력이<br>오히려 잠을 깨운다.</p></li>
+        <li><i class="why-goal-pulse" aria-hidden="true"></i><span>Goal</span><p>관리는 제품이 맡는다.<br><strong>사용자는 눕기만 하면 된다.</strong></p></li>
+      </ol>
+      <div class="why-products">
+        <h3>세 제품이 맡는 역할</h3>
+        <ul>
+          <li><b>COR</b><span>심박과 호흡에 맞춰 이완 유도</span></li>
+          <li><b>SONNO PRO</b><span>스마트폰을 맡겨 취침 전 자극 줄이기</span></li>
+          <li><b>HYPNOS</b><span>조명과 습도를 한 기기에서 관리</span></li>
+        </ul>
+      </div>
+    </div>
   </section>
   <!-- ▼ NOCTA LAB (2장째 = 앱 시연) -->
   <section data-k="brand">

@@ -146,7 +146,8 @@
   @keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
   /* 다 읽은 타일: 체크 표시 대신 채도만 살짝 빠지며 톤다운 ("아, 읽은 거구나" 정도) */
   .tile .chk { display: none; }
-  .tile.done { filter: saturate(.3) brightness(.88); }
+  .tile { filter: saturate(1.2); }                       /* 안 읽은 타일은 조금 더 선명하게 */
+  .tile.done { filter: saturate(.25) brightness(.88); }
   .home.show .tile { transition-property: opacity, translate, scale, box-shadow, filter; transition-duration: .7s, .9s, .9s, .5s, 1.2s; }
   .tile .prog { display: none; }
   .tile .prog i { display: block; height: 100%; width: 0; background: var(--lime); box-shadow: 0 0 10px var(--lime); transition: width .8s var(--ez); }

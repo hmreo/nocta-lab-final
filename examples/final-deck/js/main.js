@@ -405,7 +405,7 @@
     card.querySelectorAll(".aura i").forEach((glow, i) => { if (aura[i]) glow.style.transform = getComputedStyle(aura[i]).transform; });
     const particles = whyEntryParticles(), blackout = document.createElement("div");
     blackout.className = "why-entry-blackout"; blackout.setAttribute("aria-hidden", "true");
-    sheet.appendChild(card); stage.appendChild(blackout); tile.classList.add("why-entry-source");
+    sheet.appendChild(card); sheet.appendChild(blackout);   // 암전도 시트(타일) 안에서만 tile.classList.add("why-entry-source");
     const entry = { card, tile, blackout, frame: 0, clip: null, gridLinked: false };
     whyEntry = entry;
     const start = performance.now();

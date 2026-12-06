@@ -110,17 +110,19 @@
       </div></div>
     <!-- 1-4 세대별로 잠에 관심 갖는 이유: 5060 | 2030 을 큰 머리글로 나눔 -->
     <div class="pane"><h2 class="hx one" data-in style="--i:1">5060은 치료를 위해, 2030은 <em>회복</em>을 위해 잔다</h2>
-      <div class="gen" style="margin-top:96px">
-        <div data-in style="--i:2"><p class="gen-lab">5060</p><div class="g"><p class="gb">1 건강문제 개선<br>2 면역력 증진</p><p class="gs">질병과 예방 중심</p></div></div>
-        <div data-in style="--i:3"><p class="gen-lab">2030</p><div class="g"><p class="gb">1 스트레스 해소<br>2 업무·학업 효율</p><p class="gs">컨디션과 성과 중심</p></div></div>
+      <!-- 5060 | 2030 머리글 아래 이유마다 띠 한 줄. 머리글 → 1위 → 2위 순서로 한 줄씩 내려옴 -->
+      <div class="gen2">
+        <p class="gen-lab drop" style="--d:0">5060</p><p class="gen-lab drop" style="--d:0">2030</p>
+        <div class="gbar drop" style="--d:1">1. 건강문제 개선</div><div class="gbar drop" style="--d:1">1. 스트레스 해소</div>
+        <div class="gbar drop" style="--d:2">2. 면역력 증진</div><div class="gbar drop" style="--d:2">2. 업무·학업 효율</div>
       </div></div>
-    <!-- 1-5 2030은 어떻게 자려고 하나: 표 (가로 = 20대 · 30대, 세로 = 방법) -->
+    <!-- 1-5 2030은 어떻게 자려고 하나: 머리글 줄 + 방법마다 한 줄짜리 띠. 페이지가 시작되면 위에서 한 줄씩 내려옴 (.drop) -->
     <div class="pane"><h2 class="hx" data-in style="--i:1">2030의 <em>숙면 보조</em> 사용 실태</h2>
-      <div class="atable" data-in style="--i:2">
-        <span></span><b class="ah">20대</b><b class="ah">30대</b>
-        <span>숙면 보조 콘텐츠</span><b>40.0%</b><b>29.8%</b>
-        <span>숙면 보조 제품</span><b>27.1%</b><b>22.2%</b>
-        <span>수면 관리 앱</span><b>12.4%</b><b>11.1%</b>
+      <div class="arows">
+        <div class="arow ah drop" style="--d:0"><span></span><b>20대</b><b>30대</b></div>
+        <div class="arow drop" style="--d:1"><span>숙면 보조 콘텐츠</span><b>40.0%</b><b>29.8%</b></div>
+        <div class="arow drop" style="--d:2"><span>숙면 보조 제품</span><b>27.1%</b><b>22.2%</b></div>
+        <div class="arow drop" style="--d:3"><span>수면 관리 앱</span><b>12.4%</b><b>11.1%</b></div>
       </div></div>
   </section>
   <!-- ▼ WHY NOT -->

@@ -312,11 +312,126 @@
   const INSET = 36, W = 1920 - INSET * 2, H = 1080 - INSET * 2;
   sc.style.width = W + "px"; sc.style.height = H + "px"; track.style.setProperty("--W", W + "px"); track.style.setProperty("--H", H + "px");
   const SH = { p: 0, v: 0, target: 0, raf: 0, g: null, el: null, open: -1 };
+
+  // ======================= CHAPTER 2 · WHY NOT 전용 연출 (chapter-2-why-not.html 에서 옮김) =======================
+  // 입장: 타일이 커지며 화면이 꺼지고 → 가운데 라임 빛 → 점들이 바닥으로 쏟아졌다가 → 배경 도트 격자로 떠오름
+  // 페이지 넘김: 가운데서 퍼지는 라임 파동이 다음 장을 드러냄 · 시트 배경엔 홈 도트 필드를 그대로 비춤
+  const whyDots = sc.querySelector(".why-dots");
+  const whyIntro = { shade: 145, zoom: 300, blackout: 420, light: 560, release: 1260, lift: 3130, grid: 4870, ready: 5230, end: 6380 };
+  let whyTurn = null, whyEntry = null;
+  const isWhy = () => sheet.dataset.section === "whynot";
+
+  function drawCenterLight(opacity, pulse) {
+    const size = DOT * 1.6 * (1 + pulse * .8), light = spr("#C8FF00");
+    ctx.globalAlpha = opacity * .35 * pulse; ctx.drawImage(light, 960 - size * 1.6, 540 - size * 1.6, size * 3.2, size * 3.2);
+    ctx.globalAlpha = opacity; ctx.drawImage(light, 960 - size / 2, 540 - size / 2, size, size); ctx.globalAlpha = 1;
+  }
+  function clearWhyTurn() {
+    if (!whyTurn) return;
+    whyTurn.cancel(); whyTurn = null; delete sc.dataset.whyTurn;
+    track.querySelector(".why-pane.is-leaving")?.classList.remove("is-leaving");
+  }
+  function turnWhyPage(outgoing, showPage) {
+    showPage(); outgoing.classList.add("is-leaving"); sc.dataset.whyTurn = "reveal"; dots.wave();
+    const reveal = sc.animate({ "--why-turn": ["0", "1"] }, { duration: 1160, easing: "cubic-bezier(.25,.18,.55,1)", fill: "forwards" });
+    whyTurn = reveal; reveal.onfinish = () => { if (whyTurn === reveal) clearWhyTurn(); };
+  }
+  function whyEntryParticles() {
+    const targets = [], gap = dots.gap;
+    for (let y = gap * 3; y < 1080 - gap * 2; y += gap) for (let x = gap * 3; x < 1920 - gap * 2; x += gap) {
+      if (Math.random() > .28) continue;
+      const height = 1 - y / 1040;
+      targets.push({ x, y, floorX: lerp(Math.max(72, x - 118), Math.min(1848, x + 118), Math.random()), floorY: 904 + Math.random() * 107,
+        sway: (Math.random() - .5) * 180, bounce: 12 + Math.random() * 28, liftDelay: height * 540 + Math.random() * 215, liftTime: 700 + height * 355 + Math.random() * 130 });
+    }
+    for (let i = targets.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [targets[i], targets[j]] = [targets[j], targets[i]]; }
+    return targets.map((t, i) => { const angle = Math.random() * 2 * Math.PI, reach = 170 + Math.random() * 220;
+      return { ...t, launchX: Math.cos(angle) * reach, launchY: Math.sin(angle) * reach, size: 4 + Math.random() * 5, color: Math.random() < .10 ? "#C8FF00" : "#E9E8F6",
+        start: whyIntro.release + 385 * i / targets.length + Math.random() * 35, fallTime: 930 + Math.random() * 275 }; });
+  }
+  function drawWhyEntryWave(elapsed, start, strength) {
+    const age = elapsed - start; if (age <= 0 || age >= 880) return;
+    ctx.beginPath(); ctx.arc(960, 540, age * .38, 0, 2 * Math.PI); ctx.lineWidth = 2; ctx.strokeStyle = "#C8FF00";
+    ctx.globalAlpha = strength * sstep(age, 0, 100) * (1 - sstep(age, 100, 880)); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  function whyFallPosition(p, elapsed, point) {
+    const progress = clamp((elapsed - p.start) / p.fallTime, 0, 1), scatter = Math.sin(Math.PI * progress);
+    point.x = lerp(960, p.floorX, progress ** 1.35) + p.launchX * scatter; point.y = lerp(540, p.floorY, progress ** 2.3) + p.launchY * scatter;
+    return progress;
+  }
+  function drawWhyEntryEffects(particles, elapsed, clip) {
+    ctx.clearRect(0, 0, 1920, 1080);
+    const fade = 1 - sstep(elapsed, whyIntro.grid, whyIntro.ready);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(...clip); ctx.clip();
+    const firstWave = whyIntro.light + 360;
+    drawWhyEntryWave(elapsed, firstWave, .28); drawWhyEntryWave(elapsed, whyIntro.release, .55);
+    const point = { x: 0, y: 0 };
+    for (const p of particles) {
+      const falling = elapsed - p.start, arrival = sstep(falling, 0, 105); if (arrival <= .01) continue;
+      const fall = whyFallPosition(p, elapsed, point), rebound = clamp((falling - p.fallTime) / 260, 0, 1);
+      const lift = sstep(elapsed, whyIntro.lift + p.liftDelay, whyIntro.lift + p.liftDelay + p.liftTime), drift = Math.sin(Math.PI * lift);
+      const floorSize = lerp(p.size, dots.size * .68, fall);
+      const x = lerp(point.x, p.x, lift) + p.sway * .25 * drift, y = lerp(point.y, p.y, lift) - Math.sin(Math.PI * rebound) * (1 - rebound) * p.bounce;
+      const size = lerp(floorSize, dots.size, lift), color = lift > .75 && p.color !== "#C8FF00" ? "#B4BEFF" : p.color;
+      ctx.globalAlpha = fade * arrival * (.98 - .58 * fall + .34 * drift - .13 * lift);
+      ctx.drawImage(spr(color), x - size / 2, y - size / 2, size, size);
+    }
+    const glow = sstep(elapsed, whyIntro.light, whyIntro.release) * (1 - sstep(elapsed, whyIntro.release + 420, whyIntro.release + 770));
+    if (glow > .01) {
+      const pulse = .25 * sstep(elapsed, firstWave, firstWave + 90) * (1 - sstep(elapsed, firstWave + 90, whyIntro.release)) + .55 * (1 - sstep(Math.abs(elapsed - whyIntro.release), 0, 240));
+      drawCenterLight(glow, pulse);
+    }
+    ctx.restore();
+  }
+  function clearWhyEntry() {
+    if (!whyEntry) return;
+    cancelAnimationFrame(whyEntry.frame); whyEntry.card.remove(); whyEntry.blackout.remove(); whyEntry.tile.classList.remove("why-entry-source");
+    if (!whyEntry.gridLinked && isWhy()) dots.mirrorTo(whyDots);
+    whyEntry = null; delete sheet.dataset.whyEntry;
+    sheet.style.removeProperty("--why-entry-floor"); sheet.style.removeProperty("--why-entry-grid");
+    ctx.clearRect(0, 0, 1920, 1080);
+  }
+  function openWhyEntry(tile) {
+    sheet.dataset.whyEntry = "assemble";
+    const card = tile.cloneNode(true);
+    card.classList.remove("src", "next"); card.classList.add("why-entry-card");
+    card.style.removeProperty("transform"); card.style.removeProperty("opacity"); card.inert = true; card.setAttribute("aria-hidden", "true");
+    const aura = tile.querySelectorAll(".aura i");
+    card.querySelectorAll(".aura i").forEach((glow, i) => { if (aura[i]) glow.style.transform = getComputedStyle(aura[i]).transform; });
+    const particles = whyEntryParticles(), blackout = document.createElement("div");
+    blackout.className = "why-entry-blackout"; blackout.setAttribute("aria-hidden", "true");
+    sheet.appendChild(card); stage.appendChild(blackout); tile.classList.add("why-entry-source");
+    const entry = { card, tile, blackout, frame: 0, clip: null, gridLinked: false };
+    whyEntry = entry;
+    const start = performance.now();
+    cancelAnimationFrame(SH.raf); SH.raf = 0; SH.p = 0; SH.v = 0; SH.target = 1; render(SH.p);
+    function tick(now) {
+      const elapsed = Math.max(0, now - start);
+      if (SH.p < 1) { SH.p = sstep(elapsed, 0, whyIntro.zoom); render(SH.p); }
+      blackout.style.opacity = 1 - sstep(elapsed, whyIntro.release + 150, whyIntro.release + 1020);
+      blackout.style.setProperty("--why-entry-shade", sstep(elapsed, whyIntro.shade, whyIntro.zoom));
+      blackout.style.setProperty("--why-entry-dark", sstep(elapsed, whyIntro.shade + 70, whyIntro.blackout));
+      if (elapsed >= whyIntro.blackout && card.isConnected) card.remove();
+      if (elapsed >= whyIntro.light && sheet.dataset.whyEntry === "assemble") {
+        if (!entry.gridLinked && elapsed >= whyIntro.grid - 160) { dots.mirrorTo(whyDots); entry.gridLinked = true; }
+        drawWhyEntryEffects(particles, elapsed, entry.clip);
+        const sinceRelease = elapsed - whyIntro.release;
+        sheet.style.setProperty("--why-entry-floor", sstep(sinceRelease, 410, 970) * (1 - sstep(sinceRelease, 1940, 3340)));
+        sheet.style.setProperty("--why-entry-grid", sstep(elapsed, whyIntro.grid, whyIntro.ready));
+        if (elapsed >= whyIntro.ready) sheet.dataset.whyEntry = "content";
+      }
+      if (elapsed < whyIntro.end) entry.frame = requestAnimationFrame(tick); else clearWhyEntry();
+    }
+    entry.frame = requestAnimationFrame(tick);
+  }
   function geom(el) { const r = rectOf(el); return { t: r.y - INSET, l: r.x - INSET, r: 1920 - INSET - (r.x + r.w), b: 1080 - INSET - (r.y + r.h), ox: r.x - INSET + r.w / 2, oy: r.y - INSET + r.h / 2 }; }
   function render(p) {
     const g = SH.g, q = clamp(p, 0, 1), i = 1 - Math.min(p, 1), T = g.t * i, L = g.l * i, Rr = g.r * i, B = g.b * i;
-    Object.assign(sheet.style, { top: INSET + T + "px", left: INSET + L + "px", right: INSET + Rr + "px", bottom: INSET + B + "px", borderRadius: lerp(92, 64, sstep(q, 0, .9)) + "px", opacity: sstep(p, 0, .15) });
-    Object.assign(sc.style, { left: -L + "px", top: -T + "px", transformOrigin: `${g.ox}px ${g.oy}px`, transform: `scale(${lerp(.8, 1, p)})`, opacity: sstep(p, .3, .8) });
+    const radius = lerp(whyEntry ? 56 : 92, 64, sstep(q, 0, .9));
+    if (whyEntry) whyEntry.clip = [INSET + L, INSET + T, W - L - Rr, H - T - B, radius];
+    Object.assign(sheet.style, { top: INSET + T + "px", left: INSET + L + "px", right: INSET + Rr + "px", bottom: INSET + B + "px", borderRadius: radius + "px", opacity: whyEntry ? 1 : sstep(p, 0, .15) });
+    const scale = p === 1 && isWhy() ? "none" : `scale(${lerp(.8, 1, p)})`;
+    Object.assign(sc.style, { left: -L + "px", top: -T + "px", transformOrigin: `${g.ox}px ${g.oy}px`, transform: scale, opacity: sstep(p, .3, .8) });
     if (SH.el) SH.el.style.opacity = 1 - sstep(p, 0, .15);
     homeEl.style.transform = q > .001 ? `scale(${1 - .05 * q})` : ""; dim.style.opacity = .6 * q;
   }
@@ -328,26 +443,36 @@
     render(SH.p); SH.raf = requestAnimationFrame(tickS);
   }
   const run = () => { if (!SH.raf) { SH.last = performance.now(); SH.raf = requestAnimationFrame(tickS); } };
-  function done() { sheet.classList.remove("show"); if (SH.el) { SH.el.style.opacity = ""; SH.el.classList.remove("src"); } SH.el = null; SH.open = -1; homeEl.style.transform = ""; track.innerHTML = ""; }
+  function done() { clearWhyEntry(); clearWhyTurn(); dots.mirrorTo(null); delete sheet.dataset.section; sheet.classList.remove("show"); if (SH.el) { SH.el.style.opacity = ""; SH.el.classList.remove("src"); } SH.el = null; SH.open = -1; homeEl.style.transform = ""; track.innerHTML = ""; }
   function openSection(i, k) {
     const s = SECTIONS[i], el = tiles[i];
     if (SH.open !== i) {
       if (SH.el && SH.el !== el) { cancelAnimationFrame(SH.raf); SH.raf = 0; done(); SH.p = 0; SH.v = 0; }
-      track.innerHTML = ""; s.pages.forEach((p, j) => { const c = p.cloneNode(true); c.style.left = j * W + "px"; track.appendChild(c); });
+      const over = s.k === "whynot";   // chapter 2 는 장을 옆으로 넘기지 않고 같은 자리에서 파동으로 바뀜
+      sheet.dataset.section = s.k;
+      track.innerHTML = ""; s.pages.forEach((p, j) => { const c = p.cloneNode(true); c.style.left = (over ? 0 : j * W) + "px"; track.appendChild(c); });
       track.querySelectorAll(".qr").forEach(q => q.innerHTML = window.__QR);
       track.querySelectorAll("iframe[data-src]").forEach(f => f.src = f.dataset.src + (f.dataset.src.includes("?") ? "&" : "?") + "v=" + (window.V || Date.now()));   // 앱은 열 때만 불러옴
       $("#shTitle").textContent = s.name; sheet.style.setProperty("--tbg", s.bg);
       $("#shDots").innerHTML = s.pages.length > 1 ? "<i></i>".repeat(s.pages.length) : "";
       SH.g = geom(el); SH.el = el; el.classList.add("src"); SH.open = i; sheet.classList.add("show");
-      track.style.transition = "none"; track.style.translate = `${-k * W}px 0`; track.offsetWidth; track.style.transition = "";
+      track.style.transition = "none"; track.style.translate = `${isWhy() ? 0 : -k * W}px 0`; track.offsetWidth; track.style.transition = "";
+      if (isWhy() && SH.p < .01) openWhyEntry(el);
     }
-    SH.target = 1; run();
-    track.style.translate = `${-k * W}px 0`;
-    track.querySelectorAll(":scope > .pane").forEach((p, j) => p.classList.toggle("is-on", j === k));
+    if (!whyEntry) { SH.target = 1; run(); }
+    const panes = [...track.querySelectorAll(":scope > .pane")], prevK = panes.findIndex(p => p.classList.contains("is-on"));
+    const show = () => panes.forEach((p, j) => p.classList.toggle("is-on", j === k));
+    if (isWhy()) {
+      track.style.translate = "0px 0";
+      if (prevK >= 0 && prevK !== k) {
+        if (whyEntry) { clearWhyEntry(); SH.p = 1; SH.v = 0; render(1); }
+        clearWhyTurn(); turnWhyPage(panes[prevK], show);
+      } else show();
+    } else { track.style.translate = `${-k * W}px 0`; show(); }
     $("#shCount").textContent = `${String(k + 1).padStart(2, "0")} / ${String(s.pages.length).padStart(2, "0")}`;
     $("#shDots").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === k));
   }
-  function closeSection() { if (SH.open < 0) return; track.querySelectorAll(".is-on").forEach(e => e.classList.remove("is-on")); SH.target = 0; run(); }
+  function closeSection() { if (SH.open < 0) return; clearWhyEntry(); clearWhyTurn(); track.querySelectorAll(".is-on").forEach(e => e.classList.remove("is-on")); SH.target = 0; run(); }
 
   const steps = [{ home: 0 }];
   SECTIONS.forEach((s, i) => { s.pages.forEach((_, k) => steps.push({ s: i, k })); steps.push({ home: i + 1 }); });
@@ -361,7 +486,7 @@
       t.querySelector(".prog i").style.width = (seen / s.pages.length * 100) + "%";
     });
     const ph = Math.min(doneN, BPMS.length - 1);
-    dots.set({ bpm: BPMS[ph], arousal: st.s === 1 ? .7 : .1, glow: .45 });
+    dots.set({ bpm: BPMS[ph], arousal: st.s === 1 ? .28 : .1, glow: .45 });   // chapter 2 는 디자인 파일 값(.28)
     if (st.home != null) closeSection(); else openSection(st.s, st.k);
   }
   tiles.forEach((t, j) => t.addEventListener("click", () => phase === "home" && !membersOn && go(steps.findIndex(s => s.s === j && s.k === 0))));

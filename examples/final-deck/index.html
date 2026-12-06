@@ -84,25 +84,51 @@
 <template id="pages">
   <!-- ▼ WHY SLEEP -->
   <section data-k="why">
-    <div class="pane"><p class="kicker" data-in>Chapter 01 · Why sleep</p><h2 class="hx" data-in style="--i:1">잠을 <em>줄이던</em> 시대에서<br>잠에 <em>투자하는</em> 시대로</h2>
+    <div class="pane"><h2 class="hx" data-in style="--i:1">잠을 <em>줄이던</em> 시대에서<br>잠에 <em>투자하는</em> 시대로</h2>
       <div class="shift"><div class="g" data-in style="--i:2"><h4>이전 트렌드</h4><p style="font-size:34px">잠을 줄여 자기계발<br><span style="color:var(--ink-dim)">미라클 모닝</span></p></div><span class="arrow" data-in style="--i:3">→</span>
         <div class="g is-key" data-in style="--i:4"><h4>최근 트렌드</h4><div class="big">90<small>%</small></div><p style="margin-top:12px">“잠을 잘 자는 것도 자기관리”<br><span style="color:var(--ink-faint);font-size:18px">엠브레인 트렌드모니터 2026 · 성인 1,000명</span></p></div></div></div>
-    <div class="pane"><p class="kicker" data-in>Chapter 01 · Market</p><h2 class="hx" data-in style="--i:1">수면 산업, 14년 만에 <em>10배</em></h2>
-      <div class="bars" style="height:400px"><div class="bar" style="--i:0;--v:9"><b>4,800억</b><i></i>2011</div><div class="bar" style="--i:1;--v:50"><b>약 3조</b><i></i>2021</div><div class="bar is-key" style="--i:2;--v:80"><b>약 5조</b><i></i>2025</div>
-        <div class="g is-key" data-in style="--i:4; flex:1.4; align-self:center"><h4>올리브영 멜라토닌 관련 매출</h4><div class="big">+810<small>%</small></div><p style="margin-top:10px;color:var(--ink-dim)">2026.1–9 · 전년 동기 대비</p></div></div>
+    <div class="pane"><h2 class="hx" data-in style="--i:1">수면 산업, 14년 만에 <em>10배</em></h2>
+      <!-- 꺾은선: 라임 도트 하나가 2011 → 2021 → 2025로 올라가며, 지나간 길에 선이 그려짐 (좌표·시간은 css .lchart) -->
+      <div class="lwrap"><div class="lchart" data-in style="--i:2">
+          <svg width="960" height="400" viewBox="0 0 960 400"><defs><linearGradient id="lcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8FF00" stop-opacity=".22"/><stop offset="1" stop-color="#C8FF00" stop-opacity="0"/></linearGradient></defs>
+            <line class="lc-base" x1="0" y1="360" x2="960" y2="360"/>
+            <path class="lc-area" d="M40 332 L470 185 L900 69 L900 360 L40 360Z"/>
+            <path class="lc-line" pathLength="1" d="M40 332 L470 185 L900 69"/>
+            <circle class="lc-v" cx="40" cy="332" r="8" style="--t:0"/><circle class="lc-v" cx="470" cy="185" r="8" style="--t:.5"/><circle class="lc-v" cx="900" cy="69" r="8" style="--t:1"/></svg>
+          <i class="lc-dot"></i>
+          <div class="lc-pt" style="left:40px; top:332px; --t:0"><b>4,800억</b></div><div class="lc-pt" style="left:470px; top:185px; --t:.5"><b>약 3조</b></div><div class="lc-pt is-key" style="left:900px; top:69px; --t:1"><b>약 5조</b></div>
+          <span class="lc-yr" style="left:40px">2011</span><span class="lc-yr" style="left:470px">2021</span><span class="lc-yr" style="left:900px">2025</span></div>
+        <div class="g is-key" data-in style="--i:4; flex:1; align-self:center"><h4>올리브영 멜라토닌 관련 매출</h4><div class="big">+810<small>%</small></div><p style="margin-top:10px;color:var(--ink-dim)">2026.1–9 · 전년 동기 대비</p></div></div>
       <p class="t-small" data-in style="--i:5; margin-top:26px">출처 · 한국수면산업협회</p></div>
-    <div class="pane"><p class="kicker" data-in>Chapter 01 · Generation</p><h2 class="hx" data-in style="--i:1">2030은 <em>회복</em>을 위해 잔다</h2>
-      <div class="cols two"><div class="g" data-in style="--i:2"><h4>5060 · 숙면에 관심 갖는 이유</h4><p style="font-size:34px">1 건강문제 개선<br>2 면역력 증진</p></div><div class="g is-key" data-in style="--i:3"><h4 style="color:var(--lime)">2030 · 숙면에 관심 갖는 이유</h4><p style="font-size:34px">1 스트레스 해소<br>2 업무·학업 효율</p></div></div>
-      <div class="cols" style="grid-template-columns:repeat(3,1fr); margin-top:28px"><div class="g" data-in style="--i:4"><div class="big" style="font-size:72px">40.0<small>%</small></div><p>숙면 보조 콘텐츠 · 20대</p></div><div class="g" data-in style="--i:5"><div class="big" style="font-size:72px">27.1<small>%</small></div><p>숙면 보조 제품 · 20대</p></div><div class="g" data-in style="--i:6"><div class="big" style="font-size:72px">12.4<small>%</small></div><p>수면 관리 앱 · 20대</p></div></div></div>
+    <!-- 1-3 수면용품 구매 심리: 두 가지 이유 (소제목 + 큰 내용) -->
+    <div class="pane"><h2 class="hx" data-in style="--i:1">수면용품 <em>구매 심리</em></h2>
+      <div class="cols two" style="margin-top:100px">
+        <div class="g" data-in style="--i:2"><p class="gt">환경 개선</p><p class="gb">제품으로 수면 환경을 바꾸고 싶다</p></div>
+        <div class="g" data-in style="--i:3"><p class="gt">통제감</p><p class="gb">“내 건강은 내가 관리한다”</p></div>
+      </div></div>
+    <!-- 1-4 세대별로 잠에 관심 갖는 이유: 5060 | 2030 을 큰 머리글로 나눔 -->
+    <div class="pane"><h2 class="hx one" data-in style="--i:1">5060은 치료를 위해, 2030은 <em>회복</em>을 위해 잔다</h2>
+      <div class="gen" style="margin-top:96px">
+        <div data-in style="--i:2"><p class="gen-lab">5060</p><div class="g"><p class="gb">1 건강문제 개선<br>2 면역력 증진</p><p class="gs">질병과 예방 중심</p></div></div>
+        <div data-in style="--i:3"><p class="gen-lab">2030</p><div class="g"><p class="gb">1 스트레스 해소<br>2 업무·학업 효율</p><p class="gs">컨디션과 성과 중심</p></div></div>
+      </div></div>
+    <!-- 1-5 2030은 어떻게 자려고 하나: 표 (가로 = 20대 · 30대, 세로 = 방법) -->
+    <div class="pane"><h2 class="hx" data-in style="--i:1">2030의 <em>숙면 보조</em> 사용 실태</h2>
+      <div class="atable" data-in style="--i:2">
+        <span></span><b class="ah">20대</b><b class="ah">30대</b>
+        <span>숙면 보조 콘텐츠</span><b>40.0%</b><b>29.8%</b>
+        <span>숙면 보조 제품</span><b>27.1%</b><b>22.2%</b>
+        <span>수면 관리 앱</span><b>12.4%</b><b>11.1%</b>
+      </div></div>
   </section>
   <!-- ▼ WHY NOT -->
   <section data-k="whynot">
-    <div class="pane"><p class="kicker" data-in>Chapter 02 · Why not</p><h2 class="hx" data-in style="--i:1">문제는 불면증보다 <em>수면 부족</em></h2>
+    <div class="pane"><h2 class="hx" data-in style="--i:1">문제는 불면증보다 <em>수면 부족</em></h2>
       <div class="cols two"><div class="g" data-in style="--i:2"><h4>번아웃 원인</h4><p style="font-size:34px">경쟁사회 · 스펙 쌓기</p></div><div class="g" data-in style="--i:3"><h4>휴식 시간</h4><p style="font-size:34px">점심 대신 <b style="color:var(--lime)">쪽잠</b>을 택하는 2030</p></div></div></div>
-    <div class="pane"><p class="kicker" data-in>Chapter 02 · Insight</p><h2 class="hx" data-in style="--i:1">잘 자려는 <em>집착</em>이<br>또 다른 각성이 된다</h2>
+    <div class="pane"><h2 class="hx" data-in style="--i:1">잘 자려는 <em>집착</em>이<br>또 다른 각성이 된다</h2>
       <p class="sub" data-in style="--i:2">잠자리에서는 긴장이 풀려야 자연스럽게 잠드는데, 숙면을 위해 계속 확인하고 집착하는 것이 과도한 각성을 부른다.</p>
       <div class="row" data-in style="--i:3; gap:14px; margin-top:40px"><span class="tag">수면 점수 확인</span><span class="tag">또 확인</span><span class="tag" style="border-color:var(--lime);color:var(--lime)">Orthosomnia</span></div></div>
-    <div class="pane" style="display:grid; place-items:center"><div style="text-align:center"><p class="kicker" data-in style="justify-content:center">Chapter 02 · Persona · SWOT · Summary</p><h2 class="hx" data-in style="--i:1">(페르소나 · SWOT · 요약 자리)</h2></div></div>
+    <div class="pane" style="display:grid; place-items:center"><div style="text-align:center"><h2 class="hx" data-in style="--i:1">(페르소나 · SWOT · 요약 자리)</h2></div></div>
   </section>
   <!-- ▼ NOCTA LAB (2장째 = 앱 시연) -->
   <section data-k="brand">
@@ -111,20 +137,20 @@
       <div class="bl" id="brandLogo"><i class="bl-dot"></i></div>
       <p class="bl-tag">Sleep by design.</p></div>
     <div class="pane" style="display:grid; grid-template-columns: 1fr auto; gap:90px; align-items:center; padding-top:130px">
-      <div><p class="kicker" data-in>NOCTA APP · Live demo</p><h2 class="hx" data-in style="--i:1">직접 써보세요</h2>
+      <div><h2 class="hx" data-in style="--i:1">직접 써보세요</h2>
         <p class="sub" data-in style="--i:2">COR 타일을 눌러 체온 다이얼을 돌려보세요.<br>모든 기기가 이 앱 하나로 이어집니다.</p>
         <div style="display:flex; gap:32px; align-items:center; margin-top:48px" data-in>
           <div class="qr" id="qr"></div>
           <div style="font: 500 20px/1.7 var(--f-mono); letter-spacing:.12em; color:var(--ink-dim)">QR · 배포 후 생성<br><span style="color:var(--lime)">nocta.app/demo</span><br>iPhone은 진동 대신<br>화면 반응으로 체험</div>
         </div></div>
-      <div class="ph" data-in style="--i:2"><iframe data-src="app/index.html" title="NOCTA 앱"></iframe></div>
+      <div class="ph" data-in style="--i:2"><div class="ph-scr"><iframe data-src="app/index.html" title="NOCTA 앱"></iframe></div><img class="ph-frame" src="assets/iphone-frame.png" alt=""></div>
     </div>
   </section>
   <!-- ▼ COR · 강현명 -->
   <section data-k="cor">
     <!-- COR 3D 뷰어 (강현명 · cor/ 폴더, 원본 nocta-cor). 창 전체를 채우고, 조작은 뷰어 아래 유리 패널에서 -->
     <!-- COR 가치제안: 2-5 "확인 없이 몸의 리듬을 읽고 가라앉힌다"를 세 가지로 -->
-    <div class="pane"><p class="kicker" data-in>Item 03 · Value proposition · 강현명</p><h2 class="hx" data-in style="--i:1">확인 없이, 몸의 리듬을<br><em>읽고 가라앉힌다</em></h2>
+    <div class="pane"><h2 class="hx" data-in style="--i:1">확인 없이, 몸의 리듬을<br><em>읽고 가라앉힌다</em></h2>
       <div class="cols" style="grid-template-columns:repeat(3,1fr); margin-top:56px">
         <div class="g" data-in style="--i:2"><h4>01 · No screen, no score</h4><p style="font-size:40px; font-weight:700; margin:6px 0 14px">보지 않아도 읽는다</p><p>화면도 수면 점수도 없이, 안고 있는 동안 센서가 뒤척임과 호흡 리듬을 알아서 읽는다.</p><p class="t-small" style="margin-top:18px; color:var(--ink-faint)">→ 점수 확인의 악순환(오쏘솜니아)을 끊는다</p></div>
         <div class="g" data-in style="--i:3"><h4>02 · Just hold it</h4><p style="font-size:40px; font-weight:700; margin:6px 0 14px">노력 없이 맞춰진다</p><p>몸에 맞게 길이가 늘고 모듈로 이어진다. 조작은 천을 두 번 톡 두드려 온기를 켜는 것뿐.</p><p class="t-small" style="margin-top:18px; color:var(--ink-faint)">→ 앱보다 ‘쉬운 것’을 고르는 2030에게</p></div>
@@ -134,16 +160,16 @@
   </section>
   <!-- ▼ SONNO PRO · 권재현 -->
   <section data-k="sonno">
-    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><p class="kicker" data-in>Item 02 · Forced digital detox · 권재현</p><h2 class="hx" data-in style="--i:1; font-size:120px">SONNO <em>PRO</em></h2><p class="sub" data-in style="--i:2">‘잠을 위해’. 손에서 놓지 못하는 스마트폰을 설정 시간 동안 안전하게 맡긴다.</p></div>
+    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><h2 class="hx" data-in style="--i:1; font-size:120px">SONNO <em>PRO</em></h2><p class="sub" data-in style="--i:2">‘잠을 위해’. 손에서 놓지 못하는 스마트폰을 설정 시간 동안 안전하게 맡긴다.</p></div>
       <div class="shot" data-in style="--i:2; height:540px"><img src="assets/sonno-render.jpg" alt=""></div></div>
-    <div class="pane"><p class="kicker" data-in>Sonno Pro · Scene</p><h2 class="hx" data-in style="--i:1">자발적으로 가두고, <em>안도</em>하며 잠든다</h2>
+    <div class="pane"><h2 class="hx" data-in style="--i:1">자발적으로 가두고, <em>안도</em>하며 잠든다</h2>
       <div class="cols two" style="margin-top:48px"><div class="shot" data-in style="--i:2; height:500px"><img src="assets/sonno-scene.jpg" alt=""></div><div class="shot" data-in style="--i:3; height:500px"><img src="assets/sonno-scene-b.jpg" alt=""></div></div></div>
   </section>
   <!-- ▼ HYPNOS · 배상준 -->
   <section data-k="hypnos">
-    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><p class="kicker" data-in>Item 01 · All-in-one sleep system · 배상준</p><h2 class="hx" data-in style="--i:1; font-size:120px">HYP<em>NOS</em></h2><p class="sub" data-in style="--i:2">가습기 + 무드등 + 약 보관함을 하나로, 잠든 뒤엔 손댈 필요 없게.</p></div>
+    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><h2 class="hx" data-in style="--i:1; font-size:120px">HYP<em>NOS</em></h2><p class="sub" data-in style="--i:2">가습기 + 무드등 + 약 보관함을 하나로, 잠든 뒤엔 손댈 필요 없게.</p></div>
       <div class="shot" data-in style="--i:2; height:540px; background:#2a3268"><img src="assets/hypnos-3d.jpg" alt="" style="object-fit:contain"></div></div>
-    <div class="pane"><p class="kicker" data-in>Hypnos · Design 1 / 2</p><h2 class="hx" data-in style="--i:1">단일 매스 vs <em>독립적인 볼륨</em></h2>
+    <div class="pane"><h2 class="hx" data-in style="--i:1">단일 매스 vs <em>독립적인 볼륨</em></h2>
       <div class="cols two" style="margin-top:48px"><div class="shot" data-in style="--i:2; height:500px"><img src="assets/hypnos-a.jpg" alt=""></div><div class="shot" data-in style="--i:3; height:500px"><img src="assets/hypnos-b.jpg" alt=""></div></div></div>
   </section>
 </template>

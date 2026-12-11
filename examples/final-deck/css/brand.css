@@ -3,11 +3,15 @@
    · 장을 옆으로 밀지 않고 같은 자리에서 바꾼다 (js: OVERLAY)
    · 첫 장 → 둘째 장: 첫 장 로고가 화면 가득 확대되며 사라지고, 같은 크기의 새 로고(AFTER)가 제자리로 줄어들며 비교 장이 열린다
    · 아래 페이지 점은 쓰지 않는다 */
-.sheet[data-section="brand"] .sh-dots { display: none; }
+.sheet[data-team] .sh-dots { display: none; }
 
-.sheet[data-section="brand"] .track > .pane { transition: opacity .45s ease; }
-.sheet[data-section="brand"] .track > .pane:not(.is-on) { opacity: 0; pointer-events: none; }
-.sheet[data-section="brand"] .track > .brand-hero.is-leaving { opacity: 0; transition: opacity .3s ease; }
+.sheet[data-team] .track > .pane { transition: none; }
+.sheet[data-team] .track > .pane.is-wiping { opacity: 1; }   /* 끊어 넘기는 동안 두 장이 함께 보임 (js/brand-pix.js) */
+.bx-open { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.bx-edge { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.bx-edge i { position: absolute; -webkit-mask: var(--gl) center / var(--k) no-repeat; mask: var(--gl) center / var(--k) no-repeat; }
+.sheet[data-team] .track > .pane:not(.is-on):not(.is-wiping) { opacity: 0; pointer-events: none; }
+.sheet[data-section="brand"] .track > .brand-hero.is-leaving:not(.is-wiping) { opacity: 0; }
 
 /* 첫 장 떠날 때: 로고는 다 켜진 상태로 고정한 채 확대 */
 .brand-hero.is-leaving .bl-svg { translate: 0 0 !important; transition: none !important; }
@@ -15,6 +19,18 @@
 .brand-hero.is-leaving .bl-f circle { opacity: 0 !important; animation: none !important; }
 .brand-hero.is-leaving .bl { opacity: 0; }   /* 같은 자리의 AFTER 로고가 바로 이어받음 */
 .brand-hero.is-leaving .bl-tag { opacity: 0; transition: opacity .3s ease; }
+
+/* ===== 서체 위계: 제목 = Poppins · 소제목/내용/숫자 = JetBrains Mono · 한글 = Pretendard ===== */
+.sheet[data-team] { --f-jbm: "JetBrains Mono", "Pretendard Variable", "Pretendard", var(--f-mono); --f-pre: "Pretendard Variable", "Pretendard", sans-serif; }
+
+/* ===== 글리프 머리표: 정보 앞 '-' 대신. .gb + .g5(핵심) ~ .g1(보조) ===== */
+.gb::before { content: ""; display: inline-block; flex: none; width: .9em; height: .9em; margin-right: .5em; vertical-align: -.08em; background: currentColor; -webkit-mask: var(--gl) center / 100% 100% no-repeat; mask: var(--gl) center / 100% 100% no-repeat; }
+.gb.g5 { --gl: var(--gb5); } .gb.g4 { --gl: var(--gb4); } .gb.g3 { --gl: var(--gb3); } .gb.g2 { --gl: var(--gb2); } .gb.g1 { --gl: var(--gb1); }
+.gb.g5::before { background: var(--lime); }
+
+/* ===== 소제목: 타일 이름 아래 같은 자리 ===== */
+.b-sub { position: absolute; left: 156px; top: 120px; margin: 0; font: 500 28px/1.2 var(--f-jbm); letter-spacing: 0; color: #EDF1FA; white-space: nowrap; z-index: 1; }
+.b-sub-2 { position: static; margin: 56px 0 34px; }
 
 /* ===== 둘째 장: 로고 비교 — 두 로고만 좌우로 크게 ===== */
 .brand-cmp { --fx: 0px; --fy: -243px; --fs: .8333; display: flex; align-items: center; justify-content: center; padding: 0 84px !important; }
@@ -30,45 +46,88 @@
 
 /* 전환: 첫 장 로고 자리·크기(--fx/--fy/--fs = 가운데 960,502 · 1100px 를 실측한 값)에서 출발해 오른쪽 자리로 한 번에 이동 · 예전 로고는 왼쪽에서 나타남 */
 .brand-cmp .cmp-new { transform-origin: 50% 50%; }
-.brand-cmp.from-hero:not(.is-on) .cmp-new { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); }
+.brand-cmp.from-hero:not(.is-on):not(.is-leaving) .cmp-new { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); }
 .brand-cmp.from-hero.is-on .cmp-new { transform: none; transition: transform 1.05s cubic-bezier(.65,0,.25,1); }
-.brand-cmp .cmp-before { opacity: 0; translate: 0 -30px; }
-.brand-cmp.is-on .cmp-before, .brand-cmp.is-leaving .cmp-before { opacity: 1; translate: 0 0; transition: opacity .7s ease .45s, translate 1s cubic-bezier(.22,1,.36,1) .45s; }
 /* 비교 장은 바로 나타나야 첫 장 로고와 끊기지 않음 */
 .sheet[data-section="brand"] .track > .brand-cmp.is-on { transition: none; }
 
-/* ===== 셋째 장: 타이포그래피 — 두 서체를 같은 틀로 좌우에. Poppins 슬로건 단어는 하나씩 떠오름 ===== */
-.brand-type { display: grid; grid-template-columns: 1fr 1fr; column-gap: 120px; align-items: start; align-content: center; padding: 130px 120px 60px !important; }
-.brand-type p { margin: 0; }
-.brand-type .ty-col { display: flex; flex-direction: column; gap: 48px; }
-.brand-type .ty-jbm { padding-left: 120px; margin-left: -60px; border-left: 1px solid rgba(236,236,230,.14); }
-.brand-type .ty-head { display: flex; align-items: flex-end; gap: 40px; }
-.brand-type .ty-aa { font-size: 168px; line-height: .78; color: var(--ink); }
-.brand-type .ty-name { font: 500 40px/1.2 var(--f-sans); color: var(--ink-strong); }
-.brand-type .ty-name span { display: block; margin-top: 10px; font: 400 18px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-faint); }
-.brand-type .ty-weights { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 27px; line-height: 1.3; color: var(--ink-dim); }
-.brand-type .ty-weights .is-key { color: var(--lime); }
-.brand-type .ty-display { margin: 0; font-size: 84px; line-height: 1; color: var(--ink); white-space: nowrap; }
-.brand-type .ty-body { font-size: 30px; line-height: 1.4; color: var(--ink-dim); }
-.brand-type .ty-poppins { font-family: var(--f-sans); }
-.brand-type .ty-poppins :is(.ty-aa, .ty-display) { font-weight: 600; letter-spacing: -.035em; }
-.brand-type .ty-jbm :is(.ty-aa, .ty-display, .ty-weights, .ty-body) { font-family: "JetBrains Mono", var(--f-mono); }
-.brand-type .ty-jbm .ty-aa { font-weight: 500; letter-spacing: -.04em; }
-.brand-type .ty-jbm .ty-display { font-weight: 500; letter-spacing: -.02em; color: var(--lime); }
-.brand-type .ty-display span { display: inline-block; opacity: 0; translate: 0 40px; filter: blur(12px); }
-.brand-type.is-on .ty-display span { opacity: 1; translate: 0 0; filter: blur(0);
-  transition: opacity .8s ease, translate 1.1s cubic-bezier(.22,1,.36,1), filter .9s ease; transition-delay: .2s; }
-.brand-type.is-on .ty-display span:nth-child(2) { transition-delay: .38s; }
-.brand-type.is-on .ty-display span:nth-child(3) { transition-delay: .56s; }
-
-/* ===== 넷째 장: 글리프 시스템 비교 — 위: 예전 데이터 텍스처 글리프 · 아래: 지금 메타볼 글리프 ===== */
+/* ===== 셋째 장: 글리프 시스템 비교 — 위: 예전 데이터 텍스처 글리프 · 아래: 지금 메타볼 글리프 ===== */
 .brand-gcmp { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 150px; padding: 0 !important; }
 .brand-gcmp .gc-row { width: 1500px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; justify-items: center; }
 .brand-gcmp figure { margin: 0; display: flex; justify-content: center; }
 .brand-gcmp .gc-old { width: 150px; height: 150px; display: block; }
 .brand-gcmp .gc-blob { width: 190px; height: 190px; display: block; }
-.brand-gcmp figure { opacity: 0; translate: 0 26px; }
-.brand-gcmp.is-on figure { opacity: 1; translate: 0 0; transition: opacity .6s ease, translate .9s cubic-bezier(.34,1.56,.64,1); }
-.brand-gcmp.is-on .gc-before figure:nth-child(n) { transition-delay: calc(var(--n, 0) * 70ms); }
-.brand-gcmp.is-on .gc-after figure { transition-delay: calc(.55s + var(--n, 0) * 70ms); }
-.brand-gcmp figure:nth-child(2) { --n: 1; } .brand-gcmp figure:nth-child(3) { --n: 2; } .brand-gcmp figure:nth-child(4) { --n: 3; } .brand-gcmp figure:nth-child(5) { --n: 4; }
+
+/* ===== 넷째 장: 글리프 원리 (js/brand-gly.js) ===== */
+.brand-gprin { display: flex; align-items: center; justify-content: center; gap: 96px; padding: 70px 0 0 !important; }
+.brand-gprin .gp-svg { width: 640px; height: 640px; display: block; overflow: visible; }
+.brand-gprin .gp-field { width: 864px; height: 792px; display: block; cursor: crosshair; }
+
+/* ===== 다섯째 장: 위계 ===== */
+.brand-hier { padding: 0 !important; }
+.brand-hier p { margin: 0; }
+.brand-hier .hr-list { position: absolute; left: 156px; right: 156px; top: 226px; bottom: 96px; display: flex; flex-direction: column; justify-content: space-between; }
+.brand-hier .hr { display: grid; grid-template-columns: minmax(0, 1fr) 360px 270px; align-items: center; color: #EDF1FA; line-height: 1.15; white-space: nowrap; }
+.brand-hier .hr-en { display: flex; align-items: center; }
+.brand-hier .hr-en::before { flex: none; width: var(--g); height: var(--g); margin: 0 calc(64px + (124px - var(--g)) / 2) 0 calc((124px - var(--g)) / 2); }   /* 글리프는 모두 같은 세로줄에 */
+.brand-hier .hr-ko { font-family: var(--f-pre); font-size: .72em; letter-spacing: -.02em; }
+.brand-hier .hr-f { font: 400 24px/1.2 var(--f-jbm); color: var(--ink-dim); text-align: right; }
+.brand-hier .is-pop .hr-en { font-family: var(--f-sans); letter-spacing: -.035em; }
+.brand-hier .is-jbm .hr-en { font-family: var(--f-jbm); letter-spacing: -.02em; }
+.brand-hier .hr5 { --g: 124px; font-size: 100px; font-weight: 600; } .brand-hier .hr5 .hr-ko { font-weight: 700; }
+.brand-hier .hr4 { --g: 92px; font-size: 72px; font-weight: 600; }
+.brand-hier .hr3 { --g: 68px; font-size: 54px; font-weight: 500; }
+.brand-hier .hr2 { --g: 54px; font-size: 40px; font-weight: 400; }
+.brand-hier .hr1 { --g: 42px; font-size: 30px; font-weight: 400; opacity: .75; } .brand-hier .hr1 .hr-ko { font-size: .86em; }
+
+/* ===== 여섯째 장: 색 + 서체 ===== */
+.brand-style { display: flex; flex-direction: column; padding: 182px 156px 0 !important; }
+.brand-style p { margin: 0; }
+.brand-style .cs-bar { display: flex; height: 290px; flex: none; padding: 10px; border-radius: 56px; overflow: hidden; background: #EDF1FA; }   /* 흰 테두리: 네이비가 배경에 묻히지 않게 */
+.brand-style .cs { flex: var(--w) 1 0; min-width: 0; padding: 36px 40px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; white-space: nowrap; }
+.brand-style .cs b { font: 600 36px/1.1 var(--f-sans); letter-spacing: -.01em; }
+.brand-style .cs span { font: 400 24px/1.2 "JetBrains Mono", var(--f-mono); opacity: .8; }
+.brand-style .cs-navy { --w: 4; background: #030622; color: #EDF1FA; border-radius: 46px 0 0 46px; }
+.brand-style .cs-white { --w: 2.6; background: #EDF1FA; color: #030622; }
+.brand-style .cs-lime { --w: 1.9; background: #C8FF00; color: #030622; border-radius: 0 46px 46px 0; }
+.brand-style .ty-grid { display: grid; grid-template-columns: 590px 1fr 1fr; column-gap: 64px; }
+.brand-style .ty-col { display: flex; flex-direction: column; gap: 32px; }
+.brand-style .ty-jbm .ty-aa, .brand-style .ty-pre .ty-aa { font-size: 88px; }
+.brand-style .ty-head { height: 120px; }
+.brand-style .ty-jbm { font-family: "JetBrains Mono", var(--f-mono); }
+.brand-style .ty-head { display: flex; align-items: center; gap: 32px; }
+.brand-style .ty-aa { font-size: 120px; font-weight: 600; line-height: 1; letter-spacing: -.04em; color: var(--ink-strong); }
+.brand-style .ty-jbm .ty-aa { font-weight: 500; }
+.brand-style .ty-name { font: 500 40px/1.2 var(--f-sans); color: var(--ink-strong); }
+.brand-style .ty-name span { display: block; margin-top: 8px; font: 400 22px/1.2 var(--f-jbm); color: var(--ink-dim); }
+.brand-style .ty-display { font-size: 80px; font-weight: 600; line-height: 1.1; letter-spacing: -.035em; color: var(--ink); white-space: nowrap; }
+.brand-style .ty-pre { font-family: var(--f-pre); }
+.brand-style .ty-col .ty-display { font-size: 72px; line-height: 88px; }
+.brand-style .ty-col:not(.ty-poppins) .ty-display { font-size: 52px; }
+.brand-style .ty-col:not(.ty-poppins) .ty-name { font-size: 32px; }
+.brand-style .ty-name { white-space: nowrap; }
+.brand-style .ty-jbm .ty-display { font-weight: 500; letter-spacing: -.02em; }
+.brand-style .ty-weights { display: flex; gap: 28px; font-size: 26px; line-height: 1.3; color: var(--ink-dim); white-space: nowrap; }
+.brand-style .ty-weights .is-key { color: var(--lime); }
+
+/* ===== 일곱째 장: 앱 시연 — 폰을 가운데로 당겨 키우고, QR은 오른쪽 ===== */
+.brand-demo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 80px; align-items: center; padding: 0 120px !important; }
+.brand-demo .ph { --k: .634; }
+.brand-demo .hx { margin: 0; font-family: var(--f-pre); font-size: 72px; white-space: nowrap; }
+.brand-demo .dm-qr { justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.brand-demo .qr { width: 360px; height: 360px; padding: 0; border-radius: 36px; overflow: hidden; }
+.brand-demo .qr img { width: 100%; height: 100%; display: block; }
+
+/* ===== 내용 등장: 로고 생길 때처럼 점으로 켜짐 (js/brand-pix.js) — 기본 떠오르기 모션은 끔 ===== */
+.sheet[data-section="brand"] [data-in] { opacity: 1; translate: none; filter: none; transition: none; }
+.sheet[data-section="brand"] .ph[data-in] { filter: drop-shadow(0 50px 60px rgba(0,0,0,.55)); }
+
+/* ===== 배경: 타일 내내 이어지는 디지털 밤 — 메타볼 글리프가 홈 배경처럼 일렁임 (js/glyphs.js) ===== */
+.brand-sky { display: none; }
+.brand-hero::before, .brand-hero::after { display: none; }
+.sheet[data-team] .brand-sky { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(90% 60% at 50% 112%, rgba(46,70,200,.46), rgba(30,44,140,.16) 50%, transparent 78%), linear-gradient(180deg, #030622, #05082c); }
+/* 그러데이션 띠가 안 보이게 아주 고운 입자 */
+.brand-sky::after { content: ""; position: absolute; inset: 0; opacity: .11; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.bk-glyphs { position: absolute; inset: 0; width: 100%; height: 100%; }

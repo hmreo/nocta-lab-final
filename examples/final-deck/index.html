@@ -10,36 +10,45 @@
   window.load = (src) => document.write(src.endsWith(".css")
     ? `<link rel="stylesheet" href="${src}?v=${V}">`
     : `<script src="${src}?v=${V}"><\/script>`);
-  ["css/tokens.css", "css/deck.css", "css/lab.css", "css/main.css", "css/chapter2.css", "css/brand.css"].forEach(load);
+  ["css/tokens.css", "css/deck.css", "css/lab.css", "css/main.css", "css/chapter2.css", "css/brand.css", "css/system.css"].forEach(load);
 </script>
 </head>
 <body>
 <div class="stage" id="stage">
-  <!-- 배경: Figma "Liquid Metal" 셰이더를 도트 무늬로 가림 (기제디 1209:19322) + 위에 심박 파동 도트 -->
-  <div class="liquid" id="liquid"></div>
-  <canvas class="dots"></canvas>
+  <!-- 배경: 남색 하늘 + 일렁이는 글리프 (js/glyphs.js) -->
+  <canvas class="sky-glyphs" id="homeField" aria-hidden="true"></canvas>
 
   <!-- ===== 홈 ===== -->
   <div class="home" id="home">
-    <div class="top"><img class="logo" src="assets/nocta-logo.png" alt="NOCTA LAB">
-      <button class="avatar" id="avatar" aria-label="멤버"></button></div>
+    <div class="top"><img class="logo" src="assets/nocta_lab_new_logo.svg" alt="NOCTA LAB">
+      <!-- 계정 탭: 누르면 메뉴 버튼 두 개로 펼쳐짐 -->
+      <div class="acct" id="acct">
+        <button class="acct-b" id="goTeam" aria-label="팀 소개"><i></i></button>
+        <button class="acct-b" id="goEnd" aria-label="Good night"><i></i></button>
+        <button class="avatar" id="avatar" aria-label="메뉴" aria-expanded="false"><i></i><i></i></button>
+      </div></div>
     <div class="grid" id="gTeam" style="top:162px"></div>
     <div class="grid" id="gItem" style="top:590px"></div>
   </div>
   <div class="mdim" id="mdim"></div>
   <div class="members" id="members">
-    <img class="mx" src="assets/nocta-logo.png" alt="">
-    <div class="mcard" style="--i:0"><img src="assets/m-kang.jpg" alt=""><div><h4>강현명</h4><span class="role">COR</span>
-      <dl><dt>학번</dt><dd>202320002</dd><dt>나이</dt><dd>24</dd><dt>사는 곳</dt><dd>전주</dd><dt>취미</dt><dd>카메라, 오디오</dd></dl></div><span class="tag">#찌미 집사</span></div>
-    <div class="mcard" style="--i:1"><img src="assets/m-kwon.jpg" alt=""><div><h4>권재현</h4><span class="role">SONNO PRO</span>
-      <dl><dt>학번</dt><dd>202320004</dd><dt>나이</dt><dd>23</dd><dt>사는 곳</dt><dd>함안</dd><dt>취미</dt><dd>타로, 수영</dd></dl></div><span class="tag">#아루마루 집사</span></div>
-    <div class="mcard" style="--i:2"><img src="assets/m-bae.jpg" alt=""><div><h4>배상준</h4><span class="role">HYPNOS</span>
-      <dl><dt>학번</dt><dd>202320021</dd><dt>나이</dt><dd>24</dd><dt>사는 곳</dt><dd>대전</dd><dt>취미</dt><dd>여행, 도마뱀 밥주기</dd></dl></div><span class="tag">#게코 집사</span></div>
+    <canvas class="m-field" aria-hidden="true"></canvas>
+    <img class="mx" src="assets/nocta_lab_new_logo.svg" alt="NOCTA LAB">
+    <button class="m-x" id="teamX" aria-label="닫기"></button>
+    <!-- 사진은 원래 크기 그대로 · data-g = 맡은 제품의 상징(content.js G)을 글리프로 그림 -->
+    <div class="mcard" style="--i:0"><img src="assets/m-kang.jpg" alt=""><div class="m-tx"><h4 class="gb g5">강현명</h4><p class="gb g3">COR</p><p class="gb g1">찌미 집사</p></div><canvas data-g="cor" aria-hidden="true"></canvas></div>
+    <div class="mcard" style="--i:1"><img src="assets/m-kwon.jpg" alt=""><div class="m-tx"><h4 class="gb g5">권재현</h4><p class="gb g3">SONNO PRO</p><p class="gb g1">아루마루 집사</p></div><canvas data-g="sonno" aria-hidden="true"></canvas></div>
+    <div class="mcard" style="--i:2"><img src="assets/m-bae.jpg" alt=""><div class="m-tx"><h4 class="gb g5">배상준</h4><p class="gb g3">HYPNOS</p><p class="gb g1">게코 집사</p></div><canvas data-g="hypnos" aria-hidden="true"></canvas></div>
+  </div>
+  <!-- ===== 엔딩: Good night ===== -->
+  <div class="end" id="end">
+    <canvas class="sky-glyphs" id="endField" aria-hidden="true"></canvas>
+    <h1 class="en-t"><span id="endText">Good n<span class="en-i">ı<i id="endDot"></i></span>ght</span></h1>
+    <img class="en-logo" src="assets/nocta_lab_new_logo.svg" alt="NOCTA LAB">
   </div>
   <div class="dim" id="dim"></div>
   <div class="sheet" id="sheet"><div class="sc" id="sc">
-    <div class="why-sky" aria-hidden="true"><canvas class="why-dots" width="1920" height="1080"></canvas></div>
-    <div class="ring why-page-wave" aria-hidden="true"></div>
+    <div class="brand-sky" aria-hidden="true"><canvas class="bk-glyphs"></canvas></div>
     <div class="sh-head"><div class="back" id="back"></div><h3 id="shTitle"></h3><span class="count" id="shCount"></span></div>
     <div class="track" id="track"></div>
     <div class="sh-dots" id="shDots"></div>
@@ -56,11 +65,12 @@
           <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="#fff" opacity=".4"/><rect x="2" y="2" width="15" height="9" rx="2.4" fill="#fff"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="#fff" opacity=".4"/></svg></span></div>
         <svg class="lockic" viewBox="0 0 15 20"><path d="M3.5 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="#fff" stroke-width="2"/><rect x="0" y="8" width="15" height="12" rx="3" fill="#fff"/></svg>
         <div class="ios-date">11월 27일 목요일</div>
-        <div class="ios-time" id="lockTime">22:46</div>
+        <div class="ios-time" id="lockTime">7:00</div>
         <div class="stack" id="stack"></div>
         <div class="qbtn l"><svg width="16" height="24" viewBox="0 0 16 24"><path d="M2 1h12v4l-3 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9L2 5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
         <div class="qbtn r"><svg width="24" height="20" viewBox="0 0 24 20"><path d="M2 5h5l2-3h6l2 3h5v13H2z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="11" r="4" fill="none" stroke="#fff" stroke-width="1.8"/></svg></div>
         <div class="homebar"></div>
+        <div class="wake"></div>   <!-- 꺼진 화면 → 켜짐 -->
       </div>
       <img class="frame" src="assets/iphone-frame.png" alt="">
     </div>
@@ -87,8 +97,15 @@
   <!-- ▼ WHY SLEEP -->
   <section data-k="why">
     <div class="pane"><h2 class="hx" data-in style="--i:1">잠을 <em>줄이던</em> 시대에서<br>잠에 <em>투자하는</em> 시대로</h2>
-      <div class="shift"><div class="g" data-in style="--i:2"><h4>이전 트렌드</h4><p style="font-size:34px">잠을 줄여 자기계발<br><span style="color:var(--ink-dim)">미라클 모닝</span></p></div><span class="arrow" data-in style="--i:3">→</span>
-        <div class="g is-key" data-in style="--i:4"><h4>최근 트렌드</h4><div class="big">90<small>%</small></div><p style="margin-top:12px">“잠을 잘 자는 것도 자기관리”<br><span style="color:var(--ink-faint);font-size:18px">엠브레인 트렌드모니터 2026 · 성인 1,000명</span></p></div></div></div>
+      <!-- 이전 → 최근: 켜져 있던 불(.lamp)이 왼쪽 카드에서 오른쪽 카드로 튀어 건너감 (순서·시간은 css/system.css .trend) -->
+      <div class="trend">
+        <div class="g t-old" data-in style="--i:2"><div class="t-in"><h4>이전 트렌드</h4><p>잠을 줄여 자기계발<br><span>미라클 모닝</span></p>
+          <div class="t-fig" style="--r:498/653"><img src="assets/trend-morning.png" alt="기지개 켜는 사람"><img class="t-sun" src="assets/trend-sun.png" alt=""></div></div></div>
+        <span class="t-arrow" data-in style="--i:3">→</span>
+        <div class="g t-new" data-in style="--i:4"><div class="t-in"><h4>최근 트렌드</h4><div class="t-row"><div class="big">90<small>%</small></div><p>“잠을 잘 자는 것도 자기관리”<br><small>엠브레인 트렌드모니터 2026 · 성인 1,000명</small></p></div>
+          <div class="t-fig" style="--r:836/584"><img class="t-sleep" src="assets/trend-sleep.png" alt="잠든 사람"><img class="t-moon" src="assets/trend-moon.png" alt=""><i class="zz" style="--n:0"></i><i class="zz" style="--n:1"></i><i class="zz" style="--n:2"></i></div></div></div>
+        <i class="lamp"></i><div class="t-spark" aria-hidden="true"><i style="--a:0deg;--s:1.1;--gk:var(--gb5)"></i><i style="--a:32deg;--s:0.8;--gk:var(--gb3)"></i><i style="--a:62deg;--s:1;--gk:var(--gb4)"></i><i style="--a:95deg;--s:0.7;--gk:var(--gb1)"></i><i style="--a:130deg;--s:0.9;--gk:var(--gb2)"></i><i style="--a:170deg;--s:0.6;--gk:var(--gb3)"></i><i style="--a:205deg;--s:0.8;--gk:var(--gb1)"></i><i style="--a:240deg;--s:1;--gk:var(--gb5)"></i><i style="--a:275deg;--s:0.7;--gk:var(--gb2)"></i><i style="--a:315deg;--s:1.1;--gk:var(--gb4)"></i></div>
+      </div></div>
     <div class="pane"><h2 class="hx" data-in style="--i:1">수면 산업, 14년 만에 <em>10배</em></h2>
       <!-- 꺾은선: 라임 도트 하나가 2011 → 2021 → 2025로 올라가며, 지나간 길에 선이 그려짐 (좌표·시간은 css .lchart) -->
       <div class="lwrap"><div class="lchart" data-in style="--i:2">
@@ -104,9 +121,19 @@
       <p class="t-small" data-in style="--i:5; margin-top:26px">출처 · 한국수면산업협회</p></div>
     <!-- 1-3 수면용품 구매 심리: 두 가지 이유 (소제목 + 큰 내용) -->
     <div class="pane"><h2 class="hx" data-in style="--i:1">수면용품 <em>구매 심리</em></h2>
-      <div class="cols two" style="margin-top:100px">
+      <div class="cols two why-buy">
         <div class="g" data-in style="--i:2"><p class="gt">환경 개선</p><p class="gb">제품으로 수면 환경을 바꾸고 싶다</p></div>
         <div class="g" data-in style="--i:3"><p class="gt">통제감</p><p class="gb">“내 건강은 내가 관리한다”</p></div>
+      </div>
+      <!-- 요즘 수면용품: 왼쪽 큰 영상 + 제품 여섯 (cover = 사진이 칸을 꽉 채움) -->
+      <div class="goods">
+        <figure class="gd-v" data-in style="--i:4"><img src="assets/sleep-video.jpg" alt="5초만에 극락가는 꿀잠템 영상"></figure>
+        <figure data-in style="--i:5.0"><img src="assets/sleep-noise.jpg" alt=""><figcaption class="gb g3">백색소음기</figcaption></figure>
+        <figure data-in style="--i:5.5" class="cover"><img src="assets/sleep-ring.jpg" alt=""><figcaption class="gb g3">스마트 링</figcaption></figure>
+        <figure data-in style="--i:6.0"><img src="assets/sleep-mask.png" alt=""><figcaption class="gb g3">수면 안대</figcaption></figure>
+        <figure data-in style="--i:6.5"><img src="assets/sleep-lamp.jpg" alt=""><figcaption class="gb g3">수면 조명</figcaption></figure>
+        <figure data-in style="--i:7.0"><img src="assets/sleep-plug.png" alt=""><figcaption class="gb g3">수면 귀마개</figcaption></figure>
+        <figure data-in style="--i:7.5" class="cover"><img src="assets/sleep-bed.jpg" alt=""><figcaption class="gb g3">온도 조절 침대</figcaption></figure>
       </div></div>
     <!-- 1-4 세대별로 잠에 관심 갖는 이유: 5060 | 2030 을 큰 머리글로 나눔 -->
     <div class="pane"><h2 class="hx one" data-in style="--i:1">5060은 치료를 위해, 2030은 <em>회복</em>을 위해 잔다</h2>
@@ -199,9 +226,9 @@
           <svg class="why-mood-trace" viewBox="0 0 1568 212" preserveAspectRatio="none">
             <defs>
               <linearGradient id="why-mood-gradient">
-                <stop offset="0" stop-color="#a990ff"/>
-                <stop offset=".72" stop-color="#dfd5ff"/>
-                <stop offset="1" stop-color="#c7b6ff"/>
+                <stop offset="0" stop-color="#5d78e0"/>
+                <stop offset=".72" stop-color="#c9d6ff"/>
+                <stop offset="1" stop-color="#EDF1FA"/>
               </linearGradient>
               <path id="why-mood-curve" data-node-id="1244:45163" pathLength="1" d="M 0 113 C 90 112 128 90 196 90 S 454 160 588 160 S 851 112 980 112 S 1244 42 1372 42 S 1508 59 1558 68"/>
             </defs>
@@ -259,49 +286,81 @@
       <p class="bl-tag">Sleep by design.</p></div>
     <!-- 브랜드 둘째 장: 첫 장 로고가 그대로 오른쪽(AFTER) 자리로 이동, 왼쪽에 예전 로고 (css/brand.css) -->
     <div class="pane brand-cmp">
+      <h4 class="b-sub gb g3">Logo</h4>
       <div class="cmp-logos">
         <figure class="cmp-row cmp-before"><img src="assets/nocta_lab_old_logo.svg" alt="예전 NOCTA LAB 로고"></figure>
         <figure class="cmp-row cmp-after"><div class="cmp-new" id="cmpLogo" role="img" aria-label="지금 NOCTA LAB 로고"></div></figure>
       </div>
     </div>
-    <!-- 브랜드 셋째 장: 타이포그래피 — 두 서체를 같은 비중으로 좌우에: Poppins(주 서체) / JetBrains Mono(보조·데이터) (css/brand.css) -->
-    <div class="pane brand-type">
-      <section class="ty-col ty-poppins">
-        <header class="ty-head" data-in><p class="ty-aa">Aa</p><p class="ty-name">Poppins<span>Primary · Display · Text</span></p></header>
-        <p class="ty-weights" data-in style="--i:1"><span style="font-weight:300">Light 300</span><span style="font-weight:400">Regular 400</span><span style="font-weight:500">Medium 500</span><span class="is-key" style="font-weight:600">SemiBold 600</span></p>
-        <h2 class="ty-display"><span>Sleep</span> <span>by</span> <span>design.</span></h2>
-        <p class="ty-body" data-in style="--i:3">abcdefghijklmnopqrstuvwxyz 0123456789</p>
-      </section>
-      <section class="ty-col ty-jbm">
-        <header class="ty-head" data-in style="--i:2"><p class="ty-aa">Aa</p><p class="ty-name">JetBrains Mono<span>Secondary · Data</span></p></header>
-        <p class="ty-weights" data-in style="--i:3"><span style="font-weight:400">Regular 400</span><span class="is-key" style="font-weight:500">Medium 500</span></p>
-        <p class="ty-display" data-in style="--i:4">0123456789</p>
-        <p class="ty-body" data-in style="--i:5">abcdefghijklmnopqrstuvwxyz</p>
-      </section>
-    </div>
-    <!-- 브랜드 넷째 장: 글리프 시스템 비교 — 위: 예전 데이터 텍스처 글리프(· + × □ ◎) / 아래: 지금 앱의 메타볼 글리프(app/index.html GLYPHS) -->
+    <!-- 브랜드 셋째 장: 글리프 시스템 비교 — 위: 예전 데이터 텍스처 글리프(· + × □ ◎) / 아래: 지금 앱의 메타볼 글리프(app/index.html GLYPHS) -->
     <div class="pane brand-gcmp">
+      <h4 class="b-sub gb g3">Glyph</h4>
       <div class="gc-row gc-before">
-        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><rect x="42" y="42" width="16" height="16" fill="#ECECE6"/></svg></figure>
-        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 18v64M18 50h64" stroke="#ECECE6" stroke-width="10"/></svg></figure>
-        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><path d="M24 24l52 52M76 24l-52 52" stroke="#ECECE6" stroke-width="10"/></svg></figure>
-        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><rect x="20" y="20" width="60" height="60" fill="none" stroke="#ECECE6" stroke-width="8"/></svg></figure>
-        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="none" stroke="#ECECE6" stroke-width="8"/><circle cx="50" cy="50" r="22" fill="#ECECE6"/></svg></figure>
+        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><rect x="42" y="42" width="16" height="16" fill="#EDF1FA"/></svg></figure>
+        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 18v64M18 50h64" stroke="#EDF1FA" stroke-width="10"/></svg></figure>
+        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><path d="M24 24l52 52M76 24l-52 52" stroke="#EDF1FA" stroke-width="10"/></svg></figure>
+        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><rect x="20" y="20" width="60" height="60" fill="none" stroke="#EDF1FA" stroke-width="8"/></svg></figure>
+        <figure><svg class="gc-old" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="none" stroke="#EDF1FA" stroke-width="8"/><circle cx="50" cy="50" r="22" fill="#EDF1FA"/></svg></figure>
       </div>
       <!-- 아래 줄 = 메타볼 글리프: 점 · 십자 · 엑스 (원을 녹여 붙여 짬) + 앱 GLYPHS 의 shape_12 · shape_67 -->
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bgoo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="4.2" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>
       <div class="gc-row gc-after">
-        <figure><svg class="gc-blob" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#bgoo)" fill="#ECECE6"><circle cx="50.0" cy="50.0" r="17.0"/></g></svg></figure><figure><svg class="gc-blob" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#bgoo)" fill="#ECECE6"><circle cx="50.0" cy="50.0" r="14.0"/><circle cx="50.0" cy="24.0" r="11.0"/><circle cx="50.0" cy="76.0" r="11.0"/><circle cx="24.0" cy="50.0" r="11.0"/><circle cx="76.0" cy="50.0" r="11.0"/></g></svg></figure><figure><svg class="gc-blob" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#bgoo)" fill="#ECECE6"><circle cx="50.0" cy="50.0" r="13.0"/><circle cx="30.0" cy="30.0" r="11.0"/><circle cx="70.0" cy="30.0" r="11.0"/><circle cx="30.0" cy="70.0" r="11.0"/><circle cx="70.0" cy="70.0" r="11.0"/></g></svg></figure><figure><svg class="gc-blob" viewBox="0 0 48 48" aria-hidden="true"><path d="M35.74 23.32 L34.47 23.30 L33.46 23.02 L32.84 22.94 L32.21 22.71 L31.08 22.18 L30.44 21.77 L29.52 21.05 L28.69 20.29 L28.27 20.04 L27.93 19.69 L27.42 19.45 L27.05 19.15 L25.67 18.60 L24.53 18.43 L23.90 18.43 L22.89 18.55 L21.45 19.16 L20.38 19.78 L19.75 20.28 L19.03 21.05 L18.56 21.30 L17.45 22.18 L16.01 22.81 L14.59 23.19 L12.96 23.35 L12.20 23.29 L10.07 22.80 L9.44 22.44 L8.75 22.18 L7.93 21.64 L7.67 21.36 L7.29 21.10 L6.16 19.98 L5.98 19.54 L5.66 19.08 L5.16 18.16 L4.63 16.65 L4.46 15.38 L4.53 13.25 L4.64 12.74 L4.87 12.24 L4.98 11.61 L5.78 9.97 L6.22 9.34 L6.78 8.72 L7.93 7.71 L8.89 7.09 L9.94 6.58 L12.20 6.04 L12.96 5.99 L14.07 6.08 L14.60 6.15 L16.12 6.58 L17.36 7.12 L19.00 8.31 L20.56 9.60 L21.64 10.21 L22.89 10.68 L24.03 10.84 L25.54 10.69 L26.92 10.14 L27.30 9.88 L27.93 9.59 L28.81 8.83 L29.19 8.59 L31.08 7.11 L32.84 6.37 L33.46 6.29 L34.47 6.03 L35.61 6.00 L36.61 6.10 L38.48 6.58 L39.57 7.09 L40.51 7.71 L40.77 7.98 L41.14 8.22 L41.76 8.84 L42.89 10.35 L43.15 11.05 L43.49 11.61 L43.91 13.25 L44.00 14.37 L43.94 16.01 L43.44 17.77 L42.89 18.90 L42.52 19.41 L42.31 19.91 L41.14 21.17 L39.50 22.26 L38.49 22.73 L36.74 23.21 L35.74 23.32Z M35.61 41.95 L34.47 41.98 L32.84 41.71 L31.95 41.47 L29.97 40.42 L28.81 39.44 L28.43 39.19 L27.68 38.51 L26.92 37.99 L25.54 37.34 L24.03 37.11 L22.89 37.17 L22.27 37.28 L20.88 37.90 L19.37 38.94 L19.06 39.29 L18.67 39.54 L18.47 39.80 L17.62 40.43 L16.83 40.93 L16.11 41.23 L15.73 41.48 L13.46 41.95 L12.45 42.01 L10.31 41.65 L9.69 41.47 L9.30 41.24 L8.49 40.93 L6.92 39.84 L6.67 39.53 L6.28 39.22 L5.07 37.52 L4.94 37.02 L4.57 36.40 L4.13 34.76 L4.05 34.26 L4.00 33.12 L4.09 32.12 L4.53 30.36 L4.86 29.73 L5.04 29.23 L5.69 28.22 L6.28 27.48 L7.42 26.45 L8.12 25.95 L9.18 25.40 L10.69 24.91 L11.18 24.82 L12.45 24.69 L13.46 24.73 L14.60 24.88 L15.85 25.26 L17.21 25.95 L17.91 26.45 L18.78 27.22 L19.13 27.42 L19.50 27.80 L20.38 28.43 L21.41 28.97 L22.89 29.45 L23.53 29.54 L24.66 29.45 L26.29 28.92 L28.06 27.84 L28.31 27.56 L28.71 27.34 L30.44 25.92 L31.24 25.58 L31.71 25.28 L32.84 24.95 L34.47 24.69 L35.61 24.71 L36.64 24.82 L38.21 25.32 L39.57 25.95 L41.21 27.34 L42.28 28.71 L42.57 29.23 L43.44 31.48 L43.56 33.12 L43.47 34.89 L43.36 35.39 L42.78 37.02 L42.40 37.73 L41.14 39.42 L40.89 39.58 L40.00 40.38 L39.00 40.99 L37.99 41.45 L36.74 41.77 L35.61 41.95Z" fill="#ECECE6"/></svg></figure><figure><svg class="gc-blob" viewBox="0 0 48 48" aria-hidden="true"><path d="M36.55 23.28 L35.19 23.38 L12.41 23.37 L11.79 23.31 L9.93 22.93 L8.34 22.16 L7.74 21.79 L6.98 21.17 L5.90 20.06 L5.45 19.44 L4.86 18.45 L4.64 17.71 L4.34 17.09 L4.03 14.98 L4.00 14.36 L4.38 12.01 L5.36 9.86 L5.72 9.49 L6.15 8.79 L7.46 7.65 L8.33 7.02 L9.06 6.75 L9.56 6.48 L10.67 6.13 L11.79 5.89 L12.90 5.82 L14.51 6.04 L16.12 6.51 L17.11 7.01 L17.97 7.61 L19.09 8.57 L19.72 9.29 L20.58 10.57 L21.07 11.12 L21.79 11.76 L22.93 12.38 L24.04 12.49 L24.54 12.48 L25.03 12.36 L26.27 11.73 L26.97 11.15 L27.41 10.66 L27.87 9.90 L28.15 9.66 L28.37 9.22 L29.35 8.18 L29.99 7.64 L30.86 7.06 L31.84 6.56 L32.96 6.17 L34.31 5.90 L35.19 5.83 L36.79 5.92 L38.53 6.49 L39.64 6.97 L41.25 8.18 L42.69 9.90 L43.14 10.77 L43.70 12.14 L44.00 14.36 L43.96 15.48 L43.69 17.09 L43.41 17.71 L43.25 18.32 L42.49 19.57 L41.38 20.91 L40.39 21.72 L39.53 22.28 L38.40 22.81 L36.55 23.28Z M35.93 42.11 L35.19 42.18 L34.69 42.15 L32.96 41.91 L31.34 41.23 L30.35 40.66 L29.00 39.54 L28.43 38.88 L27.51 37.53 L27.02 36.94 L26.52 36.50 L25.53 35.85 L24.04 35.53 L22.69 35.81 L21.57 36.42 L20.48 37.63 L20.21 38.09 L19.09 39.49 L18.73 39.75 L18.41 40.11 L17.61 40.71 L16.75 41.24 L15.38 41.80 L14.51 41.99 L12.41 42.16 L10.43 41.90 L8.82 41.27 L7.83 40.71 L6.58 39.63 L5.99 39.00 L5.53 38.38 L5.23 37.80 L4.86 37.27 L4.65 36.64 L4.36 36.15 L4.03 33.93 L4.15 32.19 L4.30 31.08 L4.45 30.58 L4.66 30.20 L4.94 29.47 L5.53 28.48 L5.83 28.10 L6.02 27.73 L6.67 27.11 L7.26 26.62 L8.20 25.97 L9.32 25.40 L10.67 24.88 L12.29 24.73 L35.19 24.72 L37.05 24.83 L38.77 25.40 L39.92 26.01 L40.75 26.56 L41.03 26.87 L41.38 27.12 L41.62 27.47 L42.00 27.73 L42.18 28.10 L42.49 28.48 L43.12 29.47 L43.70 30.96 L43.86 31.69 L43.97 32.81 L43.99 33.93 L43.67 36.15 L43.36 36.65 L43.14 37.39 L42.49 38.42 L41.48 39.61 L40.26 40.69 L39.15 41.29 L37.78 41.82 L36.92 42.00 L35.93 42.11Z" fill="#ECECE6"/></svg></figure>
+        <figure><svg class="gc-blob" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#bgoo)" fill="#EDF1FA"><circle cx="50.0" cy="50.0" r="17.0"/></g></svg></figure><figure><svg class="gc-blob" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#bgoo)" fill="#EDF1FA"><circle cx="50.0" cy="50.0" r="14.0"/><circle cx="50.0" cy="24.0" r="11.0"/><circle cx="50.0" cy="76.0" r="11.0"/><circle cx="24.0" cy="50.0" r="11.0"/><circle cx="76.0" cy="50.0" r="11.0"/></g></svg></figure><figure><svg class="gc-blob" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#bgoo)" fill="#EDF1FA"><circle cx="50.0" cy="50.0" r="13.0"/><circle cx="30.0" cy="30.0" r="11.0"/><circle cx="70.0" cy="30.0" r="11.0"/><circle cx="30.0" cy="70.0" r="11.0"/><circle cx="70.0" cy="70.0" r="11.0"/></g></svg></figure><figure><svg class="gc-blob" viewBox="0 0 48 48" aria-hidden="true"><path d="M35.74 23.32 L34.47 23.30 L33.46 23.02 L32.84 22.94 L32.21 22.71 L31.08 22.18 L30.44 21.77 L29.52 21.05 L28.69 20.29 L28.27 20.04 L27.93 19.69 L27.42 19.45 L27.05 19.15 L25.67 18.60 L24.53 18.43 L23.90 18.43 L22.89 18.55 L21.45 19.16 L20.38 19.78 L19.75 20.28 L19.03 21.05 L18.56 21.30 L17.45 22.18 L16.01 22.81 L14.59 23.19 L12.96 23.35 L12.20 23.29 L10.07 22.80 L9.44 22.44 L8.75 22.18 L7.93 21.64 L7.67 21.36 L7.29 21.10 L6.16 19.98 L5.98 19.54 L5.66 19.08 L5.16 18.16 L4.63 16.65 L4.46 15.38 L4.53 13.25 L4.64 12.74 L4.87 12.24 L4.98 11.61 L5.78 9.97 L6.22 9.34 L6.78 8.72 L7.93 7.71 L8.89 7.09 L9.94 6.58 L12.20 6.04 L12.96 5.99 L14.07 6.08 L14.60 6.15 L16.12 6.58 L17.36 7.12 L19.00 8.31 L20.56 9.60 L21.64 10.21 L22.89 10.68 L24.03 10.84 L25.54 10.69 L26.92 10.14 L27.30 9.88 L27.93 9.59 L28.81 8.83 L29.19 8.59 L31.08 7.11 L32.84 6.37 L33.46 6.29 L34.47 6.03 L35.61 6.00 L36.61 6.10 L38.48 6.58 L39.57 7.09 L40.51 7.71 L40.77 7.98 L41.14 8.22 L41.76 8.84 L42.89 10.35 L43.15 11.05 L43.49 11.61 L43.91 13.25 L44.00 14.37 L43.94 16.01 L43.44 17.77 L42.89 18.90 L42.52 19.41 L42.31 19.91 L41.14 21.17 L39.50 22.26 L38.49 22.73 L36.74 23.21 L35.74 23.32Z M35.61 41.95 L34.47 41.98 L32.84 41.71 L31.95 41.47 L29.97 40.42 L28.81 39.44 L28.43 39.19 L27.68 38.51 L26.92 37.99 L25.54 37.34 L24.03 37.11 L22.89 37.17 L22.27 37.28 L20.88 37.90 L19.37 38.94 L19.06 39.29 L18.67 39.54 L18.47 39.80 L17.62 40.43 L16.83 40.93 L16.11 41.23 L15.73 41.48 L13.46 41.95 L12.45 42.01 L10.31 41.65 L9.69 41.47 L9.30 41.24 L8.49 40.93 L6.92 39.84 L6.67 39.53 L6.28 39.22 L5.07 37.52 L4.94 37.02 L4.57 36.40 L4.13 34.76 L4.05 34.26 L4.00 33.12 L4.09 32.12 L4.53 30.36 L4.86 29.73 L5.04 29.23 L5.69 28.22 L6.28 27.48 L7.42 26.45 L8.12 25.95 L9.18 25.40 L10.69 24.91 L11.18 24.82 L12.45 24.69 L13.46 24.73 L14.60 24.88 L15.85 25.26 L17.21 25.95 L17.91 26.45 L18.78 27.22 L19.13 27.42 L19.50 27.80 L20.38 28.43 L21.41 28.97 L22.89 29.45 L23.53 29.54 L24.66 29.45 L26.29 28.92 L28.06 27.84 L28.31 27.56 L28.71 27.34 L30.44 25.92 L31.24 25.58 L31.71 25.28 L32.84 24.95 L34.47 24.69 L35.61 24.71 L36.64 24.82 L38.21 25.32 L39.57 25.95 L41.21 27.34 L42.28 28.71 L42.57 29.23 L43.44 31.48 L43.56 33.12 L43.47 34.89 L43.36 35.39 L42.78 37.02 L42.40 37.73 L41.14 39.42 L40.89 39.58 L40.00 40.38 L39.00 40.99 L37.99 41.45 L36.74 41.77 L35.61 41.95Z" fill="#EDF1FA"/></svg></figure><figure><svg class="gc-blob" viewBox="0 0 48 48" aria-hidden="true"><path d="M36.55 23.28 L35.19 23.38 L12.41 23.37 L11.79 23.31 L9.93 22.93 L8.34 22.16 L7.74 21.79 L6.98 21.17 L5.90 20.06 L5.45 19.44 L4.86 18.45 L4.64 17.71 L4.34 17.09 L4.03 14.98 L4.00 14.36 L4.38 12.01 L5.36 9.86 L5.72 9.49 L6.15 8.79 L7.46 7.65 L8.33 7.02 L9.06 6.75 L9.56 6.48 L10.67 6.13 L11.79 5.89 L12.90 5.82 L14.51 6.04 L16.12 6.51 L17.11 7.01 L17.97 7.61 L19.09 8.57 L19.72 9.29 L20.58 10.57 L21.07 11.12 L21.79 11.76 L22.93 12.38 L24.04 12.49 L24.54 12.48 L25.03 12.36 L26.27 11.73 L26.97 11.15 L27.41 10.66 L27.87 9.90 L28.15 9.66 L28.37 9.22 L29.35 8.18 L29.99 7.64 L30.86 7.06 L31.84 6.56 L32.96 6.17 L34.31 5.90 L35.19 5.83 L36.79 5.92 L38.53 6.49 L39.64 6.97 L41.25 8.18 L42.69 9.90 L43.14 10.77 L43.70 12.14 L44.00 14.36 L43.96 15.48 L43.69 17.09 L43.41 17.71 L43.25 18.32 L42.49 19.57 L41.38 20.91 L40.39 21.72 L39.53 22.28 L38.40 22.81 L36.55 23.28Z M35.93 42.11 L35.19 42.18 L34.69 42.15 L32.96 41.91 L31.34 41.23 L30.35 40.66 L29.00 39.54 L28.43 38.88 L27.51 37.53 L27.02 36.94 L26.52 36.50 L25.53 35.85 L24.04 35.53 L22.69 35.81 L21.57 36.42 L20.48 37.63 L20.21 38.09 L19.09 39.49 L18.73 39.75 L18.41 40.11 L17.61 40.71 L16.75 41.24 L15.38 41.80 L14.51 41.99 L12.41 42.16 L10.43 41.90 L8.82 41.27 L7.83 40.71 L6.58 39.63 L5.99 39.00 L5.53 38.38 L5.23 37.80 L4.86 37.27 L4.65 36.64 L4.36 36.15 L4.03 33.93 L4.15 32.19 L4.30 31.08 L4.45 30.58 L4.66 30.20 L4.94 29.47 L5.53 28.48 L5.83 28.10 L6.02 27.73 L6.67 27.11 L7.26 26.62 L8.20 25.97 L9.32 25.40 L10.67 24.88 L12.29 24.73 L35.19 24.72 L37.05 24.83 L38.77 25.40 L39.92 26.01 L40.75 26.56 L41.03 26.87 L41.38 27.12 L41.62 27.47 L42.00 27.73 L42.18 28.10 L42.49 28.48 L43.12 29.47 L43.70 30.96 L43.86 31.69 L43.97 32.81 L43.99 33.93 L43.67 36.15 L43.36 36.65 L43.14 37.39 L42.49 38.42 L41.48 39.61 L40.26 40.69 L39.15 41.29 L37.78 41.82 L36.92 42.00 L35.93 42.11Z" fill="#EDF1FA"/></svg></figure>
       </div>
     </div>
-    <div class="pane" style="display:grid; grid-template-columns: 1fr auto; gap:90px; align-items:center; padding-top:130px">
-      <div><h2 class="hx" data-in style="--i:1">직접 써보세요</h2>
-        <p class="sub" data-in style="--i:2">COR 타일을 눌러 체온 다이얼을 돌려보세요.<br>모든 기기가 이 앱 하나로 이어집니다.</p>
-        <div style="display:flex; gap:32px; align-items:center; margin-top:48px" data-in>
-          <div class="qr" id="qr"></div>
-          <div style="font: 500 20px/1.7 var(--f-mono); letter-spacing:.12em; color:var(--ink-dim)">QR · 배포 후 생성<br><span style="color:var(--lime)">nocta.app/demo</span><br>iPhone은 진동 대신<br>화면 반응으로 체험</div>
-        </div></div>
+    <!-- 브랜드 넷째 장: 글리프 원리 — 왼쪽: 점이 녹아 붙어 글리프가 됨 / 오른쪽: 마우스로 움직이는 글리프 격자 (js/brand-gly.js) -->
+    <div class="pane brand-gprin">
+      <h4 class="b-sub gb g3">Glyph System</h4>
+      <div class="gp-big"><svg class="gp-svg" viewBox="0 0 100 100" role="img" aria-label="점이 모여 글리프가 되는 과정"></svg></div>
+      <canvas class="gp-field" aria-hidden="true"></canvas>
+    </div>
+    <!-- 브랜드 다섯째 장: 위계 — 글리프 머리표 다섯 단계(다섯 번째 글리프 = 핵심 정보 → 첫 번째 = 보조 정보) + 서체 쓰임 -->
+    <div class="pane brand-hier">
+      <h4 class="b-sub gb g3">Hierarchy</h4>
+      <div class="hr-list">
+        <div class="hr hr5 is-pop"><p class="hr-en gb g5">Key Message</p><p class="hr-ko">핵심 정보</p><p class="hr-f">Poppins</p></div>
+        <div class="hr hr4 is-pop"><p class="hr-en gb g4">Title</p><p class="hr-ko">제목</p><p class="hr-f">Poppins</p></div>
+        <div class="hr hr3 is-jbm"><p class="hr-en gb g3">Subtitle</p><p class="hr-ko">소제목</p><p class="hr-f">JetBrains Mono</p></div>
+        <div class="hr hr2 is-jbm"><p class="hr-en gb g2">Body</p><p class="hr-ko">내용</p><p class="hr-f">JetBrains Mono</p></div>
+        <div class="hr hr1 is-jbm"><p class="hr-en gb g1">Detail 0123</p><p class="hr-ko">보조 정보 · 숫자</p><p class="hr-f">JetBrains Mono</p></div>
+      </div>
+    </div>
+    <!-- 브랜드 여섯째 장: 색 + 서체 — 위: 색 막대(쓰는 비율대로 벌어짐) / 아래: Poppins(제목) · JetBrains Mono(소제목·내용·숫자) · Pretendard(한글) -->
+    <div class="pane brand-style">
+      <h4 class="b-sub gb g3">Color</h4>
+      <div class="cs-bar">
+        <div class="cs cs-navy"><b>Midnight Navy</b><span>#030622</span></div>
+        <div class="cs cs-white"><b>Cool White</b><span>#EDF1FA</span></div>
+        <div class="cs cs-lime"><b>Signal Lime</b><span>#C8FF00</span></div>
+      </div>
+      <h4 class="b-sub b-sub-2 gb g3">Typography</h4>
+      <div class="ty-grid">
+        <section class="ty-col ty-poppins" data-in style="--i:4">
+          <header class="ty-head"><p class="ty-aa">Aa</p><p class="ty-name">Poppins<span class="gb g5">Title</span></p></header>
+          <p class="ty-display">Sleep by design.</p>
+          <p class="ty-weights"><span style="font-weight:300">Light</span><span style="font-weight:400">Regular</span><span style="font-weight:500">Medium</span><span class="is-key" style="font-weight:600">SemiBold</span></p>
+        </section>
+        <section class="ty-col ty-jbm" data-in style="--i:6">
+          <header class="ty-head"><p class="ty-aa">Aa</p><p class="ty-name">JetBrains Mono<span class="gb g3">Subtitle · Body · Number</span></p></header>
+          <p class="ty-display">0123456789</p>
+          <p class="ty-weights"><span style="font-weight:400">Regular</span><span class="is-key" style="font-weight:500">Medium</span></p>
+        </section>
+        <section class="ty-col ty-pre" data-in style="--i:8">
+          <header class="ty-head"><p class="ty-aa">가</p><p class="ty-name">Pretendard<span class="gb g3">한글</span></p></header>
+          <p class="ty-display">가나다라마바사</p>
+          <p class="ty-weights"><span style="font-weight:400">Regular</span><span style="font-weight:500">Medium</span><span class="is-key" style="font-weight:600">SemiBold</span></p>
+        </section>
+      </div>
+    </div>
+    <!-- 브랜드 일곱째 장: 앱 시연 — 글 | 폰(가운데, 크게) | QR -->
+    <div class="pane brand-demo">
+      <h4 class="b-sub gb g3">App</h4>
+      <div class="dm-text"><h2 class="hx gb g5" data-in style="--i:1">직접 써보세요</h2></div>
       <div class="ph" data-in style="--i:2"><div class="ph-scr"><iframe data-src="app/index.html" title="NOCTA 앱"></iframe></div><img class="ph-frame" src="assets/iphone-frame.png" alt=""></div>
+      <div class="dm-qr" data-in style="--i:4">
+        <!-- QR = https://hmreo.github.io/NOCTA-APP/ -->
+        <div class="qr"><img src="assets/qr-app.svg" alt="NOCTA 앱 열기 QR 코드"></div>
+      </div>
     </div>
   </section>
   <!-- ▼ COR · 강현명 -->
@@ -332,7 +391,6 @@
   </section>
 </template>
 
-<script src="js/vendor/nocta-shader.js"></script>   <!-- js/shader-src 에서 빌드 (WebGPU) -->
-<script>["js/lab.js", "js/logo-data.js", "content.js", "js/main.js"].forEach(load);</script>
+<script>["js/lab.js", "js/logo-data.js", "content.js", "js/glyphs.js", "js/noti-art.js", "js/main.js", "js/brand-gly.js", "js/brand-pix.js"].forEach(load);</script>
 </body>
 </html>

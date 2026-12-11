@@ -1,0 +1,309 @@
+/* NOCTA LAB 디자인 시스템을 발표자료 전체에 적용 (브랜드 타일에서 정한 값)
+   색  Midnight Navy #030622 · Cool White #EDF1FA · Signal Lime #C8FF00
+   글자 제목 Poppins · 소제목/내용/숫자 JetBrains Mono · 한글 Pretendard
+   글리프 다섯 개: 배경(js/glyphs.js) · 정보 앞 머리표(.gb, css/brand.css)
+   개인 발표 타일(HYPNOS · SONNO PRO · COR)의 안쪽은 건드리지 않는다 */
+:root, [data-theme="dark"] {
+  --f-mono: "JetBrains Mono", "Pretendard Variable", "Pretendard", ui-monospace, monospace;
+  --ink: #E2E8F7; --ink-strong: #EDF1FA; --ink-dim: rgba(237,241,250,.64); --ink-faint: rgba(237,241,250,.4);
+  --sky: radial-gradient(90% 60% at 50% 112%, rgba(46,70,200,.46), rgba(30,44,140,.16) 50%, transparent 78%), linear-gradient(180deg, #030622, #05082c);
+  --pad: radial-gradient(95% 75% at 50% 118%, rgba(46,70,200,.6), rgba(30,44,140,.2) 52%, transparent 80%), linear-gradient(180deg, #050928, #070c38);   /* 타일·카드 면 */
+  --edge: rgba(237,241,250,.24);
+}
+/* 개인 발표 타일 안쪽은 원래 글꼴·색 그대로 */
+.sheet:not([data-team]) .track { --f-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; --ink: #ECECE6; --ink-strong: #F6F6F1; --ink-dim: rgba(236,236,230,.62); --ink-faint: rgba(236,236,230,.34); }
+
+/* ================= 배경 ================= */
+.stage { background: var(--sky); }
+.sky-glyphs { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+
+/* ================= 오프닝 (폰) ================= */
+.wall { background: radial-gradient(95% 55% at 50% 108%, #3d58e0 0%, rgba(38,56,170,.55) 45%, transparent 80%), linear-gradient(180deg, #060a30, #0b1250); }
+.wall::after { display: none; }
+.wake { position: absolute; inset: 0; z-index: 9; background: #000; pointer-events: none; animation: wakeUp .4s ease .25s forwards; }   /* 꺼진 화면이 켜짐 */
+@keyframes wakeUp { to { opacity: 0; } }
+.noti .ic { position: relative; width: 42px; height: 42px; border-radius: 0; }
+.ni { display: block; width: 100%; height: 100%; border-radius: 23%; overflow: hidden; }
+.ni :is(svg, img), .nf > svg, .nt svg { display: block; width: 100%; height: 100%; }
+.ni img { padding: 12%; }
+.nf { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; }
+.nf > svg { border-radius: 50%; overflow: hidden; }
+.nf .ni { position: absolute; right: -5px; bottom: -3px; width: 20px; height: 20px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.35); }
+.nt { flex: none; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; }
+.noti b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .noti b small { white-space: nowrap; }
+
+/* ================= 홈 타일 =================
+   기존 위젯 타일(한 색의 유기적인 빛 · 우윳빛 테두리 · 커서 따라 기울기 · 다 본 타일은 꺼짐)에 글리프 상징을 섞음 */
+.tile { position: relative; isolation: isolate; height: 396px; border-radius: 92px; overflow: hidden; cursor: pointer; --ga: .24;
+  background: #0b0d33; box-shadow: 0 30px 70px -28px #000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 56px;
+  opacity: 0; translate: 0 40px; scale: .94; transform-style: preserve-3d; will-change: transform; filter: saturate(1.2); }
+.home.show .tile { opacity: 1; translate: 0 0; scale: 1; }
+.home:not(.birth) .tile { transition: opacity .7s ease calc(var(--i) * 80ms), translate .9s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 80ms), scale .9s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 80ms), box-shadow .5s, filter 1.2s; }
+.tile.next { box-shadow: 0 0 0 2.5px var(--lime), 0 0 70px -10px var(--lime), 0 30px 70px -28px #000; }
+.tile.done { filter: saturate(.18) brightness(.6); }          /* 다 본 타일: 불이 꺼짐 */
+.tile.done:hover { filter: saturate(.7) brightness(.85); }
+.tile.done :is(.aura, .aura i) { animation-play-state: paused; }
+  /* 한 색(--c1)의 빛 덩어리 4개가 서로 다른 속도로 흔들리며 가장자리에 물결 같은 무늬를 만든다 */
+  .tile .aura { position: absolute; inset: 0; z-index: -3; pointer-events: none; filter: blur(30px); will-change: transform;
+    transform: translate(calc(var(--mx, 0) * 14px), calc(var(--my, 0) * 10px)); }
+  .tile .aura i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--c1), transparent); animation: blob var(--t, 16s) ease-in-out infinite alternate; }
+  .tile .aura i:nth-child(1) { left: -20%; width: 85%; top: -40%; height: 75%; --t: 13s; }
+  .tile .aura i:nth-child(2) { right: -20%; width: 80%; top: -30%; height: 65%; --t: 17s; animation-delay: -5s; }
+  .tile .aura i:nth-child(3) { left: -15%; width: 75%; bottom: -42%; height: 78%; --t: 15s; animation-delay: -9s; }
+  .tile .aura i:nth-child(4) { right: -25%; width: 85%; bottom: -36%; height: 70%; --t: 19s; animation-delay: -3s; }
+  @keyframes blob { 0% { transform: translate(0, 0) scale(1, 1) rotate(0deg); } 35% { transform: translate(7%, 5%) scale(1.15, .9) rotate(8deg); }
+    70% { transform: translate(-6%, -4%) scale(.92, 1.12) rotate(-6deg); } 100% { transform: translate(4%, -6%) scale(1.08, 1) rotate(4deg); } }
+  /* 어두운 가운데 */
+  .tile .core { position: absolute; left: 10%; right: 10%; top: 14%; bottom: 14%; z-index: -2; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(7,9,38,.94), rgba(7,9,38,.6) 60%, transparent); filter: blur(20px); }
+  .tile .frost { position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; opacity: .2; mix-blend-mode: soft-light;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+  /* 뒤에 크게 깔리는 도트 로고 */
+  /* 뒤에 크게 깔린 도트 상징: 커서를 대면 밝아지고, 커서를 따라 살짝 밀림. 도트는 왼쪽부터 차례로 반짝임 */
+  .tile .gly { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; pointer-events: none; opacity: calc(var(--ga) + var(--hv, 0) * .22); transform: translate(calc(var(--mx, 0) * 14px), calc(var(--my, 0) * 10px)); }
+  .tile .gly svg { display: block; overflow: visible; animation: var(--gm, gdrift) var(--gt, 12s) ease-in-out infinite alternate; transform-origin: 50% 50%; }
+  .tile .gly .on { animation: tw 3.6s ease-in-out var(--d) infinite; }
+  @keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  .tile.done .gly * { animation-play-state: paused; }
+  /* 가장자리로 갈수록 가우시안 블러 (가운데는 선명) */
+  .tile .eblur { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    -webkit-mask: radial-gradient(ellipse 72% 68% at 50% 50%, transparent 38%, rgba(0,0,0,.55) 70%, #000 100%);
+    mask: radial-gradient(ellipse 72% 68% at 50% 50%, transparent 38%, rgba(0,0,0,.55) 70%, #000 100%); }
+  /* 넓은 우윳빛 안쪽 테두리 */
+  .tile::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55), inset 0 0 13px 5px rgba(255,255,255,.42), inset 0 0 42px 16px rgba(235,238,255,.26), inset 0 0 96px 32px rgba(225,230,255,.1), inset 0 3px 2px rgba(255,255,255,.4); }
+  .tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: var(--hv, 0);
+    background: radial-gradient(420px circle at var(--px, 50%) var(--py, 30%), rgba(255,255,255,.12), transparent 60%); }
+  .tile .tx { position: relative; z-index: 3; transform: translate(calc(var(--mx, 0) * -5px), calc(var(--my, 0) * -4px)); }
+  .tile h3 { margin: 0; font: 600 58px/1 var(--f-sans); letter-spacing: -.025em; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,.45); }
+  .tile p { margin: 16px 0 0; font: 500 23px/1.4 var(--f-sans); color: rgba(236,236,250,.8); text-shadow: 0 1px 14px rgba(0,0,0,.5); }
+  /* 타일마다 상징과 빛이 서로 다르게 살아 움직임 */
+  .tile[data-k=why]    .gly svg { --gm: grise;  --gt: 3.2s; transform-origin: 50% 100%; }   /* 막대가 숨 쉬듯 오르내림 */
+  .tile[data-k=whynot] .gly svg { --gm: gspin;  --gt: 16s; }                                /* 끊긴 고리가 천천히 맴돎 */
+  .tile[data-k=brand]  .gly svg { --gm: gorbit; --gt: 9s; }                                 /* 달이 작은 궤도로 떠다님 */
+  .tile[data-k=hypnos] .gly svg { --gm: gfloat; --gt: 4.5s; }                               /* 물방울이 둥실 떠오름 */
+  .tile[data-k=sonno]  .gly svg { --gm: gsway;  --gt: 6s; }                                 /* 좌우로 천천히 흔들림 */
+  .tile[data-k=cor]    .gly svg { --gm: gbeat;  --gt: 1.6s; animation-direction: normal; }  /* 심박처럼 두 번 뜀 */
+  @keyframes gdrift { to { translate: 12px -8px; } }
+  @keyframes grise  { 0% { scale: 1 .9; } 100% { scale: 1 1.08; } }
+  @keyframes gspin  { 0% { rotate: -10deg; scale: .98; } 100% { rotate: 14deg; scale: 1.05; } }
+  @keyframes gorbit { 0% { translate: -16px 6px; rotate: -4deg; } 50% { translate: 4px -12px; } 100% { translate: 16px 8px; rotate: 5deg; } }
+  @keyframes gfloat { 0% { translate: 0 14px; } 100% { translate: 0 -18px; } }
+  @keyframes gsway  { 0% { translate: -22px 0; rotate: -2deg; } 100% { translate: 22px 0; rotate: 2deg; } }
+  @keyframes gbeat  { 0%, 100% { scale: 1; } 12% { scale: 1.07; } 24% { scale: 1; } 36% { scale: 1.04; } 50% { scale: 1; } }
+  /* 빛 전체의 움직임 (구성마다 다르게) — 마우스 반응(transform)과 따로 놂 */
+  .tile .aura { animation: var(--am, none) var(--at, 10s) ease-in-out infinite alternate; }
+  .tile[data-v=core]  .aura { --am: apulse; --at: 3.2s; }     /* 가운데 빛이 맥박처럼 커졌다 작아짐 */
+  .tile[data-v=ring]  .aura { --am: aspin;  --at: 14s; animation-timing-function: linear; animation-direction: normal; }   /* 링이 돎 */
+  .tile[data-v=bands] .aura { --am: atide;  --at: 5s; }       /* 띠가 위아래로 밀려옴 */
+  .tile[data-v=rise]  .aura { --am: arise;  --at: 4.5s; }     /* 아래 빛이 차올랐다 가라앉음 */
+  .tile[data-v=top]   .aura { --am: adrip;  --at: 5.5s; }     /* 위 빛이 흘러내림 */
+  .tile[data-v=sweep] .aura { --am: aorbit; --at: 8s; }       /* 모서리 빛이 궤도를 돎 */
+  @keyframes apulse { 0% { scale: .86; opacity: .8; } 100% { scale: 1.14; opacity: 1; } }
+  @keyframes aspin  { to { rotate: 360deg; } }
+  @keyframes atide  { 0% { scale: 1 .9; } 100% { scale: 1.04 1.16; } }
+  @keyframes arise  { 0% { translate: 0 18%; } 100% { translate: 0 -6%; } }
+  @keyframes adrip  { 0% { translate: 0 -14%; } 100% { translate: 0 10%; } }
+  @keyframes aorbit { 0% { translate: -8% 6%; rotate: -8deg; } 50% { translate: 10% -4%; } 100% { translate: 4% -10%; rotate: 10deg; } }
+  /* ===== 타일마다 다른 빛 구성 (레퍼런스 besiign · flasks 위젯) — data-v, 색은 --c1 하나 + 밝은 톤 ===== */
+  .tile { --hi: color-mix(in srgb, var(--c1) 62%, #fff); }
+  .tile[data-v] .aura i { display: block; }
+  /* core: 가운데가 밝게 빛나고 가장자리는 어두움 (Heart rate 위젯) */
+  .tile[data-v=core] .core { display: none; }
+  .tile[data-v=core] .aura i:nth-child(1) { left: 12%; right: 12%; width: auto; top: 6%; height: 92%; background: radial-gradient(closest-side, var(--hi), var(--c1) 45%, transparent); --t: 11s; }
+  .tile[data-v=core] .aura i:nth-child(2) { left: 30%; width: 40%; top: 30%; height: 45%; background: radial-gradient(closest-side, rgba(255,255,255,.55), transparent); --t: 9s; }
+  .tile[data-v=core] .aura i:nth-child(3), .tile[data-v=core] .aura i:nth-child(4) { display: none; }
+  .tile[data-v=core] { --ga: .2; }
+  /* ring: 가장자리 전체가 링처럼 빛나고 가운데가 깊게 어두움 (시계 위젯) */
+  .tile[data-v=ring] .aura i:nth-child(n) { background: radial-gradient(closest-side, var(--hi), var(--c1) 55%, transparent); }
+  .tile[data-v=ring] .core { left: 16%; right: 16%; top: 18%; bottom: 18%; }
+  /* bands: 위·아래 가장자리에 물결치는 띠, 가운데 검은 띠 (Impressions 라임 위젯) */
+  .tile[data-v=bands] .aura i:nth-child(1) { left: -10%; right: -10%; width: auto; top: -26%; height: 58%; border-radius: 45% 55% 50% 50%; background: radial-gradient(closest-side, var(--hi), var(--c1) 55%, transparent); animation-name: wave; --t: 7s; }
+  .tile[data-v=bands] .aura i:nth-child(2) { left: -10%; right: -10%; width: auto; top: auto; bottom: -26%; height: 58%; border-radius: 55% 45% 50% 50%; background: radial-gradient(closest-side, var(--hi), var(--c1) 55%, transparent); animation-name: wave; --t: 8.5s; animation-delay: -3s; }
+  .tile[data-v=bands] .aura i:nth-child(3), .tile[data-v=bands] .aura i:nth-child(4) { display: none; }
+  .tile[data-v=bands] .core { left: -5%; right: -5%; top: 28%; bottom: 28%; border-radius: 40%; }
+  @keyframes wave { 0% { transform: translate(-4%, 0) scale(1, 1) skewY(0deg); } 50% { transform: translate(4%, 6%) scale(1.06, .86) skewY(5deg); } 100% { transform: translate(-2%, -4%) scale(.96, 1.1) skewY(-4deg); } }
+  /* rise: 위는 어둡고 아래에서 밝게 차오름 (주황 캘린더 위젯) */
+  .tile[data-v=rise] .aura i:nth-child(1) { left: -20%; right: -20%; width: auto; top: auto; bottom: -38%; height: 95%; background: radial-gradient(closest-side, var(--hi), var(--c1) 50%, transparent); --t: 12s; }
+  .tile[data-v=rise] .aura i:nth-child(2) { left: 5%; width: 60%; top: auto; bottom: -20%; height: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.4), transparent); --t: 10s; }
+  .tile[data-v=rise] .aura i:nth-child(3) { left: -30%; width: 55%; top: 20%; height: 70%; --t: 15s; }
+  .tile[data-v=rise] .aura i:nth-child(4) { display: none; }
+  .tile[data-v=rise] .core { left: 0; right: 0; top: -20%; bottom: 45%; }
+  /* top: 위에서 밝은 빛이 흘러내림 (Flasks/Day 핑크 알약) */
+  .tile[data-v=top] .aura i:nth-child(1) { left: -15%; right: -15%; width: auto; top: -40%; height: 95%; background: radial-gradient(closest-side, var(--hi), var(--c1) 50%, transparent); --t: 12s; }
+  .tile[data-v=top] .aura i:nth-child(2) { left: 25%; width: 55%; top: -22%; height: 55%; background: radial-gradient(closest-side, rgba(255,255,255,.42), transparent); --t: 9s; }
+  .tile[data-v=top] .aura i:nth-child(3) { right: -30%; width: 55%; top: 30%; height: 70%; --t: 16s; }
+  .tile[data-v=top] .aura i:nth-child(4) { display: none; }
+  .tile[data-v=top] .core { left: 0; right: 0; top: 45%; bottom: -20%; }
+  /* sweep: 왼쪽 아래 모서리에서 빛이 번지고 오른쪽 위에 작은 반사 (Mol. Hydrogen 위젯) */
+  .tile[data-v=sweep] .aura i:nth-child(1) { left: -35%; width: 95%; top: auto; bottom: -45%; height: 115%; background: radial-gradient(closest-side, var(--hi), var(--c1) 50%, transparent); --t: 13s; }
+  .tile[data-v=sweep] .aura i:nth-child(2) { right: -18%; width: 52%; top: -26%; height: 62%; background: radial-gradient(closest-side, var(--c1), transparent); --t: 11s; }
+  .tile[data-v=sweep] .aura i:nth-child(3) { left: 40%; width: 70%; top: auto; bottom: -50%; height: 60%; --t: 17s; }
+  .tile[data-v=sweep] .aura i:nth-child(4) { display: none; }
+  .tile[data-v=sweep] .core { left: 28%; right: -10%; top: -10%; bottom: 30%; }
+  @media (prefers-reduced-motion: reduce) { .tile .gly svg, .tile .gly .on, .tile .aura, .tile .aura i { animation: none; } }
+
+/* ================= 계정 탭 → 메뉴 ================= */
+.acct { display: flex; align-items: center; gap: 14px; margin-right: 4px; }
+.avatar, .m-x { position: relative; flex: none; width: 72px; height: 72px; border: 0; padding: 0; border-radius: 50%; cursor: pointer; background: #080d3a; box-shadow: inset 0 0 0 1.5px var(--edge);
+  transition: scale .5s cubic-bezier(.34,1.56,.64,1), background .25s, box-shadow .25s; }
+.avatar:hover, .m-x:hover { scale: 1.08; box-shadow: inset 0 0 0 2px rgba(237,241,250,.75); }
+.avatar:active, .m-x:active { scale: .94; }
+.avatar i, .m-x::before { content: ""; position: absolute; inset: 19px; background: var(--ink-strong); transition: rotate .55s cubic-bezier(.34,1.56,.64,1), opacity .2s, background .25s;
+  -webkit-mask: var(--gb2) center / 100% 100% no-repeat; mask: var(--gb2) center / 100% 100% no-repeat; }
+.avatar i:nth-child(2), .m-x::before { -webkit-mask-image: var(--gb3); mask-image: var(--gb3); }
+.avatar i:nth-child(2) { opacity: 0; rotate: -45deg; }
+.acct.open .avatar { background: var(--lime); box-shadow: none; }
+.acct.open .avatar i { background: #030622; }
+.acct.open .avatar i:nth-child(1) { opacity: 0; rotate: 45deg; }
+.acct.open .avatar i:nth-child(2) { opacity: 1; rotate: 0deg; }
+.acct-b { position: relative; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: #080d3a; box-shadow: inset 0 0 0 1.5px var(--edge); cursor: pointer;
+  opacity: 0; translate: 90px 0; scale: .5; pointer-events: none; transition: opacity .2s, translate .5s cubic-bezier(.34,1.4,.64,1), scale .5s cubic-bezier(.34,1.4,.64,1), box-shadow .25s; }
+.acct-b i { position: absolute; inset: 17px; background: var(--ink-strong); -webkit-mask: var(--gb4) center / 100% 100% no-repeat; mask: var(--gb4) center / 100% 100% no-repeat; transition: scale .5s cubic-bezier(.34,1.56,.64,1); }   /* 팀 = 이어진 아령 둘 */
+#goEnd i { inset: 22px; background: var(--lime); border-radius: 50%; -webkit-mask: none; mask: none; }                                          /* 굿나잇 = 로고의 라임 점 */
+.acct-b:hover i { scale: 1.18; }
+.acct-b:hover { box-shadow: inset 0 0 0 2px rgba(237,241,250,.75); }
+.acct.open .acct-b { opacity: 1; translate: 0 0; scale: 1; pointer-events: auto; }
+.acct.open #goTeam { transition-delay: .07s; }
+:is(.avatar, .acct-b, .m-x):focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
+
+/* ================= 팀 소개 ================= */
+/* 타일을 열었을 때 나오는 창과 같은 크기: 사방 36px 여백, 모서리 64px. 계정 탭 자리에서 펼쳐짐 */
+.members { position: absolute; left: 36px; top: 36px; z-index: 15; width: 1848px; height: 1008px; border-radius: 64px; padding: 140px 80px 72px; box-sizing: border-box; overflow: hidden;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; background: var(--sky);
+  transform-origin: 1772px 50px; scale: .03; opacity: 0; pointer-events: none; transition: scale .75s cubic-bezier(.34,1.3,.5,1), opacity .35s ease; }
+.members.on { scale: 1; opacity: 1; pointer-events: auto; }
+.members::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px var(--edge); }
+.m-field { position: absolute; left: 0; top: 0; width: 1848px; height: 1008px; pointer-events: none; }
+.members .mx { position: absolute; left: 80px; top: 46px; height: 48px; }
+.m-x { position: absolute; right: 64px; top: 34px; }
+.mcard { position: relative; isolation: isolate; overflow: hidden; border-radius: 56px; padding: 40px 32px; background: #080b35; text-align: center; opacity: 0; translate: 0 24px; transition: opacity .5s, translate .8s cubic-bezier(.34,1.56,.64,1); }
+.mcard::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px var(--edge); }
+/* 맡은 제품의 색(홈 타일과 같음)이 은은하게 흐름 */
+.mcard:nth-of-type(1) { --m1: #38afba; --m2: #3550c4; } .mcard:nth-of-type(2) { --m1: #784ed0; --m2: #c04a9c; } .mcard:nth-of-type(3) { --m1: #bf7c5e; --m2: #8546c0; }
+.mcard::before { content: ""; position: absolute; inset: -30%; z-index: -1; pointer-events: none; opacity: .62; filter: blur(50px);
+  background: radial-gradient(38% 30% at 34% 78%, var(--m1), transparent), radial-gradient(34% 28% at 70% 66%, var(--m2), transparent), radial-gradient(26% 20% at 62% 22%, var(--m1), transparent); }
+.members.on .mcard::before { animation: mflow 13s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -4s); }
+@keyframes mflow { 0% { transform: translate(-7%, 5%) rotate(-10deg) scale(1); } 50% { transform: translate(6%, -5%) rotate(8deg) scale(1.16); } 100% { transform: translate(8%, 4%) rotate(20deg) scale(1.04); } }
+.members.on .mcard { opacity: 1; translate: 0 0; transition-delay: calc(.18s + var(--i) * .08s); }
+.mcard canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.mcard img { position: relative; z-index: 1; width: auto; height: 340px; max-width: none; margin: 0 auto; border-radius: 32px; }   /* 원래 크기 */
+.m-tx { position: relative; z-index: 1; margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 32px; }
+.m-tx :is(h4, p) { margin: 0; white-space: nowrap; }
+.m-tx h4 { width: 100%; font: 600 46px/1.1 var(--f-sans); letter-spacing: -.02em; color: var(--ink-strong); }
+.m-tx p { font: 500 24px/1.2 var(--f-mono); color: var(--ink-strong); }
+.m-tx p + p { font-size: 21px; color: var(--ink-dim); }
+
+/* ================= 엔딩: Good night ================= */
+.end { position: absolute; inset: 0; z-index: 16; display: grid; place-items: center; background: var(--sky), #030622; opacity: 0; pointer-events: none; transition: opacity .5s; cursor: pointer; }
+.end.on { opacity: 1; pointer-events: auto; }
+.en-t { position: relative; margin: 0; font: 600 236px/1.2 var(--f-sans); letter-spacing: -.045em; color: var(--ink-strong); white-space: nowrap; }
+#endText { display: inline-block; opacity: 0; }
+.end.lit #endText { opacity: 1; }
+.en-i { position: relative; }
+#endDot { position: absolute; left: 50%; top: .22em; width: .2em; height: .2em; margin-left: calc(-.1em - .0225em); border-radius: 50%; background: var(--lime); }
+.end.lit #endDot { animation: enBreath 4.6s ease-in-out infinite; }
+@keyframes enBreath { 0%, 100% { scale: .92; box-shadow: 0 0 40px rgba(200,255,0,.25); } 45% { scale: 1.12; box-shadow: 0 0 110px rgba(200,255,0,.75); } }
+.en-logo { position: absolute; left: 50%; bottom: 60px; height: 84px; translate: -50% 12px; opacity: 0; }
+.end.lit .en-logo { opacity: 1; translate: -50% 0; transition: opacity 1s ease .9s, translate 1s cubic-bezier(.2,.7,.2,1) .9s; }
+
+/* ================= 펼친 창 ================= */
+.dim.on { pointer-events: auto; cursor: pointer; }      /* 창 밖을 누르면 닫힘 */
+.sheet::after { box-shadow: inset 0 0 0 1.5px var(--edge); }
+.back { background: #080d3a; box-shadow: inset 0 0 0 1.5px var(--edge); transition: scale .5s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
+.back:hover { scale: 1.08; box-shadow: inset 0 0 0 2px rgba(237,241,250,.75); }
+.sheet[data-team] { background: #030622; box-shadow: 0 40px 120px -20px #000; }
+.sheet[data-team]::before { display: none; }
+.sheet[data-team] .sh-head h3 { font: 600 34px/1 var(--f-sans); letter-spacing: -.01em; }
+
+/* WHY SLEEP · WHY NOT 의 카드·머리표 */
+.sheet[data-team] .g, .sheet[data-team] :is(.gbar, .arow:not(.ah)) { background: rgba(7,12,50,.82); border: 1.5px solid var(--edge); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sheet[data-team] .g { border-radius: 44px; } .sheet[data-team] :is(.gbar, .arow:not(.ah)) { border-radius: 36px; }
+.sheet[data-team] .g.is-key { border-color: var(--lime); }
+.sheet[data-team] .g h4 { font: 500 22px/1.2 var(--f-mono); letter-spacing: 0; color: var(--ink-dim); text-transform: none; }
+.sheet[data-team] :is(.big, .lc-pt b, .arow b) { font-family: var(--f-mono); font-weight: 500; letter-spacing: -.05em; }
+.sheet[data-team] .lc-v { fill: #050928; }
+.sheet[data-team] :is(.kicker, .g h4, .gt, .gbar, .arow:not(.ah) > span, .why-swot li, .why-products li b, .why-bridge li span, .why-definition h3)::before {
+  content: ""; display: inline-block; flex: none; width: .86em; height: .86em; margin-right: .5em; vertical-align: -.07em; background: currentColor; border-radius: 0; box-shadow: none;
+  -webkit-mask: var(--gk, var(--gb3)) center / 100% 100% no-repeat; mask: var(--gk, var(--gb3)) center / 100% 100% no-repeat; }
+.sheet[data-team] .kicker { gap: 0; letter-spacing: 0; text-transform: none; }
+.sheet[data-team] :is(.g.is-key h4, .arow:nth-child(2) > span, .gen2 .gbar:nth-of-type(-n+2))::before { --gk: var(--gb5); background: var(--lime); }
+.sheet[data-team] :is(.arow:nth-child(3) > span, .gbar:nth-of-type(n+3), .why-definition h3)::before { --gk: var(--gb4); }
+.sheet[data-team] .g .gb { --gl: var(--gb5); } .sheet[data-team] .g .gb::before { background: var(--lime); }
+.sheet[data-team] .why-swot ul { list-style: none; padding-left: 0; }
+.sheet[data-team] .why-swot li::before { --gk: var(--gb2); width: .7em; height: .7em; vertical-align: 0; opacity: .75; }
+.why-quote { position: relative; border-left: 0; padding-left: 58px; }
+.why-quote::before { content: ""; position: absolute; left: 0; top: .28em; width: 1.14em; height: 1.14em; background: var(--lime); -webkit-mask: var(--gb5) center / 100% 100% no-repeat; mask: var(--gb5) center / 100% 100% no-repeat; }
+
+/* ================= WHY SLEEP 1쪽: 켜진 불이 이전 → 최근으로 건너감 =================
+   ① 왼쪽에 불이 깜빡 켜져 있음(기지개·해) → ② --T 에 움찔 물러났다가 오른쪽으로 튀어 나감 → ③ 부딪히며 오른쪽이 번쩍 켜짐(달이 튀어 오르고 잠들어 숨 쉼), 왼쪽은 꺼짐 */
+.trend { --T: 2.5s; --gapw: 150px; position: relative; display: grid; grid-template-columns: 1fr var(--gapw) 1fr; height: 512px; margin-top: 44px; }
+.trend .g { padding: 34px 40px 28px; }
+.sheet[data-team] .trend .g h4::before { background: currentColor; }
+.t-in { height: 100%; display: flex; flex-direction: column; }
+.t-in > p { font-size: 34px; } .t-in > p span { color: var(--ink-dim); }
+.t-row { display: flex; align-items: center; gap: 36px; } .t-row p { font-size: 28px; line-height: 1.35; white-space: nowrap; } .t-row p small { font-size: 18px; color: var(--ink-faint); }
+.trend .big { color: var(--lime); }
+.t-fig { position: relative; flex: 1; min-height: 0; aspect-ratio: var(--r); margin: 16px auto 0; }
+.t-fig img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.t-arrow { display: grid; place-items: center; font-size: 60px; color: rgba(237,241,250,.3); }
+.lamp { position: absolute; left: 0; top: 0; width: calc((100% - var(--gapw)) / 2); height: 100%; border-radius: 44px; z-index: 2; pointer-events: none; opacity: 0;
+  border: 3px solid var(--lime); background: radial-gradient(90% 80% at 50% 100%, rgba(200,255,0,.14), transparent 75%); box-shadow: 0 0 90px -8px rgba(200,255,0,.6), inset 0 0 70px rgba(200,255,0,.1); }
+.t-new .t-in { filter: grayscale(1) brightness(.5); opacity: .6; }          /* 아직 꺼져 있음 */
+.t-moon { opacity: 0; }
+.t-spark { position: absolute; left: calc((100% + var(--gapw)) / 2); top: 50%; z-index: 3; pointer-events: none; }
+.t-spark i { position: absolute; width: 34px; height: 34px; margin: -17px; opacity: 0; background: var(--lime); -webkit-mask: var(--gk) center / 100% 100% no-repeat; mask: var(--gk) center / 100% 100% no-repeat; }
+.zz { position: absolute; left: 22%; top: 24%; width: 26px; height: 26px; opacity: 0; background: var(--ink-strong); -webkit-mask: var(--gb3) center / 100% 100% no-repeat; mask: var(--gb3) center / 100% 100% no-repeat; }
+
+.is-on .lamp { animation: lampOn .5s steps(1, end) .95s both, lampGo 1.1s linear var(--T) forwards, lampGlow 3.4s ease-in-out calc(var(--T) + 1.4s) infinite; }
+@keyframes lampOn { 0% { opacity: 0; } 15% { opacity: 1; } 35% { opacity: .1; } 55% { opacity: 1; } 70% { opacity: .35; } 100% { opacity: 1; } }
+@keyframes lampGo {
+  0% { transform: none; animation-timing-function: cubic-bezier(.3,0,.3,1); }
+  30% { transform: translateX(-46px) scale(.94, 1.05); animation-timing-function: cubic-bezier(.75,0,.25,1); }
+  44% { filter: blur(4px); }
+  56% { transform: translateX(calc(100% + var(--gapw) + 64px)) scale(1.1, .88); filter: none; animation-timing-function: cubic-bezier(.2,.6,.3,1); }
+  72% { transform: translateX(calc(100% + var(--gapw) - 26px)) scale(.975, 1.035); animation-timing-function: ease-in-out; }
+  86% { transform: translateX(calc(100% + var(--gapw) + 9px)) scale(1.01, .99); animation-timing-function: ease-in-out; }
+  100% { transform: translateX(calc(100% + var(--gapw))); } }
+@keyframes lampGlow { 50% { box-shadow: 0 0 130px -4px rgba(200,255,0,.75), inset 0 0 90px rgba(200,255,0,.16); } }
+/* 왼쪽: 기지개 → 불이 나가면 깜빡깜빡 꺼짐 */
+.is-on .t-old img:not(.t-sun) { transform-origin: 50% 100%; animation: tStretch 1.1s cubic-bezier(.4,0,.2,1) .9s 2; }
+@keyframes tStretch { 0%, 100% { transform: none; } 25% { transform: scale(1.05, .93); } 60% { transform: scale(.97, 1.07); } }
+.is-on .t-sun { transform-origin: 83% 48%; animation: tSun .9s cubic-bezier(.34,1.8,.5,1) 1s both, tPulse 1.1s ease-in-out 1.9s infinite; }
+@keyframes tSun { from { transform: translateY(16%) scale(.4); opacity: 0; } }
+@keyframes tPulse { 50% { transform: scale(1.1); } }
+.is-on .t-old { animation: tKick .8s cubic-bezier(.3,0,.3,1) calc(var(--T) + .3s); }
+@keyframes tKick { 25% { transform: translateX(-20px) rotate(-.8deg); } 55% { transform: translateX(9px) rotate(.3deg); } 78% { transform: translateX(-4px); } }
+.is-on .t-old .t-in { animation: tOff .62s steps(1, end) calc(var(--T) + .36s) forwards; }
+@keyframes tOff { 0% { filter: brightness(.4); } 18% { filter: brightness(1.2); } 34% { filter: grayscale(.6) brightness(.4); } 52% { filter: brightness(.95); } 68%, 100% { filter: grayscale(1) brightness(.5); opacity: .6; } }
+.is-on .t-arrow { animation: tArrow .8s cubic-bezier(.3,0,.3,1) calc(var(--T) + .46s) forwards; }
+@keyframes tArrow { 25% { transform: translateX(34px) scale(1.7, .8); color: #fff; text-shadow: 0 0 40px var(--lime); } 55% { transform: translateX(-10px) scale(.92, 1.08); } 100% { transform: none; color: var(--lime); } }
+/* 오른쪽: 부딪히며 켜짐 */
+.is-on .t-new { animation: tHit .9s cubic-bezier(.3,0,.3,1) calc(var(--T) + .56s); }
+@keyframes tHit { 16% { transform: translateX(30px) rotate(1.1deg) scale(1.035); } 42% { transform: translateX(-14px) rotate(-.5deg) scale(.99); } 68% { transform: translateX(6px); } }
+.is-on .t-new .t-in { animation: tOn .5s steps(1, end) calc(var(--T) + .58s) forwards; }
+@keyframes tOn { 0% { filter: brightness(2.2); opacity: 1; } 18% { filter: grayscale(1) brightness(.5); } 36% { filter: brightness(1.7); opacity: 1; } 54% { filter: grayscale(.6) brightness(.7); } 72%, 100% { filter: none; opacity: 1; } }
+.is-on .t-new .big { transform-origin: 0 60%; animation: tBig .7s cubic-bezier(.3,1.9,.5,1) calc(var(--T) + .7s) both; }
+@keyframes tBig { from { transform: scale(.45); } }
+.is-on .t-spark i { animation: tSpark .62s steps(7, end) calc(var(--T) + .6s); }
+@keyframes tSpark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(10px) scale(var(--s)); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(170px * var(--s))) scale(.3); } }
+.is-on .t-moon { transform-origin: 65% 16%; animation: tMoon 1s cubic-bezier(.34,1.7,.5,1) calc(var(--T) + .95s) both, tSway 4s ease-in-out calc(var(--T) + 2s) infinite alternate; }
+@keyframes tMoon { from { opacity: 0; transform: translate(-14%, 34%) rotate(-70deg) scale(.3); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes tSway { from { transform: rotate(0); } to { transform: rotate(10deg) translateY(-2%); } }
+.is-on .t-sleep { transform-origin: 50% 100%; animation: tSleep 3.6s ease-in-out calc(var(--T) + 1.1s) infinite; }
+@keyframes tSleep { 45% { transform: scale(1.012, 1.045); } }
+.is-on .zz { animation: tZ 2.7s linear calc(var(--T) + 1.9s + var(--n) * .9s) infinite; }
+@keyframes tZ { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: .9; } 75% { opacity: .7; } 100% { opacity: 0; transform: translate(-46px, -78px) scale(1.15) rotate(40deg); } }
+@media (prefers-reduced-motion: reduce) { .is-on .trend :is(.lamp, .t-in, .t-moon, i, img) { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } .is-on .trend { --T: 0s; } }
+
+/* ================= WHY SLEEP 3쪽: 요즘 수면용품 ================= */
+/* 위 카드 두 장과 아래 영상·제품이 같은 세로줄에 맞음: 왼쪽 절반 = 영상, 오른쪽 절반 = 제품 3×2, 모든 사이 24px */
+.why-buy { margin-top: 36px; gap: 24px; } .sheet[data-team] .why-buy .g { padding: 26px 32px; border-radius: 32px; } .why-buy .g .gt { margin-bottom: 10px; font-size: 24px; } .why-buy .g .gb { font-size: 36px; }
+.goods { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr 1fr; gap: 24px; height: 432px; margin-top: 24px; }
+.goods figure { display: flex; flex-direction: column; min-height: 0; margin: 0; overflow: hidden; border-radius: 24px; background: var(--pad, #080d3a); box-shadow: inset 0 0 0 1.5px var(--edge); }
+.goods .gd-v { grid-area: 1 / 1 / 3 / 4; border-radius: 32px; }
+.goods img { display: block; width: 100%; flex: 1; min-height: 0; object-fit: contain; padding: 10px; box-sizing: border-box; background: #f3f5fa; }
+.goods img[src*=noise] { background: #f9f9f9; } .goods img[src*=lamp] { background: #f6f2ed; }      /* 사진 배경색과 같게 */
+.goods :is(.gd-v, .cover) img { padding: 0; object-fit: cover; }
+.goods figcaption { display: flex; align-items: center; justify-content: center; height: 48px; flex: none; font: 600 22px/1 var(--f-sans); letter-spacing: -.02em; color: var(--ink-strong); white-space: nowrap; }

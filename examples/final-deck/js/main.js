@@ -324,7 +324,7 @@
   let whyTurn = null, whyEntry = null;
   const isWhy = () => sheet.dataset.section === "whynot";
   // 장을 옆으로 밀지 않고 같은 자리에서 바꾸는 섹션 (chapter 2: 파동 · 브랜드: 로고 확대)
-  const OVERLAY = new Set(["whynot", "brand"]), isOver = () => OVERLAY.has(sheet.dataset.section);
+  const OVERLAY = new Set(["whynot", "brand", "sonno"]), isOver = () => OVERLAY.has(sheet.dataset.section);
 
   function drawCenterLight(opacity, pulse) {
     const size = DOT * 1.6 * (1 + pulse * .8), light = spr("#C8FF00");
@@ -509,11 +509,43 @@
     const ez = "cubic-bezier(.4,0,.2,1)";
     IN.anims.push(gl.animate([{ opacity: 0, backdropFilter: "blur(0px) saturate(100%)" }, { opacity: 1, backdropFilter: "blur(40px) saturate(150%)" }], { duration: 1000, easing: ez, fill: "forwards" }));
     const fade = IN.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1600, delay: 300, easing: ez, fill: "forwards" }); IN.anims.push(fade);
-    setTimeout(() => { if (IN.glass === gl) pane?.classList.add("is-on"); }, 700);   // 유리가 거의 덮였을 때 본 페이지 등장
+    setTimeout(() => { if (IN.glass === gl && track.children[SH.k] === pane) pane?.classList.add("is-on"); }, 700);   // 유리가 거의 덮였을 때 본 페이지 등장
     fade.onfinish = () => { if (IN.glass === gl) { IN.el?.remove(); IN.el = null; } };
   }
   const REDUCED_INTRO = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function done() { killIntro(); clearWhyEntry(); clearWhyTurn(); dots.mirrorTo(null); delete sheet.dataset.section; sheet.classList.remove("show"); if (SH.el) { SH.el.style.opacity = ""; SH.el.classList.remove("src"); } SH.el = null; SH.open = -1; homeEl.style.transform = ""; track.innerHTML = ""; }
+  let sonnoPhoneTimer = 0;
+  function updateSonnoPhoneLight(pane) {
+    clearTimeout(sonnoPhoneTimer);
+    const image = pane?.querySelector(".sonno-persona-image");
+    if (!image) return;
+    image.style.removeProperty("--phone-light");
+    if (REDUCED_INTRO) return;
+
+    let lit = true;
+    let quickSteps = 0;
+    let steadyCycles = 1 + Math.floor(Math.random() * 3);
+
+    function flicker() {
+      if (!pane.isConnected || !pane.classList.contains("is-on")) return;
+      lit = !lit;
+      const intensity = lit ? .94 + Math.random() * .06 : 0;
+      image.style.setProperty("--phone-light", intensity.toFixed(2));
+
+      if (quickSteps > 0) {
+        quickSteps--;
+      } else if (lit && --steadyCycles === 0) {
+        quickSteps = 4;
+        steadyCycles = 2 + Math.floor(Math.random() * 3);
+      }
+
+      const pause = quickSteps > 0
+        ? 175 + Math.random() * 90
+        : lit ? 420 + Math.random() * 880 : 320 + Math.random() * 570;
+      sonnoPhoneTimer = setTimeout(flicker, pause);
+    }
+    sonnoPhoneTimer = setTimeout(flicker, 620 + Math.random() * 480);
+  }
+  function done() { killIntro(); clearTimeout(sonnoPhoneTimer); clearWhyEntry(); clearWhyTurn(); dots.mirrorTo(null); delete sheet.dataset.section; sheet.classList.remove("show"); if (SH.el) { SH.el.style.opacity = ""; SH.el.classList.remove("src"); } SH.el = null; SH.open = -1; homeEl.style.transform = ""; track.innerHTML = ""; }
   function openSection(i, k) {
     const s = SECTIONS[i], el = tiles[i];
     SH.k = k;
@@ -534,7 +566,10 @@
     }
     if (!whyEntry) { SH.target = 1; run(); }
     const panes = [...track.querySelectorAll(":scope > .pane")], prevK = panes.findIndex(p => p.classList.contains("is-on"));
-    const show = () => panes.forEach((p, j) => p.classList.toggle("is-on", j === k && !(IN.el && !IN.dis)));   // 오픈 페이지가 걷힐 때 등장
+    const show = () => {
+      panes.forEach((p, j) => p.classList.toggle("is-on", j === k && !(IN.el && !IN.dis)));
+      if (s.k === "sonno") updateSonnoPhoneLight(panes[k]);
+    };   // 오픈 페이지가 걷힐 때 등장
     if (isWhy()) {
       track.style.translate = "0px 0";
       if (prevK >= 0 && prevK !== k) {
@@ -552,7 +587,7 @@
     $("#shCount").textContent = `${String(k + 1).padStart(2, "0")} / ${String(s.pages.length).padStart(2, "0")}`;
     $("#shDots").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === k));
   }
-  function closeSection() { if (SH.open < 0) return; clearTimeout(IN.t); clearWhyEntry(); clearWhyTurn(); track.querySelectorAll(".is-on").forEach(e => e.classList.remove("is-on")); SH.target = 0; run(); }
+  function closeSection() { if (SH.open < 0) return; clearTimeout(sonnoPhoneTimer); clearTimeout(IN.t); clearWhyEntry(); clearWhyTurn(); track.querySelectorAll(".is-on").forEach(e => e.classList.remove("is-on")); SH.target = 0; run(); }
 
   const steps = [{ home: 0 }];
   SECTIONS.forEach((s, i) => { s.pages.forEach((_, k) => steps.push({ s: i, k })); steps.push({ home: i + 1 }); });

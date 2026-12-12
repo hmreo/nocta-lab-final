@@ -311,14 +311,48 @@
     render(SH.p); SH.raf = requestAnimationFrame(tickS);
   }
   const run = () => { if (!SH.raf) { SH.last = performance.now(); SH.raf = requestAnimationFrame(tickS); } };
+  const REDUCED_SONNO_LIGHT = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let sonnoPhoneTimer = 0;
+  function updateSonnoPhoneLight(pane) {
+    clearTimeout(sonnoPhoneTimer);
+    const image = pane?.querySelector(".sonno-persona-image");
+    if (!image) return;
+    image.style.removeProperty("--phone-light");
+    if (REDUCED_SONNO_LIGHT) return;
+
+    let lit = true;
+    let quickSteps = 0;
+    let steadyCycles = 1 + Math.floor(Math.random() * 3);
+
+    function flicker() {
+      if (!pane.isConnected || !pane.classList.contains("is-on")) return;
+      lit = !lit;
+      const intensity = lit ? .94 + Math.random() * .06 : 0;
+      image.style.setProperty("--phone-light", intensity.toFixed(2));
+
+      if (quickSteps > 0) {
+        quickSteps--;
+      } else if (lit && --steadyCycles === 0) {
+        quickSteps = 4;
+        steadyCycles = 2 + Math.floor(Math.random() * 3);
+      }
+
+      const pause = quickSteps > 0
+        ? 175 + Math.random() * 90
+        : lit ? 420 + Math.random() * 880 : 320 + Math.random() * 570;
+      sonnoPhoneTimer = setTimeout(flicker, pause);
+    }
+    sonnoPhoneTimer = setTimeout(flicker, 620 + Math.random() * 480);
+  }
   let openT = 0;      // 팀 발표 타일의 글리프 오프닝이 끝나기를 기다리는 시계
-  function done() { clearTimeout(openT); delete sheet.dataset.section; sheet.removeAttribute("data-team"); sheet.classList.remove("show"); dim.classList.remove("on"); if (SH.el) { SH.el.style.opacity = ""; SH.el.classList.remove("src"); } SH.el = null; SH.open = -1; homeEl.style.transform = ""; track.innerHTML = ""; }
+  function done() { clearTimeout(sonnoPhoneTimer); clearTimeout(openT); delete sheet.dataset.section; sheet.removeAttribute("data-team"); sheet.classList.remove("show"); dim.classList.remove("on"); if (SH.el) { SH.el.style.opacity = ""; SH.el.classList.remove("src"); } SH.el = null; SH.open = -1; homeEl.style.transform = ""; track.innerHTML = ""; }
   function openSection(i, k) {
-    const s = SECTIONS[i], el = tiles[i], over = TEAM.has(s.k), fresh = SH.open !== i;
+    const s = SECTIONS[i], el = tiles[i], team = TEAM.has(s.k), fresh = SH.open !== i;
+    const over = team || s.k === "sonno";
     SH.k = k; clearTimeout(openT);
     if (fresh) {
       if (SH.el && SH.el !== el) { cancelAnimationFrame(SH.raf); SH.raf = 0; done(); SH.p = 0; SH.v = 0; }
-      sheet.dataset.section = s.k; sheet.toggleAttribute("data-team", over);
+      sheet.dataset.section = s.k; sheet.toggleAttribute("data-team", team);
       track.innerHTML = ""; s.pages.forEach((p, j) => { const c = p.cloneNode(true); c.style.left = (over ? 0 : j * W) + "px"; track.appendChild(c); });
       track.querySelectorAll("iframe[data-src]").forEach(f => f.src = f.dataset.src + (f.dataset.src.includes("?") ? "&" : "?") + "v=" + (window.V || Date.now()));   // 앱은 열 때만 불러옴
       $("#shTitle").textContent = s.name; sheet.style.setProperty("--tbg", s.bg);
@@ -328,19 +362,22 @@
     }
     SH.target = 1; run();
     const panes = [...track.querySelectorAll(":scope > .pane")], prevK = panes.findIndex(p => p.classList.contains("is-on"));
-    const show = () => panes.forEach((p, j) => p.classList.toggle("is-on", j === k));
-    if (over) {
+    const show = () => {
+      panes.forEach((p, j) => p.classList.toggle("is-on", j === k));
+      if (s.k === "sonno") updateSonnoPhoneLight(panes[k]);
+    };
+    if (team) {
       track.style.translate = "0px 0";
       if (prevK >= 0 && prevK !== k) { const o = panes[prevK]; o.classList.add("is-leaving"); setTimeout(() => o.classList.remove("is-leaving"), 1400); }
       if (s.k === "brand" && k === 1) { panes[1].classList.toggle("from-hero", prevK === 0); panes[1].offsetWidth; }   // 첫 장에서 올 때만 로고가 이동
       const hold = fresh && k === 0 ? window.NOCTA_OPEN?.(s.k) || 0 : (window.NOCTA_OPEN?.(null), 0);                    // 타일을 열 때: 내용과 이어지는 글리프 오프닝
       if (hold) openT = setTimeout(show, hold); else show();
     }
-    else { track.style.translate = `${-k * W}px 0`; show(); }
+    else { track.style.translate = `${over ? 0 : -k * W}px 0`; show(); }
     $("#shCount").textContent = `${String(k + 1).padStart(2, "0")} / ${String(s.pages.length).padStart(2, "0")}`;
     $("#shDots").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === k));
   }
-  function closeSection() { if (SH.open < 0) return; clearTimeout(openT); window.NOCTA_OPEN?.(null); track.querySelectorAll(".is-on").forEach(e => e.classList.remove("is-on")); dim.classList.remove("on"); SH.target = 0; run(); }
+  function closeSection() { if (SH.open < 0) return; clearTimeout(sonnoPhoneTimer); clearTimeout(openT); window.NOCTA_OPEN?.(null); track.querySelectorAll(".is-on").forEach(e => e.classList.remove("is-on")); dim.classList.remove("on"); SH.target = 0; run(); }
 
   const steps = [{ home: 0 }];
   SECTIONS.forEach((s, i) => { s.pages.forEach((_, k) => steps.push({ s: i, k })); steps.push({ home: i + 1 }); });

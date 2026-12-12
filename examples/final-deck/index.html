@@ -377,10 +377,522 @@
   </section>
   <!-- ▼ SONNO PRO · 권재현 -->
   <section data-k="sonno">
-    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><h2 class="hx" data-in style="--i:1; font-size:120px">SONNO <em>PRO</em></h2><p class="sub" data-in style="--i:2">‘잠을 위해’. 손에서 놓지 못하는 스마트폰을 설정 시간 동안 안전하게 맡긴다.</p></div>
-      <div class="shot" data-in style="--i:2; height:540px"><img src="assets/sonno-render.jpg" alt=""></div></div>
-    <div class="pane"><h2 class="hx" data-in style="--i:1">자발적으로 가두고, <em>안도</em>하며 잠든다</h2>
-      <div class="cols two" style="margin-top:48px"><div class="shot" data-in style="--i:2; height:500px"><img src="assets/sonno-scene.jpg" alt=""></div><div class="shot" data-in style="--i:3; height:500px"><img src="assets/sonno-scene-b.jpg" alt=""></div></div></div>
+    <div class="pane is-full sonno-feature">
+      <div class="sonno-art" data-in>
+        <img src="assets/sonno-cover.png" width="1467" height="823" alt="Sonno Pro 제품 렌더링과 Forced Digital Detox Solution 로고">
+      </div>
+    </div>
+    <div class="pane is-full sonno-details">
+      <svg class="sonno-wordmark" viewBox="690 75 720 179" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="sonno-title-isolate" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  5.25 17.75 2 0 -2.25"/>
+          </filter>
+          <filter id="sonno-title-luminance" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.05 3.55 .4 0 -.08"/>
+          </filter>
+          <mask id="sonno-title-mask" maskUnits="userSpaceOnUse" x="690" y="75" width="720" height="179" mask-type="alpha">
+            <image href="assets/sonno-cover.png" width="1467" height="823" filter="url(#sonno-title-luminance)"/>
+          </mask>
+          <mask id="sonno-glass-shape" maskUnits="userSpaceOnUse" x="690" y="75" width="720" height="179" mask-type="alpha">
+            <image href="assets/sonno-cover.png" width="1467" height="823" filter="url(#sonno-title-isolate)"/>
+          </mask>
+          <linearGradient id="sonno-glass-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0" stop-color="#c6dcff" stop-opacity=".59"/>
+            <stop offset=".2" stop-color="#bad3ff" stop-opacity=".49"/>
+            <stop offset=".4" stop-color="#a7c5fa" stop-opacity=".37"/>
+            <stop offset=".63" stop-color="#90aef2" stop-opacity=".25"/>
+            <stop offset=".82" stop-color="#88a4e9" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#9cb8ef" stop-opacity=".25"/>
+          </linearGradient>
+          <filter id="sonno-glass-rim" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="erode" radius="2.5" result="inner"/>
+            <feGaussianBlur in="inner" stdDeviation="3.5" result="soft-inner"/>
+            <feComposite in="SourceAlpha" in2="soft-inner" operator="out" result="rim"/>
+            <feFlood flood-color="#c5d9ff" flood-opacity=".17" result="edge-light"/>
+            <feComposite in="edge-light" in2="rim" operator="in"/>
+          </filter>
+          <linearGradient id="sonno-light-band">
+            <stop offset="0" stop-color="#a5c5ff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#deebff" stop-opacity=".7"/>
+            <stop offset="1" stop-color="#a5c5ff" stop-opacity="0"/>
+          </linearGradient>
+          <rect id="sonno-sweep-band" x="375" y="75" width="340" height="179" transform="skewX(-18)" fill="url(#sonno-light-band)"/>
+        </defs>
+        <g class="sonno-title-face">
+          <image href="assets/sonno-cover.png" width="1467" height="823" filter="url(#sonno-title-isolate)"/>
+        </g>
+        <g class="sonno-title-glass">
+          <rect x="690" y="75" width="720" height="179" fill="url(#sonno-glass-fill)" mask="url(#sonno-glass-shape)"/>
+          <g filter="url(#sonno-glass-rim)">
+            <rect x="690" y="75" width="720" height="179" fill="white" mask="url(#sonno-glass-shape)"/>
+          </g>
+        </g>
+        <g mask="url(#sonno-title-mask)">
+          <use class="sonno-cover-sweep" href="#sonno-sweep-band"/>
+          <use class="sonno-transition-sweep" href="#sonno-sweep-band"/>
+        </g>
+      </svg>
+      <div class="sonno-explanation">
+        <p>‘Sonno Pro’는 이탈리아어로 ‘<em>잠을 위해</em>’라는 뜻을 가지고 있습니다.</p>
+        <p>지쳐 있는 사용자의 <em>잠을 위해 사용되어야 할 제품</em>이라는 의미를 가지고 있습니다.</p>
+      </div>
+    </div>
+    <div class="pane sonno-research">
+      <article class="sonno-research-card" data-in style="--i:1">
+        <p class="sonno-card-label">Research</p>
+        <h2>스마트폰 없이 살 수 없는<br><em>디지털 시대</em></h2>
+        <dl class="sonno-research-stats">
+          <div><dt>스마트폰 개통 대수</dt><dd>5,763<small>만 대</small></dd></div>
+          <div><dt>과의존 위험군</dt><dd>22.7%</dd></div>
+          <div><dt>20대 과의존 비율</dt><dd>53.0%</dd></div>
+        </dl>
+        <div class="sonno-research-findings">
+          <p><strong>수면 패턴</strong> 취침 전 스마트폰 사용은 수면 리듬을 흐트러뜨리고, 스트레스와 수면장애로 이어질 수 있다.</p>
+          <p><strong>과의존 영향</strong> 숏폼에 자꾸 손이 가고, 보행이나 운전 중 주의가 분산되거나 사고 처리 능력이 떨어질 수 있다.</p>
+        </div>
+      </article>
+      <article class="sonno-persona-card" data-in style="--i:2">
+        <p class="sonno-card-label">Persona</p>
+        <h2>징징이</h2>
+        <div class="sonno-persona-frame">
+          <div class="sonno-persona-image">
+            <svg viewBox="820 267 379 322" role="img" aria-label="침대에서 스마트폰을 보는 징징이" focusable="false">
+              <defs>
+                <radialGradient id="sonno-phone-falloff">
+                  <stop offset="0" stop-color="white"/>
+                  <stop offset=".46" stop-color="white" stop-opacity=".9"/>
+                  <stop offset=".78" stop-color="white" stop-opacity=".36"/>
+                  <stop offset="1" stop-color="white" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="sonno-phone-shadow">
+                  <stop offset="0" stop-color="black"/>
+                  <stop offset="1" stop-color="black" stop-opacity="0"/>
+                </radialGradient>
+                <!-- 광원 뒤편과 얼굴의 반대쪽은 기존 실내 조명과 그림자를 유지한다. -->
+                <mask id="sonno-phone-spill" maskUnits="userSpaceOnUse" x="820" y="267" width="379" height="322" mask-type="luminance">
+                  <ellipse cx="932" cy="430" rx="82" ry="90" transform="rotate(25 932 430)" fill="url(#sonno-phone-falloff)"/>
+                  <ellipse cx="908" cy="448" rx="57" ry="65" fill="url(#sonno-phone-falloff)" opacity=".72"/>
+                  <ellipse cx="986" cy="412" rx="58" ry="85" transform="rotate(16 986 412)" fill="url(#sonno-phone-falloff)" opacity=".91"/>
+                  <ellipse cx="940" cy="515" rx="93" ry="60" transform="rotate(20 940 515)" fill="url(#sonno-phone-falloff)" opacity=".7"/>
+                  <ellipse cx="1021" cy="475" rx="78" ry="61" transform="rotate(-18 1021 475)" fill="url(#sonno-phone-falloff)" opacity=".53"/>
+                  <ellipse cx="1080" cy="404" rx="63" ry="88" fill="url(#sonno-phone-shadow)" opacity=".8"/>
+                  <ellipse cx="854" cy="465" rx="50" ry="76" fill="url(#sonno-phone-shadow)" opacity=".62"/>
+                </mask>
+                <filter id="sonno-persona-ambient" color-interpolation-filters="sRGB">
+                  <feColorMatrix type="matrix" values=".48 -.045 0 0 0  .06 .32 0 0 0  .07 .02 .44 0 0  0 0 0 1 0"/>
+                </filter>
+              </defs>
+              <image href="assets/sonno-persona-reference.png" width="1267" height="706"/>
+              <g class="sonno-persona-unlit" mask="url(#sonno-phone-spill)">
+                <image href="assets/sonno-persona-reference.png" width="1267" height="706" filter="url(#sonno-persona-ambient)"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="pane sonno-journey">
+      <div class="sonno-journey-content" data-in style="--i:1">
+        <h2>User Journey Map</h2>
+        <svg class="sonno-journey-map" viewBox="46 191 1284 504" role="img" aria-label="사용자 여정 지도. 퇴근 뒤 보상심리로 스마트폰을 보고 새벽까지 사용하다가 늦게 잠드는 흐름." focusable="false">
+          <defs>
+            <clipPath id="sonno-journey-card-clip">
+              <rect x="46.5" y="191.5" width="1282.5" height="502.5" rx="29"/>
+            </clipPath>
+            <!-- 원본 지도에서 밝은 선과 글자만 분리해 단색 바탕 위에 놓는다. -->
+            <filter id="sonno-journey-ink" color-interpolation-filters="sRGB">
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.55 3.25 .2 0 -2.2"/>
+            </filter>
+            <clipPath id="sonno-journey-faces">
+              <circle cx="327.8" cy="382.9" r="14"/>
+              <circle cx="487.8" cy="355.9" r="14"/>
+              <circle cx="677" cy="328.5" r="14"/>
+              <circle cx="852.5" cy="314.1" r="14"/>
+              <circle cx="1020" cy="342.3" r="14"/>
+              <circle cx="1189.3" cy="389.4" r="14"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#sonno-journey-card-clip)">
+            <g class="sonno-journey-labels">
+              <rect x="73" y="213" width="132" height="48" rx="14"/>
+              <rect x="73" y="276" width="132" height="152" rx="14"/>
+              <rect x="73" y="444" width="132" height="76" rx="14"/>
+              <rect x="73" y="536" width="132" height="125" rx="14"/>
+              <rect x="594" y="216" width="164" height="40" rx="14"/>
+              <rect x="946" y="216" width="146" height="40" rx="14"/>
+              <rect x="1137" y="216" width="101" height="40" rx="14"/>
+              <rect x="602" y="444" width="150" height="217" rx="14"/>
+              <rect x="945" y="444" width="150" height="217" rx="14"/>
+              <rect x="1120" y="444" width="138" height="217" rx="14"/>
+            </g>
+            <image href="assets/sonno-user-journey.png" width="1381" height="775" filter="url(#sonno-journey-ink)"/>
+            <image href="assets/sonno-user-journey.png" width="1381" height="775" clip-path="url(#sonno-journey-faces)"/>
+          </g>
+          <g class="sonno-journey-waves" transform="translate(677 328.5)" style="--wave-color:#d3ff39; --wave-phase:-.2s" aria-hidden="true">
+            <circle class="sonno-journey-halo" r="16"/>
+            <circle class="sonno-journey-ring" r="16"/>
+            <circle class="sonno-journey-ring" r="16"/>
+          </g>
+          <g class="sonno-journey-waves" transform="translate(1020 342.3)" style="--wave-color:#ffa54c; --wave-phase:-.85s" aria-hidden="true">
+            <circle class="sonno-journey-halo" r="16"/>
+            <circle class="sonno-journey-ring" r="16"/>
+            <circle class="sonno-journey-ring" r="16"/>
+          </g>
+          <g class="sonno-journey-waves" transform="translate(1189.3 389.4)" style="--wave-color:#ff5269; --wave-phase:-1.5s" aria-hidden="true">
+            <circle class="sonno-journey-halo" r="16"/>
+            <circle class="sonno-journey-ring" r="16"/>
+            <circle class="sonno-journey-ring" r="16"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="pane sonno-summary">
+      <div class="sonno-summary-content" data-in style="--i:1">
+        <h2>Research Summary</h2>
+        <div class="sonno-summary-grid">
+          <section class="sonno-summary-panel">
+            <h3>Needs</h3>
+            <ul class="sonno-summary-needs">
+              <li>안정적인 수면 패턴을 위한 <strong>디지털 디톡스</strong></li>
+              <li>보상심리로 이어지는 사용을 줄일 <strong>전용 구조와 보관 공간</strong></li>
+              <li>스마트폰을 내려놓은 뒤 <strong>수면을 돕는 요소</strong></li>
+            </ul>
+          </section>
+          <section class="sonno-summary-panel">
+            <h3>Insight</h3>
+            <dl class="sonno-summary-insights">
+              <div><dt>디지털 디톡스</dt><dd>취침 전 스마트폰 사용 제한</dd></div>
+              <div><dt>전용 보관 공간</dt><dd>스마트폰을 안전하게 맡길 장소</dd></div>
+              <div><dt>수면 보조 요소</dt><dd>디지털 디톡스에 수면 기능 더하기</dd></div>
+            </dl>
+          </section>
+        </div>
+        <section class="sonno-summary-goal">
+          <div>
+            <h3>Goal</h3>
+            <p class="sonno-summary-statement">폰은 안전하게, 잠자리는 편안하게</p>
+          </div>
+          <p class="sonno-summary-goal-detail">스마트폰을 전용 공간에 맡겨 취침 전 사용을 제한하고, 수면을 돕는 요소를 더한 디지털 디톡스 제품.</p>
+        </section>
+      </div>
+    </div>
+    <div class="pane sonno-problem">
+      <div class="sonno-problem-content" data-in style="--i:1">
+        <h2>Problem &amp; Solution</h2>
+        <div class="sonno-problem-grid">
+          <section class="sonno-problem-card">
+            <h3>Problem</h3>
+            <ul>
+              <li><strong>흐트러지는 수면 리듬</strong></li>
+              <li><strong>하루 끝의 보상심리</strong></li>
+              <li><strong>다음 날 배터리 걱정</strong></li>
+              <li><strong>급한 연락을 놓칠 걱정</strong></li>
+              <li><strong>잠들기 위한 준비</strong></li>
+            </ul>
+          </section>
+          <section class="sonno-problem-card sonno-solution-card">
+            <h3>Solution</h3>
+            <ul>
+              <li><strong>설정 시간 동안 <em>잠금</em></strong></li>
+              <li><strong>폰을 맡기고 내일의 <em>편안함</em>을 준비</strong></li>
+              <li><strong>넣어두면 자동 <em>무선 충전</em></strong></li>
+              <li><strong>전화와 메시지만 <em>허용</em></strong></li>
+              <li><strong>취향에 맞는 <em>수면 음악</em></strong></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="pane is-full sonno-prison">
+      <svg class="sonno-prison-scene" viewBox="0 0 1386 756" role="img" aria-label="This is a Comfortable Prison" focusable="false">
+        <defs>
+          <linearGradient id="sonno-prison-steel">
+            <stop offset="0" stop-color="#455775"/>
+            <stop offset=".14" stop-color="#8999b6"/>
+            <stop offset=".38" stop-color="#adb9cf"/>
+            <stop offset=".78" stop-color="#677991"/>
+            <stop offset="1" stop-color="#4c5d78"/>
+          </linearGradient>
+          <linearGradient id="sonno-prison-rail-light">
+            <stop offset="0" stop-color="#b0c3f0" stop-opacity="0"/>
+            <stop offset=".16" stop-color="#b0c3f0" stop-opacity=".46"/>
+            <stop offset=".84" stop-color="#b0c3f0" stop-opacity=".46"/>
+            <stop offset="1" stop-color="#b0c3f0" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="sonno-prison-silver" x2="0%" y2="100%">
+            <stop offset="0" stop-color="#f4f8ff"/>
+            <stop offset=".5" stop-color="#c8d5ed"/>
+            <stop offset="1" stop-color="#8f9cbf"/>
+          </linearGradient>
+          <linearGradient id="sonno-prison-lime" x2="0%" y2="100%">
+            <stop offset="0" stop-color="#d9ff5b"/>
+            <stop offset=".52" stop-color="#bded36"/>
+            <stop offset="1" stop-color="#82a226"/>
+          </linearGradient>
+          <!-- 글자 부분과 같은 세로줄의 비어 있는 위쪽을 비교해 원본 글자만 분리한다. -->
+          <filter id="sonno-prison-upper-ink" color-interpolation-filters="sRGB">
+            <feOffset in="SourceGraphic" dy="190" result="plain-bars"/>
+            <feBlend in="SourceGraphic" in2="plain-bars" mode="difference"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.4 5.6 2 0 -.14"/>
+          </filter>
+          <filter id="sonno-prison-lower-ink" color-interpolation-filters="sRGB">
+            <feOffset in="SourceGraphic" dy="400" result="plain-bars"/>
+            <feBlend in="SourceGraphic" in2="plain-bars" mode="difference"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.4 5.6 2 0 -.14"/>
+          </filter>
+          <mask id="sonno-prison-upper-text" maskUnits="userSpaceOnUse" x="445" y="224" width="468" height="145" mask-type="alpha">
+            <image href="assets/sonno-comfortable-prison.png" width="1386" height="777" filter="url(#sonno-prison-upper-ink)"/>
+          </mask>
+          <mask id="sonno-prison-lower-text" maskUnits="userSpaceOnUse" x="148" y="418" width="1090" height="143" mask-type="alpha">
+            <image href="assets/sonno-comfortable-prison.png" width="1386" height="777" filter="url(#sonno-prison-lower-ink)"/>
+          </mask>
+          <g id="sonno-prison-bar">
+            <rect x="-31" y="-9" width="62" height="765" rx="4" fill="url(#sonno-prison-steel)"/>
+            <path d="M-24 -7V750" stroke="#dbe6f9" stroke-opacity=".38" fill="none"/>
+            <path d="M25 -7V750" stroke="#29395a" stroke-opacity=".36" fill="none"/>
+          </g>
+        </defs>
+        <rect x="80" y="752" width="1226" height="4" rx="2.5" fill="url(#sonno-prison-rail-light)"/>
+        <g transform="translate(135 0)" style="--bar-order:0">
+          <use class="sonno-prison-shaft" href="#sonno-prison-bar"/>
+          <g class="sonno-prison-dust" transform="translate(0 755)">
+            <circle cx="-24" r="2.5"/>
+            <circle cx="-17" r="1.8"/>
+            <circle cx="-10" r="2"/>
+            <circle cx="-3" r="1.4"/>
+            <circle cx="6" r="2.6"/>
+            <circle cx="14" r="1.6"/>
+            <circle cx="22" r="2.3"/>
+            <circle cx="27" r="1.7"/>
+            <circle cx="-29" r="1.5"/>
+            <circle cx="-21" r="2.1"/>
+            <circle cx="-12" r="1.3"/>
+            <circle cx="10" r="1.7"/>
+            <circle cx="19" r="2.1"/>
+            <circle cx="29" r="1.5"/>
+            <circle cx="-27" r="1.6"/>
+            <circle cx="-23" r="1.2"/>
+            <circle cx="-19" r="2"/>
+            <circle cx="-15" r="1.5"/>
+            <circle cx="-11" r="1.7"/>
+            <circle cx="-7" r="1.3"/>
+            <circle cx="-2" r="1.9"/>
+            <circle cx="3" r="1.4"/>
+            <circle cx="7" r="1.8"/>
+            <circle cx="12" r="1.4"/>
+            <circle cx="17" r="2"/>
+            <circle cx="21" r="1.3"/>
+            <circle cx="25" r="1.7"/>
+            <circle cx="28" r="1.3"/>
+          </g>
+        </g>
+        <g transform="translate(321 0)" style="--bar-order:1">
+          <use class="sonno-prison-shaft" href="#sonno-prison-bar"/>
+          <g class="sonno-prison-dust" transform="translate(0 755)">
+            <circle cx="-24" r="2.5"/>
+            <circle cx="-17" r="1.8"/>
+            <circle cx="-10" r="2"/>
+            <circle cx="-3" r="1.4"/>
+            <circle cx="6" r="2.6"/>
+            <circle cx="14" r="1.6"/>
+            <circle cx="22" r="2.3"/>
+            <circle cx="27" r="1.7"/>
+            <circle cx="-29" r="1.5"/>
+            <circle cx="-21" r="2.1"/>
+            <circle cx="-12" r="1.3"/>
+            <circle cx="10" r="1.7"/>
+            <circle cx="19" r="2.1"/>
+            <circle cx="29" r="1.5"/>
+            <circle cx="-27" r="1.6"/>
+            <circle cx="-23" r="1.2"/>
+            <circle cx="-19" r="2"/>
+            <circle cx="-15" r="1.5"/>
+            <circle cx="-11" r="1.7"/>
+            <circle cx="-7" r="1.3"/>
+            <circle cx="-2" r="1.9"/>
+            <circle cx="3" r="1.4"/>
+            <circle cx="7" r="1.8"/>
+            <circle cx="12" r="1.4"/>
+            <circle cx="17" r="2"/>
+            <circle cx="21" r="1.3"/>
+            <circle cx="25" r="1.7"/>
+            <circle cx="28" r="1.3"/>
+          </g>
+        </g>
+        <g transform="translate(507 0)" style="--bar-order:2">
+          <use class="sonno-prison-shaft" href="#sonno-prison-bar"/>
+          <g class="sonno-prison-dust" transform="translate(0 755)">
+            <circle cx="-24" r="2.5"/>
+            <circle cx="-17" r="1.8"/>
+            <circle cx="-10" r="2"/>
+            <circle cx="-3" r="1.4"/>
+            <circle cx="6" r="2.6"/>
+            <circle cx="14" r="1.6"/>
+            <circle cx="22" r="2.3"/>
+            <circle cx="27" r="1.7"/>
+            <circle cx="-29" r="1.5"/>
+            <circle cx="-21" r="2.1"/>
+            <circle cx="-12" r="1.3"/>
+            <circle cx="10" r="1.7"/>
+            <circle cx="19" r="2.1"/>
+            <circle cx="29" r="1.5"/>
+            <circle cx="-27" r="1.6"/>
+            <circle cx="-23" r="1.2"/>
+            <circle cx="-19" r="2"/>
+            <circle cx="-15" r="1.5"/>
+            <circle cx="-11" r="1.7"/>
+            <circle cx="-7" r="1.3"/>
+            <circle cx="-2" r="1.9"/>
+            <circle cx="3" r="1.4"/>
+            <circle cx="7" r="1.8"/>
+            <circle cx="12" r="1.4"/>
+            <circle cx="17" r="2"/>
+            <circle cx="21" r="1.3"/>
+            <circle cx="25" r="1.7"/>
+            <circle cx="28" r="1.3"/>
+          </g>
+        </g>
+        <g transform="translate(693 0)" style="--bar-order:3">
+          <use class="sonno-prison-shaft" href="#sonno-prison-bar"/>
+          <g class="sonno-prison-dust" transform="translate(0 755)">
+            <circle cx="-24" r="2.5"/>
+            <circle cx="-17" r="1.8"/>
+            <circle cx="-10" r="2"/>
+            <circle cx="-3" r="1.4"/>
+            <circle cx="6" r="2.6"/>
+            <circle cx="14" r="1.6"/>
+            <circle cx="22" r="2.3"/>
+            <circle cx="27" r="1.7"/>
+            <circle cx="-29" r="1.5"/>
+            <circle cx="-21" r="2.1"/>
+            <circle cx="-12" r="1.3"/>
+            <circle cx="10" r="1.7"/>
+            <circle cx="19" r="2.1"/>
+            <circle cx="29" r="1.5"/>
+            <circle cx="-27" r="1.6"/>
+            <circle cx="-23" r="1.2"/>
+            <circle cx="-19" r="2"/>
+            <circle cx="-15" r="1.5"/>
+            <circle cx="-11" r="1.7"/>
+            <circle cx="-7" r="1.3"/>
+            <circle cx="-2" r="1.9"/>
+            <circle cx="3" r="1.4"/>
+            <circle cx="7" r="1.8"/>
+            <circle cx="12" r="1.4"/>
+            <circle cx="17" r="2"/>
+            <circle cx="21" r="1.3"/>
+            <circle cx="25" r="1.7"/>
+            <circle cx="28" r="1.3"/>
+          </g>
+        </g>
+        <g transform="translate(879 0)" style="--bar-order:4">
+          <use class="sonno-prison-shaft" href="#sonno-prison-bar"/>
+          <g class="sonno-prison-dust" transform="translate(0 755)">
+            <circle cx="-24" r="2.5"/>
+            <circle cx="-17" r="1.8"/>
+            <circle cx="-10" r="2"/>
+            <circle cx="-3" r="1.4"/>
+            <circle cx="6" r="2.6"/>
+            <circle cx="14" r="1.6"/>
+            <circle cx="22" r="2.3"/>
+            <circle cx="27" r="1.7"/>
+            <circle cx="-29" r="1.5"/>
+            <circle cx="-21" r="2.1"/>
+            <circle cx="-12" r="1.3"/>
+            <circle cx="10" r="1.7"/>
+            <circle cx="19" r="2.1"/>
+            <circle cx="29" r="1.5"/>
+            <circle cx="-27" r="1.6"/>
+            <circle cx="-23" r="1.2"/>
+            <circle cx="-19" r="2"/>
+            <circle cx="-15" r="1.5"/>
+            <circle cx="-11" r="1.7"/>
+            <circle cx="-7" r="1.3"/>
+            <circle cx="-2" r="1.9"/>
+            <circle cx="3" r="1.4"/>
+            <circle cx="7" r="1.8"/>
+            <circle cx="12" r="1.4"/>
+            <circle cx="17" r="2"/>
+            <circle cx="21" r="1.3"/>
+            <circle cx="25" r="1.7"/>
+            <circle cx="28" r="1.3"/>
+          </g>
+        </g>
+        <g transform="translate(1065 0)" style="--bar-order:5">
+          <use class="sonno-prison-shaft" href="#sonno-prison-bar"/>
+          <g class="sonno-prison-dust" transform="translate(0 755)">
+            <circle cx="-24" r="2.5"/>
+            <circle cx="-17" r="1.8"/>
+            <circle cx="-10" r="2"/>
+            <circle cx="-3" r="1.4"/>
+            <circle cx="6" r="2.6"/>
+            <circle cx="14" r="1.6"/>
+            <circle cx="22" r="2.3"/>
+            <circle cx="27" r="1.7"/>
+            <circle cx="-29" r="1.5"/>
+            <circle cx="-21" r="2.1"/>
+            <circle cx="-12" r="1.3"/>
+            <circle cx="10" r="1.7"/>
+            <circle cx="19" r="2.1"/>
+            <circle cx="29" r="1.5"/>
+            <circle cx="-27" r="1.6"/>
+            <circle cx="-23" r="1.2"/>
+            <circle cx="-19" r="2"/>
+            <circle cx="-15" r="1.5"/>
+            <circle cx="-11" r="1.7"/>
+            <circle cx="-7" r="1.3"/>
+            <circle cx="-2" r="1.9"/>
+            <circle cx="3" r="1.4"/>
+            <circle cx="7" r="1.8"/>
+            <circle cx="12" r="1.4"/>
+            <circle cx="17" r="2"/>
+            <circle cx="21" r="1.3"/>
+            <circle cx="25" r="1.7"/>
+            <circle cx="28" r="1.3"/>
+          </g>
+        </g>
+        <g transform="translate(1252 0)" style="--bar-order:6">
+          <use class="sonno-prison-shaft" href="#sonno-prison-bar"/>
+          <g class="sonno-prison-dust" transform="translate(0 755)">
+            <circle cx="-24" r="2.5"/>
+            <circle cx="-17" r="1.8"/>
+            <circle cx="-10" r="2"/>
+            <circle cx="-3" r="1.4"/>
+            <circle cx="6" r="2.6"/>
+            <circle cx="14" r="1.6"/>
+            <circle cx="22" r="2.3"/>
+            <circle cx="27" r="1.7"/>
+            <circle cx="-29" r="1.5"/>
+            <circle cx="-21" r="2.1"/>
+            <circle cx="-12" r="1.3"/>
+            <circle cx="10" r="1.7"/>
+            <circle cx="19" r="2.1"/>
+            <circle cx="29" r="1.5"/>
+            <circle cx="-27" r="1.6"/>
+            <circle cx="-23" r="1.2"/>
+            <circle cx="-19" r="2"/>
+            <circle cx="-15" r="1.5"/>
+            <circle cx="-11" r="1.7"/>
+            <circle cx="-7" r="1.3"/>
+            <circle cx="-2" r="1.9"/>
+            <circle cx="3" r="1.4"/>
+            <circle cx="7" r="1.8"/>
+            <circle cx="12" r="1.4"/>
+            <circle cx="17" r="2"/>
+            <circle cx="21" r="1.3"/>
+            <circle cx="25" r="1.7"/>
+            <circle cx="28" r="1.3"/>
+          </g>
+        </g>
+        <g class="sonno-prison-phrase sonno-prison-lead">
+          <rect x="445" y="224" width="468" height="145" fill="url(#sonno-prison-silver)" mask="url(#sonno-prison-upper-text)"/>
+        </g>
+        <g class="sonno-prison-phrase sonno-prison-title">
+          <rect x="148" y="418" width="1090" height="143" fill="url(#sonno-prison-lime)" mask="url(#sonno-prison-lower-text)"/>
+        </g>
+      </svg>
+    </div>
   </section>
   <!-- ▼ HYPNOS · 배상준 -->
   <section data-k="hypnos">

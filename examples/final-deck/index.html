@@ -10,7 +10,7 @@
   window.load = (src) => document.write(src.endsWith(".css")
     ? `<link rel="stylesheet" href="${src}?v=${V}">`
     : `<script src="${src}?v=${V}"><\/script>`);
-  ["css/tokens.css", "css/deck.css", "css/lab.css", "css/main.css", "css/chapter2.css", "css/brand.css", "css/system.css", "css/cor.css"].forEach(load);
+  ["css/tokens.css", "css/deck.css", "css/lab.css", "css/main.css", "css/chapter2.css", "css/brand.css", "css/system.css", "css/cor.css", "css/hypnos.css"].forEach(load);
 </script>
 </head>
 <body>
@@ -1489,14 +1489,474 @@
     </div>
   </section>
   <!-- ▼ HYPNOS · 배상준 -->
+  <!-- 발표 PDF(hypnos final.pdf) 36장. 장마다 1920×1080 그림(assets/hypnos/pNN.webp)이 창을 꽉 채움.
+       넘김은 COR 과 같은 흐림 넘김. 1장(표지)·3장(리서치)만 층을 나눠 모션을 넣음.
+       좌우 상단 제목 · NOCTA LAB 로고는 PDF 원본 그대로 (고치지 말 것).
+       스타일 css/hypnos.css · 동작 js/hypnos.js -->
   <section data-k="hypnos">
-    <div class="pane" style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center"><div><h2 class="hx" data-in style="--i:1; font-size:120px">HYP<em>NOS</em></h2><p class="sub" data-in style="--i:2">가습기 + 무드등 + 약 보관함을 하나로, 잠든 뒤엔 손댈 필요 없게.</p></div>
-      <div class="shot" data-in style="--i:2; height:540px; background:#2a3268"><img src="assets/hypnos-3d.jpg" alt="" style="object-fit:contain"></div></div>
-    <div class="pane"><h2 class="hx" data-in style="--i:1">단일 매스 vs <em>독립적인 볼륨</em></h2>
-      <div class="cols two" style="margin-top:48px"><div class="shot" data-in style="--i:2; height:500px"><img src="assets/hypnos-a.jpg" alt=""></div><div class="shot" data-in style="--i:3; height:500px"><img src="assets/hypnos-b.jpg" alt=""></div></div></div>
+    <!-- 01 표지: 글자가 오른쪽(검정)→왼쪽(흰색)으로 펼쳐지며 받침대 빛이 함께 켜짐 → 끝나면 꼭대기에서 가습 연기가 계속 나옴 -->
+    <div class="pane is-full hy hy-cover">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p01-base.webp" alt="">
+        <img class="hy-glow" src="assets/hypnos/p01-glow.webp" alt="">
+        <img class="hy-mist" src="assets/hypnos/p01-mist.webp" alt="">
+        <canvas class="hy-smoke" width="1000" height="420" aria-hidden="true"></canvas>
+        <img class="hy-t" src="assets/hypnos/p01-title.webp" alt="HYPNOS">
+        <img class="hy-s" src="assets/hypnos/p01-sub.webp" alt="Sleep by Design">
+      </div>
+    </div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p02.webp" alt="HYPNOS 2쪽" decoding="async"></div></div>
+    <!-- 03 Item Research: 가습기 · 수면등 두 줄. 카드가 차례로 내려온 뒤 습도 막대가 차오르고, 시장 전망 점이 달려가 라임으로 켜지고, 초음파식 칸이 라임으로 -->
+    <div class="pane is-full hy hy-sky hy-p3">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <p class="hw-sec hw-up" style="left:60px;top:130px;--t:.25s">가습기</p>
+        <p class="hw-sec hw-up" style="left:980px;top:130px;--t:.3s">수면등</p>
+
+        <div class="hw-c hw-in" data-av style="left:55px;top:190px;width:450px;height:445px;--t:.4s">
+          <p class="hw-lab" style="left:40px;top:34px">적정 습도</p>
+          <div class="p3-hum"><i class="hi"></i><i class="ok"></i><i class="lo"></i></div>
+          <span class="p3-tk" style="top:100px">100%</span><span class="p3-tk" style="top:220px">60%</span><span class="p3-tk" style="top:280px">40%</span><span class="p3-tk" style="top:400px">0%</span>
+          <span class="p3-lb" style="top:160px">과습, 결로, 곰팡이</span>
+          <span class="p3-lb ok" style="top:250px">적정 40~60%</span>
+          <span class="p3-lb" style="top:340px">건조, 호흡기<br>점막 마름</span>
+        </div>
+        <div class="hw-c hw-in" data-av style="left:535px;top:190px;width:410px;height:445px;--t:.52s">
+          <p class="hw-lab" style="left:40px;top:34px">세계 가습기 시장 전망</p>
+          <p class="p3-yr" style="left:40px;top:96px">2034</p>
+          <p class="hw-num lime p3-key" style="left:40px;top:128px">103.6<small>억 달러</small></p>
+          <svg class="p3-chart" viewBox="0 0 330 190" aria-hidden="true">
+            <defs><linearGradient id="p3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8FF00" stop-opacity=".22"/><stop offset="1" stop-color="#C8FF00" stop-opacity="0"/></linearGradient></defs>
+            <line class="p3-base" x1="0" y1="160" x2="330" y2="160"/>
+            <path class="p3-area" d="M40 130 L290 40 L290 160 L40 160Z"/>
+            <path class="p3-ln" pathLength="1" d="M40 130 L290 40"/>
+            <circle class="p3-d0" cx="40" cy="130" r="8"/><circle class="p3-ring" cx="290" cy="40" r="8"/><circle class="p3-mv" cx="40" cy="130" r="8"/>
+          </svg>
+          <span class="p3-v" style="left:80px;top:300px">51.9억</span>
+          <span class="p3-x" style="left:80px;top:400px">2025</span><span class="p3-x" style="left:330px;top:400px">2034</span>
+        </div>
+        <div class="hw-c hw-in" data-av style="left:55px;top:665px;width:890px;height:350px;--t:.64s">
+          <p class="hw-lab" style="left:40px;top:32px">가습 방식 비교</p>
+          <i class="p3-col"></i>
+          <div class="p3-tbl">
+            <span></span><b class="u" style="--n:0">초음파식</b><b>가열식</b><b>기화식</b>
+            <span>크기</span><b class="u" style="--n:1">작게 제작 가능</b><b>중~대형</b><b>중~대형</b>
+            <span>전력</span><b class="u" style="--n:2">매우 낮음</b><b>가장 높음</b><b>낮음</b>
+            <span>가습 속도</span><b class="u" style="--n:3">빠름</b><b>빠름</b><b>느림</b>
+            <span>가격</span><b class="u" style="--n:4">저렴</b><b>중간</b><b>중간~고가</b>
+            <span>소음</span><b class="u" style="--n:5">거의 없음</b><b>끓는 소리</b><b>팬 소리</b>
+          </div>
+        </div>
+
+        <div class="hw-c hw-in" data-av style="left:975px;top:190px;width:890px;height:445px;--t:.46s">
+          <div class="p3-f" style="top:30px;--n:0"><b>수면 중 빛 노출</b><p>잘 때 켜진 조명은 하룻밤만으로도<br>혈당·심혈관 조절에 영향</p></div>
+          <div class="p3-f" style="top:148px;--n:1"><b>취침 30분 전</b><p>잠들기 최소 30분 전부터<br>조명을 어둡게 하는 것이 권장됨</p></div>
+          <div class="p3-f key" style="top:266px;--n:2"><b>90분</b><p>잠들기 전 일반 실내 조명에 노출되면 멜라토닌<br>분비 시간이 약 90분 줄고, 켜고 자면 대부분 50% 넘게 억제</p></div>
+          <p class="p3-src" style="left:40px;top:400px">출처: J Physiol Anthropol (2005), KAIST 산업디자인학과 연구, 노스웨스턴대·하버드 의대 공동 연구</p>
+        </div>
+        <div class="hw-c key hw-in" data-av style="left:975px;top:665px;width:430px;height:350px;--t:.58s">
+          <p class="hw-lab k" style="left:40px;top:32px">글로벌 연평균 무드등 시장 성장률</p>
+          <p class="hw-num lime" style="left:40px;top:150px;font-size:104px"><span data-count="3.8" data-dec="1" data-at="1000" data-dur="1100">3.8</span><small>%</small></p>
+          <i class="p3-bar"></i>
+        </div>
+        <div class="hw-c hw-in" data-av style="left:1435px;top:665px;width:430px;height:350px;--t:.7s">
+          <p class="hw-lab" style="left:40px;top:32px">국내 판매 동향</p>
+          <p class="hw-num" style="left:40px;top:96px;font-size:60px"><span data-count="22" data-pre="+" data-at="1300" data-dur="1200">+22</span><small>%</small></p>
+          <p class="p3-tx" style="left:40px;top:166px">숙면 루틴 소비로 무드등, 조명 매출 증가</p>
+          <p class="hw-num" style="left:40px;top:216px;font-size:60px"><span data-count="106" data-pre="+" data-at="1450" data-dur="1400">+106</span><small>%</small></p>
+          <p class="p3-tx" style="left:40px;top:286px">11월 무드등 거래액, 전월 대비 (겨울 시즌)</p>
+        </div>
+        <p class="p3-src" style="left:975px;top:1026px">출처: LP Information (2025), Intel Market Research (2026), 데일리팝 (2025), 지그재그·파이낸셜뉴스 (2026.12)</p>
+        <img class="hy-head" src="assets/hypnos/p03-head.webp" alt="Item Research">
+      </div>
+    </div>
+    <!-- 04 Persona: 사진 카드 + 이름 · 행동 분석 띠 · 필요(인용). 위 눈꺼풀은 계속 부르르 -->
+    <div class="pane is-full hy hy-sky hy-p4">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <div class="p4-ph hw-in" data-av style="left:110px;top:170px;width:626px;height:732px;--t:.35s">
+          <img src="assets/hypnos/p04-photo.webp" alt="잠옷 모자를 쓰고 침대에 앉아 있는 징징이" width="626" height="732">
+          <img class="p4-lid" src="assets/hypnos/p04-lid.webp" alt="" style="left:275px;top:239px;width:128px;height:47px">
+        </div>
+        <p class="hw-lab hw-up" style="left:830px;top:180px;--t:.5s">이름</p>
+        <h2 class="p4-name hw-up" data-av style="left:826px;top:222px;--t:.58s">징징이</h2>
+        <p class="p4-home hw-up" data-av style="left:1150px;top:250px;--t:.72s">사는 곳 <b>비키니시티</b></p>
+        <p class="hw-lab hw-up" style="left:830px;top:398px;--t:.85s">행동 분석</p>
+        <p class="p4-bar hw-in" data-av style="top:446px;--t:.95s">징징거리기</p>
+        <p class="p4-bar hw-in" data-av style="top:530px;--t:1.07s">비염을 달고 살아 기관지가 약함</p>
+        <p class="p4-bar hw-in" data-av style="top:614px;--t:1.19s">스마트폰 보다가 그냥 잠드는 경우가 있음</p>
+        <p class="p4-bar hw-in" data-av style="top:698px;--t:1.31s">건강 챙기려고 영양제를 매일 챙겨먹으려함</p>
+        <p class="hw-quote hw-up" data-av style="left:830px;top:812px;width:1000px;--t:1.6s">이웃사촌인 스폰지밥과 뚱이의 호의를 극도로 싫어하며, 이에 대해 극심한 스트레스를 받고 있다. 하루하루 일을 하며 다른 이들에게 스트레스를 받지 않고 <em>편안한 잠자리를 위한 제품</em>이 필요하다.</p>
+        <img class="hy-head" src="assets/hypnos/p04-head.webp" alt="Persona">
+      </div>
+    </div>
+    <!-- 05 User Journey Map: 여정 띠가 차례로 → 감정 곡선이 그려지며 표정이 올라앉음 → 불편 · 해결 카드 -->
+    <div class="pane is-full hy hy-sky hy-p5">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <p class="hw-lab hw-up" style="left:60px;top:181px;--t:.25s">Journey</p>
+        <p class="hw-lab hw-up" style="left:60px;top:420px;--t:.3s">Emotion</p>
+        <p class="hw-lab hw-up" style="left:60px;top:700px;--t:.35s">Paypoint<br>&amp; Solutions</p>
+        <p class="p5-step" data-av style="left:330px;--n:0">퇴근, 저녁 식사</p>
+        <p class="p5-step" data-av style="left:649px;--n:1">취침 준비</p>
+        <p class="p5-step" data-av style="left:968px;--n:2">잠들기</p>
+        <p class="p5-step" data-av style="left:1287px;--n:3">수면 중</p>
+        <p class="p5-step" data-av style="left:1606px;--n:4">기상</p>
+        <svg class="p5-chev" viewBox="0 0 24 24" style="left:604px;--n:0" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <svg class="p5-chev" viewBox="0 0 24 24" style="left:923px;--n:1" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <svg class="p5-chev" viewBox="0 0 24 24" style="left:1242px;--n:2" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <svg class="p5-chev" viewBox="0 0 24 24" style="left:1561px;--n:3" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <i class="hy-av" data-av style="left:330px;top:240px;width:1535px;height:400px"></i>
+        <svg class="p5-curve" viewBox="0 0 1920 1080" aria-hidden="true">
+          <defs><linearGradient id="p5g" x1="0" x2="1"><stop offset="0" stop-color="#5d78e0"/><stop offset=".7" stop-color="#c9d6ff"/><stop offset="1" stop-color="#EDF1FA"/></linearGradient></defs>
+          <path pathLength="1" d="M457 562.5 C510 531 670 389 776 376 C882 363 989 487 1095 485.5 C1201 484 1308 398 1414 369.5 C1520 341 1680 326 1733 317"/>
+        </svg>
+        <i class="p5-face f0" role="img" aria-label="지침" style="--x:407px;--y:506px;--w:99px;--h:113px;-webkit-mask-image:url(assets/hypnos/p05-f0.webp);mask-image:url(assets/hypnos/p05-f0.webp)"></i>
+        <i class="p5-face f1" role="img" aria-label="불편" style="--x:722px;--y:309px;--w:107px;--h:134px;-webkit-mask-image:url(assets/hypnos/p05-f1.webp);mask-image:url(assets/hypnos/p05-f1.webp)"></i>
+        <i class="p5-face f2" role="img" aria-label="피곤" style="--x:1042px;--y:416px;--w:106px;--h:139px;-webkit-mask-image:url(assets/hypnos/p05-f2.webp);mask-image:url(assets/hypnos/p05-f2.webp)"></i>
+        <i class="p5-face f3" role="img" aria-label="최악" style="--x:1364px;--y:303px;--w:99px;--h:133px;-webkit-mask-image:url(assets/hypnos/p05-f3.webp);mask-image:url(assets/hypnos/p05-f3.webp)"></i>
+        <i class="p5-face f4" role="img" aria-label="짜증" style="--x:1678px;--y:250px;--w:109px;--h:134px;-webkit-mask-image:url(assets/hypnos/p05-f4.webp);mask-image:url(assets/hypnos/p05-f4.webp)"></i>
+        <div class="hw-c p5-card hw-in" data-av style="left:641px;top:668px;width:270px;height:362px;--t:2.50s">
+          <p class="p5-pain">협탁 위 여러개의 물건들</p>
+          <svg class="p5-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 V19 M5 13 L12 20 L19 13"/></svg>
+          <img class="p5-ic" src="assets/hypnos/p05-i0.webp" alt="">
+          <p class="p5-sol">정돈 된 깔끔한 협탁 위</p>
+        </div>
+        <div class="hw-c p5-card hw-in" data-av style="left:960px;top:668px;width:270px;height:362px;--t:2.65s">
+          <p class="p5-pain">건조하거나, 과습이 되는 경우</p>
+          <svg class="p5-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 V19 M5 13 L12 20 L19 13"/></svg>
+          <img class="p5-ic" src="assets/hypnos/p05-i1.webp" alt="">
+          <p class="p5-sol">수면 중 적절하게 유지되는 습도</p>
+        </div>
+        <div class="hw-c p5-card hw-in" data-av style="left:1279px;top:668px;width:270px;height:362px;--t:2.80s">
+          <p class="p5-pain">항상 잊어먹는 영양제</p>
+          <svg class="p5-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 V19 M5 13 L12 20 L19 13"/></svg>
+          <img class="p5-ic" src="assets/hypnos/p05-i2.webp" alt="">
+          <p class="p5-sol">습관이 되어 매일 챙겨먹는 영양제</p>
+        </div>
+        <div class="hw-c p5-card hw-in" data-av style="left:1598px;top:668px;width:270px;height:362px;--t:2.95s">
+          <p class="p5-pain">안끄고 잠드는 경우</p>
+          <svg class="p5-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 V19 M5 13 L12 20 L19 13"/></svg>
+          <img class="p5-ic" src="assets/hypnos/p05-i3.webp" alt="">
+          <p class="p5-sol">설정 시간에 맞게 작동하는 조명</p>
+        </div>
+        <img class="hy-head" src="assets/hypnos/p05-head.webp" alt="User Journey Map">
+      </div>
+    </div>
+    <!-- 06 Summary / Problem & Solutions: 요약 카드 3장 → 문제 카드 → 화살표 → 해결 카드(라임 테두리) -->
+    <div class="pane is-full hy hy-sky hy-p6">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <p class="hw-sec hw-up" style="left:60px;top:132px;--t:.25s">Summary</p>
+        <div class="p6-sum hw-c" data-av style="--n:0; left:55px">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M6 38 L18 26 L26 32 L42 14"/><path pathLength="1" d="M32 14 H42 V24"/></svg>
+          <p>가습기, 무드등은 <b>꾸준한 판매량</b>을 보이고 있다</p></div>
+        <div class="p6-sum hw-c" data-av style="--n:1; left:665px">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M24 6 a12 12 0 0 1 7 21.7 V33 H17 V27.7 A12 12 0 0 1 24 6 Z"/><path pathLength="1" d="M18 39 H30 M20 44 H28"/></svg>
+          <p>조명 빛은 <b>수면에 영향</b>을 미친다</p></div>
+        <div class="p6-sum hw-c" data-av style="--n:2; left:1275px">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M24 6 C24 6 11 21 11 30 a13 13 0 0 0 26 0 C37 21 24 6 24 6 Z"/><path pathLength="1" d="M18 31 a6 6 0 0 0 6 6"/></svg>
+          <p>수면 중 편안한 호흡을 위해 <b>습도</b>는 중요한 요소이다</p></div>
+
+        <p class="hw-sec hw-up" style="left:60px;top:442px;--t:1s">Problem</p>
+        <p class="hw-sec k hw-up" style="left:1060px;top:442px;--t:1.05s">Solutions</p>
+        <div class="p6-row" style="--n:0; top:500px">
+          <div class="p6-pb hw-c" data-av><span>01</span><p>수면 중 관리 할 수 없는 수면 환경<small>예) 잠들어서 끄지 못한 조명, 계절에 따른 습도 변화</small></p></div>
+          <svg class="p6-arr" viewBox="0 0 160 20" aria-hidden="true"><path pathLength="1" d="M4 10 H150 M140 2 L152 10 L140 18"/></svg>
+          <div class="p6-so hw-c key" data-av><p>자동화로 수면 중 <b>조작을 없앤다</b></p></div></div>
+        <div class="p6-row" style="--n:1; top:670px">
+          <div class="p6-pb hw-c" data-av><span>02</span><p>침실은 매일 반드시 거치는 공간이라 습관을 만들기 좋은 장소인데, 그 장점이 활용 되지 못하고 있다</p></div>
+          <svg class="p6-arr" viewBox="0 0 160 20" aria-hidden="true"><path pathLength="1" d="M4 10 H150 M140 2 L152 10 L140 18"/></svg>
+          <div class="p6-so hw-c key" data-av><p>매일의 수면 루틴에 <b>섭취 습관을 결합</b>한다</p></div></div>
+        <div class="p6-row" style="--n:2; top:840px">
+          <div class="p6-pb hw-c" data-av><span>03</span><p>작은 협탁 위 여러 물건을 놓기 힘들거나 지저분해 보임</p></div>
+          <svg class="p6-arr" viewBox="0 0 160 20" aria-hidden="true"><path pathLength="1" d="M4 10 H150 M140 2 L152 10 L140 18"/></svg>
+          <div class="p6-so hw-c key" data-av><p>협탁 위 정돈되면서 다기능, <b>인테리어 오브제</b>로서 역할</p></div></div>
+        <img class="hy-head" src="assets/hypnos/p06-head.webp" alt="Summary / Problem &amp; Solutions">
+      </div>
+    </div>
+    <!-- 07 아이스브레이킹: 바닥 글자가 차례로 왼쪽 위 → 오른쪽 아래로 촥 펼쳐진 뒤, 받침대 아래 빛이 탁 켜짐 -->
+    <div class="pane is-full hy hy-p7">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p07-base.webp" alt="HYPNOS 7쪽" decoding="async">
+        <img class="hy-l p7-glow" src="assets/hypnos/p07-glow.webp" alt="" style="--x:0px;--y:0px;--w:1500px;--h:1066px">
+        <img class="hy-l p7-roll" src="assets/hypnos/p07-logo.webp" alt="" style="--x:374px;--y:295px;--w:1079px;--h:620px;--n:0">
+        <img class="hy-l p7-roll" src="assets/hypnos/p07-name.webp" alt="" style="--x:817px;--y:595px;--w:496px;--h:313px;--n:1">
+        <img class="hy-l p7-roll" src="assets/hypnos/p07-tag.webp" alt="" style="--x:936px;--y:759px;--w:329px;--h:210px;--n:2">
+      </div>
+    </div>
+    <!-- 08 MoodBoard: 사진 7장을 둥근 카드로, 왼쪽부터 차례로 떠오름 -->
+    <div class="pane is-full hy hy-sky hy-p8">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <figure class="p8-m" data-av style="left:96px;top:144px;width:495px;height:860px;--t:0.35s"><img src="assets/hypnos/p08-m0.webp" alt=""></figure>
+        <figure class="p8-m" data-av style="left:621px;top:144px;width:416px;height:416px;--t:0.47s"><img src="assets/hypnos/p08-m1.webp" alt=""></figure>
+        <figure class="p8-m" data-av style="left:621px;top:588px;width:416px;height:416px;--t:0.83s"><img src="assets/hypnos/p08-m2.webp" alt=""></figure>
+        <figure class="p8-m" data-av style="left:1067px;top:144px;width:390px;height:477px;--t:0.59s"><img src="assets/hypnos/p08-m3.webp" alt=""></figure>
+        <figure class="p8-m" data-av style="left:1067px;top:645px;width:390px;height:359px;--t:0.95s"><img src="assets/hypnos/p08-m4.webp" alt=""></figure>
+        <figure class="p8-m" data-av style="left:1487px;top:144px;width:337px;height:410px;--t:0.71s"><img src="assets/hypnos/p08-m5.webp" alt=""></figure>
+        <figure class="p8-m" data-av style="left:1487px;top:583px;width:337px;height:421px;--t:1.07s"><img src="assets/hypnos/p08-m6.webp" alt=""></figure>
+        <img class="hy-head" src="assets/hypnos/p08-head.webp" alt="MoodBoard">
+      </div>
+    </div>
+    <!-- 09 Goal & Concept Value: 목표 카드 3장이 절도 있게 → 가치 띠 3개 → 테두리 라임 → 빛이 길을 타고 원으로 → 원이 라임으로 켜지며 HYPNOS -->
+    <div class="pane is-full hy hy-sky hy-p9">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <p class="hw-sec hw-up" style="left:110px;top:140px;--t:.2s">Goal</p>
+        <div class="hw-c p9-goal" data-av style="left:110px;top:215px;width:600px;height:215px;--n:0"><b>01</b><h3>기능의 통합</h3><p>가습, 조명, 수납을 하나의 형태로</p></div>
+        <div class="hw-c p9-goal" data-av style="left:110px;top:470px;width:600px;height:215px;--n:1"><b>02</b><h3>심리적 편안함</h3><p>라운드 처리, 단순한 분할</p></div>
+        <div class="hw-c p9-goal" data-av style="left:110px;top:725px;width:600px;height:215px;--n:2"><b>03</b><h3>공간과의 조화</h3><p>가전이 아닌 인테리어 오브제처럼</p></div>
+        <i class="p9-div"></i>
+        <p class="hw-sec hw-up" style="left:960px;top:140px;--t:1.2s">Concept Core Value</p>
+        <i class="hy-av" data-av style="left:1232px;top:380px;width:270px;height:450px"></i>
+        <svg class="p9-lines" viewBox="0 0 1920 1080" aria-hidden="true">
+          <path class="p9-trail" pathLength="1" d="M1232 390 H1360 V605 H1502"/><path class="p9-trail" pathLength="1" d="M1232 605 H1502"/><path class="p9-trail" pathLength="1" d="M1232 818 H1360 V605 H1502"/>
+          <path class="p9-run" pathLength="1" d="M1232 390 H1360 V605 H1502"/><path class="p9-run" pathLength="1" d="M1232 605 H1502"/><path class="p9-run" pathLength="1" d="M1232 818 H1360 V605 H1502"/>
+        </svg>
+        <div class="hw-c p9-val" data-av style="left:960px;top:335px;width:272px;height:110px;--n:0"><span class="p9-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="18" cy="19" r="10"/><circle cx="30" cy="19" r="10"/><circle cx="24" cy="30" r="10"/></svg></span>Unity</div>
+        <div class="hw-c p9-val" data-av style="left:960px;top:550px;width:272px;height:110px;--n:1"><span class="p9-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="f" cx="24" cy="24" r="17"/></svg></span>Softness</div>
+        <div class="hw-c p9-val" data-av style="left:960px;top:763px;width:272px;height:110px;--n:2"><span class="p9-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="f" d="M9 42 V22 a15 15 0 0 1 30 0 V42 Z"/></svg></span>Single Mass</div>
+        <div class="p9-ring" data-av style="left:1502px;top:447px;width:316px;height:316px"></div>
+        <div class="p9-core" style="left:1502px;top:447px;width:316px;height:316px"><span>HYPNOS</span></div>
+        <img class="hy-head" src="assets/hypnos/p09-head.webp" alt="Goal &amp; Concept Value">
+      </div>
+    </div>
+    <!-- 10 Design Value Proposition: 디자인은 그대로(배경만 WHY SLEEP). 오른쪽 사진이 밖에서 슥 · 글 상자는 위에서 차례로 -->
+    <div class="pane is-full hy hy-sky hy-p10">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <img class="hy-l hy-drop" data-av src="assets/hypnos/p10-k0.webp" alt="" style="--x:92px;--y:170px;--w:1280px;--h:244px;--n:0">
+        <img class="hy-l hy-drop" data-av src="assets/hypnos/p10-k1.webp" alt="" style="--x:92px;--y:418px;--w:1280px;--h:244px;--n:1">
+        <img class="hy-l hy-drop" data-av src="assets/hypnos/p10-k2.webp" alt="" style="--x:92px;--y:666px;--w:1280px;--h:244px;--n:2">
+        <img class="hy-l p10-in" data-av src="assets/hypnos/p10-photo.webp" alt="" style="--x:1470px;--y:0px;--w:450px;--h:1080px">
+        <img class="hy-head" src="assets/hypnos/p10-head.webp" alt="Design Value Proposition">
+      </div>
+    </div>
+    <!-- 11 Design Story: 디자인은 그대로(배경만 WHY SLEEP). 왼쪽 사진이 밖에서 슥 · 글 상자는 위에서 차례로 -->
+    <div class="pane is-full hy hy-sky hy-p11">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <img class="hy-l hy-drop" data-av src="assets/hypnos/p11-k0.webp" alt="" style="--x:556px;--y:104px;--w:1280px;--h:222px;--n:0">
+        <img class="hy-l hy-drop" data-av src="assets/hypnos/p11-k1.webp" alt="" style="--x:556px;--y:320px;--w:1280px;--h:222px;--n:1">
+        <img class="hy-l hy-drop" data-av src="assets/hypnos/p11-k2.webp" alt="" style="--x:556px;--y:536px;--w:1280px;--h:222px;--n:2">
+        <img class="hy-l hy-drop" data-av src="assets/hypnos/p11-k3.webp" alt="" style="--x:556px;--y:752px;--w:1280px;--h:222px;--n:3">
+        <img class="hy-l p11-in" data-av src="assets/hypnos/p11-photo.webp" alt="" style="--x:0px;--y:45px;--w:532px;--h:1035px">
+        <img class="hy-head" src="assets/hypnos/p11-head.webp" alt="Design Story">
+      </div>
+    </div>
+
+    <div class="pane is-full hy hy-sky hy-p11 hy-story-two">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <img class="hy-l p11-in" data-av src="assets/hypnos/p11-photo.webp" alt="" style="--x:0px;--y:45px;--w:532px;--h:1035px">
+        <div class="hy-story-card hy-drop" data-av style="--n:0;top:150px"><h2>습도 측정</h2></div>
+        <div class="hy-story-card hy-drop" data-av style="--n:1;top:430px"><h2>슬립 타이머</h2></div>
+        <div class="hy-story-card hy-drop" data-av style="--n:2;top:710px"><h2>작은 습관의 형성과 유지</h2></div>
+        <img class="hy-head" src="assets/hypnos/p11-head.webp" alt="Design Story">
+      </div>
+    </div>
+    <!-- 12 Design Process: 스케치 카드 → 화살표 → 다음 카드 순서로 빠르게 → 모델링 촥촥촥 · 비례 연구 → 최종 형태 -->
+    <div class="pane is-full hy hy-sky hy-p12">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <div class="hw-c p12-pop" data-av style="left:113px;top:137px;width:559px;height:408px;--t:.25s"><p class="hw-lab" style="left:32px;top:26px">Thumbnail / Idea Sketch</p></div>
+        <img class="hy-l p12-pop" data-av src="assets/hypnos/p12-cs0.webp" alt="" style="--x:137px;--y:187px;--w:511px;--h:340px;--t:0.32s">
+        <svg class="p12-chev big" viewBox="0 0 24 24" style="left:704px;top:317px;--t:0.5s" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <div class="hw-c p12-pop" data-av style="left:780px;top:137px;width:559px;height:408px;--t:.62s"><p class="hw-lab" style="left:32px;top:26px">Form Sketch</p></div>
+        <img class="hy-l p12-pop" data-av src="assets/hypnos/p12-cs1.webp" alt="" style="--x:804px;--y:187px;--w:511px;--h:340px;--t:0.69s">
+        <svg class="p12-chev big" viewBox="0 0 24 24" style="left:1371px;top:317px;--t:0.87s" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <img class="hy-l p12-pop" data-av src="assets/hypnos/p12-cs2.webp" alt="" style="--x:1446px;--y:144px;--w:386px;--h:363px;--t:0.99s">
+        <div class="hw-c p12-pop" data-av style="left:113px;top:589px;width:1168px;height:407px;--t:1.18s"><p class="hw-lab" style="left:32px;top:24px">3D Modeling</p><p class="hw-lab" style="left:32px;top:206px">Proportion Study</p>
+          <span class="p12-sub" style="left:305px;top:252px">Body</span><span class="p12-sub" style="left:883px;top:252px">Round</span></div>
+        <img class="hy-l p12-pop" data-av src="assets/hypnos/p12-cm0.webp" alt="" style="--x:191px;--y:651px;--w:140px;--h:87px;--t:1.32s">
+        <svg class="p12-chev" viewBox="0 0 24 24" style="left:352px;top:677px;--t:1.44s" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <img class="hy-l p12-pop" data-av src="assets/hypnos/p12-cm1.webp" alt="" style="--x:401px;--y:644px;--w:151px;--h:102px;--t:1.54s">
+        <svg class="p12-chev" viewBox="0 0 24 24" style="left:563px;top:677px;--t:1.66s" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <img class="hy-l p12-pop" data-av src="assets/hypnos/p12-cm2.webp" alt="" style="--x:618px;--y:646px;--w:157px;--h:97px;--t:1.76s">
+        <svg class="p12-chev" viewBox="0 0 24 24" style="left:788px;top:677px;--t:1.88s" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <img class="hy-l p12-pop" data-av src="assets/hypnos/p12-cm3.webp" alt="" style="--x:844px;--y:638px;--w:138px;--h:113px;--t:1.98s">
+        <svg class="p12-chev" viewBox="0 0 24 24" style="left:995px;top:677px;--t:2.1s" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <img class="hy-l p12-pop" data-av src="assets/hypnos/p12-cm4.webp" alt="" style="--x:1047px;--y:632px;--w:152px;--h:125px;--t:2.2s">
+        <img class="hy-l p12-fade" data-av src="assets/hypnos/p12-cpb.webp" alt="" style="--x:192px;--y:866px;--w:496px;--h:106px;--t:1.5s">
+        <img class="hy-l p12-fade" data-av src="assets/hypnos/p12-cpr.webp" alt="" style="--x:772px;--y:838px;--w:460px;--h:118px;--t:1.6s">
+        <svg class="p12-chev big" viewBox="0 0 24 24" style="left:1317px;top:769px;--t:2.55s" aria-hidden="true"><path d="M8 4 L16 12 L8 20"/></svg>
+        <img class="hy-l p12-fin" data-av src="assets/hypnos/p12-cfin.webp" alt="" style="--x:1416px;--y:581px;--w:435px;--h:408px;--t:2.7s">
+        <img class="hy-head" src="assets/hypnos/p12-head.webp" alt="Design Process">
+      </div>
+    </div>
+    <!-- 13 2D View / 3D View: 빈 카드에 도면이 1초 만에 그려지고 치수 · 크기 숫자가 올라감 · 라이노 렌더 2장 -->
+    <div class="pane is-full hy hy-sky hy-p13">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <div class="hw-c hw-in" data-av style="left:110px;top:140px;width:855px;height:875px;--t:.2s"><p class="hw-lab" style="left:36px;top:30px">2D View</p></div>
+        <canvas class="p13-draw" width="1446" height="1620" data-lines="assets/hypnos/p13-lines.png" data-order="assets/hypnos/p13-order.png" aria-label="2D 도면" style="--x:175px;--y:190px;--w:723px;--h:810px"></canvas>
+        <img class="hy-l p13-dims" src="assets/hypnos/p13-dims.webp" alt="" style="--x:175px;--y:190px;--w:723px;--h:810px">
+        <div class="hw-c p13-size hw-in" data-av style="left:1010px;top:140px;width:855px;height:170px;--t:.35s">
+          <p><small>W</small><span data-count="260" data-at="700" data-dur="1100">260</span></p>
+          <p><small>D</small><span data-count="140" data-at="800" data-dur="1100">140</span></p>
+          <p><small>H</small><span data-count="190" data-at="900" data-dur="1100">190</span></p>
+        </div>
+        <p class="hw-lab hw-up" style="left:1014px;top:340px;--t:.5s">Rhino Modeling</p>
+        <figure class="p13-r hw-in" data-av style="left:1010px;top:384px;width:855px;height:300px;--t:.6s"><img src="assets/hypnos/p13-r0.webp" alt="라이노 모델링 와이어프레임"></figure>
+        <figure class="p13-r hw-in" data-av style="left:1010px;top:712px;width:855px;height:300px;--t:.75s"><img src="assets/hypnos/p13-r1.webp" alt="라이노 모델링 분해도"></figure>
+        <img class="hy-head" src="assets/hypnos/p13-head.webp" alt="2D View / 3D View">
+      </div>
+    </div>
+
+    <div class="pane is-full hy hy-sky hy-model-page">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <h2 class="hy-model-heading">3D Product View</h2>
+        <figure class="hy-model-preview"><img src="assets/hypnos/p14.webp" alt="HYPNOS 제품 재질 참고 이미지"><figcaption>모델링 파일 연결 준비 중</figcaption></figure>
+        <div class="hy-model-controls"><label>물통 분해<input type="range" min="0" max="100" value="0" disabled aria-label="물통 분해"></label><label>뚜껑 · 습도 센서<input type="range" min="0" max="100" value="0" disabled aria-label="뚜껑과 습도 센서"></label></div>
+      </div>
+    </div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p14.webp" alt="HYPNOS 14쪽" decoding="async"></div></div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p15.webp" alt="HYPNOS 15쪽" decoding="async"></div></div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p16.webp" alt="HYPNOS 16쪽" decoding="async"></div></div>
+    <!-- 17 Details 습도 센서: 빨강 → 초록 → 파랑 고리 빛이 차례로 밝아졌다 돌아옴 (반복) -->
+    <div class="pane is-full hy hy-p17">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p17.webp" alt="HYPNOS 17쪽 Details 습도 센서" decoding="async">
+        <i class="p17-glow" style="--x:480px;--y:720px;--w:280px;--h:220px;--n:0;--c:255,60,70"></i>
+        <img class="hy-l p17-ring" src="assets/hypnos/p17-r.webp" alt="" style="--x:520px;--y:730px;--w:200px;--h:90px;--n:0;--c:255,60,70">
+        <i class="p17-glow" style="--x:820px;--y:720px;--w:290px;--h:220px;--n:1;--c:90,255,120"></i>
+        <img class="hy-l p17-ring" src="assets/hypnos/p17-g.webp" alt="" style="--x:860px;--y:730px;--w:210px;--h:90px;--n:1;--c:90,255,120">
+        <i class="p17-glow" style="--x:1170px;--y:720px;--w:300px;--h:220px;--n:2;--c:130,200,255"></i>
+        <img class="hy-l p17-ring" src="assets/hypnos/p17-b.webp" alt="" style="--x:1210px;--y:730px;--w:220px;--h:90px;--n:2;--c:130,200,255">
+      </div>
+    </div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p18.webp" alt="HYPNOS 18쪽" decoding="async"></div></div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p19.webp" alt="HYPNOS 19쪽" decoding="async"></div></div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p20.webp" alt="HYPNOS 20쪽" decoding="async"></div></div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p21.webp" alt="HYPNOS 21쪽" decoding="async"></div></div>
+    <!-- 22 CMF: 제품 위로 가지가 뻗고 → 글자가 촤르륵 · 라임 제목은 흰색으로 나왔다가 라임으로 켜짐 -->
+    <div class="pane is-full hy hy-p22">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p22-base.webp" alt="HYPNOS 22쪽 CMF" decoding="async">
+        <img class="hy-l p22-br" src="assets/hypnos/p22-0br.webp" alt="" style="--x:176px;--y:50px;--w:41px;--h:326px;--c:0">
+        <img class="hy-l p22-t" src="assets/hypnos/p22-0t.webp" alt="" style="--x:221px;--y:42px;--w:173px;--h:31px;--c:0">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-0k0.webp" alt="" style="--x:221px;--y:108px;--w:166px;--h:66px;--c:0;--n:0">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-0k1.webp" alt="" style="--x:221px;--y:202px;--w:260px;--h:46px;--c:0;--n:1">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-0k2.webp" alt="" style="--x:221px;--y:285px;--w:251px;--h:46px;--c:0;--n:2">
+        <img class="hy-l p22-br" src="assets/hypnos/p22-1br.webp" alt="" style="--x:658px;--y:58px;--w:41px;--h:291px;--c:1">
+        <img class="hy-l p22-t" src="assets/hypnos/p22-1t.webp" alt="" style="--x:703px;--y:49px;--w:134px;--h:25px;--c:1">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-1k0.webp" alt="" style="--x:703px;--y:109px;--w:165px;--h:66px;--c:1;--n:0">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-1k1.webp" alt="" style="--x:703px;--y:195px;--w:260px;--h:46px;--c:1;--n:1">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-1k2.webp" alt="" style="--x:703px;--y:272px;--w:259px;--h:42px;--c:1;--n:2">
+        <img class="hy-l p22-br" src="assets/hypnos/p22-2br.webp" alt="" style="--x:1095px;--y:49px;--w:38px;--h:276px;--c:2">
+        <img class="hy-l p22-t" src="assets/hypnos/p22-2t.webp" alt="" style="--x:1137px;--y:42px;--w:167px;--h:24px;--c:2">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-2k0.webp" alt="" style="--x:1137px;--y:98px;--w:158px;--h:66px;--c:2;--n:0">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-2k1.webp" alt="" style="--x:1137px;--y:182px;--w:260px;--h:46px;--c:2;--n:1">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-2k2.webp" alt="" style="--x:1137px;--y:253px;--w:259px;--h:42px;--c:2;--n:2">
+        <img class="hy-l p22-br" src="assets/hypnos/p22-3br.webp" alt="" style="--x:1484px;--y:46px;--w:38px;--h:254px;--c:3">
+        <img class="hy-l p22-t" src="assets/hypnos/p22-3t.webp" alt="" style="--x:1526px;--y:38px;--w:202px;--h:31px;--c:3">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-3k0.webp" alt="" style="--x:1526px;--y:90px;--w:161px;--h:66px;--c:3;--n:0">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-3k1.webp" alt="" style="--x:1526px;--y:173px;--w:260px;--h:46px;--c:3;--n:1">
+        <img class="hy-l p22-k" src="assets/hypnos/p22-3k2.webp" alt="" style="--x:1526px;--y:238px;--w:199px;--h:42px;--c:3;--n:2">
+      </div>
+    </div>
+    <!-- 23 어둠 속 실루엣 → 파란 배경이 밝아지며 제품이 드러남 -->
+    <div class="pane is-full hy hy-p23">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p23.webp" alt="HYPNOS 23쪽" decoding="async">
+        <i class="p23-dark"></i>
+        <img class="hy-l p23-prod" src="assets/hypnos/p23-prod.webp" alt="" style="--x:0px;--y:44px;--w:1920px;--h:680px">
+      </div>
+    </div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p24.webp" alt="HYPNOS 24쪽 Sensor Story" decoding="async"></div></div>
+    <!-- 25 Sensor Story: 빨간 센서 빛이 1초 뒤 초록으로 -->
+    <div class="pane is-full hy hy-p25">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p25.webp" alt="HYPNOS 25쪽 Sensor Story" decoding="async">
+        <img class="hy-l p25-green" src="assets/hypnos/p25-green.webp" alt="" style="--x:880px;--y:560px;--w:240px;--h:200px">
+      </div>
+    </div>
+    <!-- 26 UX Scenario: 움직임 없음 -->
+    <div class="pane is-full hy hy-p26">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p26.webp" alt="HYPNOS 26쪽 UX Scenario" decoding="async">
+      </div>
+    </div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p27.webp" alt="HYPNOS 27쪽" decoding="async"></div></div>
+    <!-- 28 UX Scenario: 사진 속 원래 연기가 계속 위로 흘러감 (js flow) -->
+    <div class="pane is-full hy hy-p28">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p28.webp" alt="HYPNOS 28쪽 UX Scenario" decoding="async">
+        <img class="hy-l" src="assets/hypnos/p28-img.webp" alt="" style="--x:0px;--y:0px;--w:1920px;--h:1080px">
+        <canvas class="hy-flow" width="320" height="358" data-src="assets/hypnos/p28-mist.webp" aria-hidden="true" style="--x:290px;--y:0px;--w:320px;--h:358px"></canvas>
+        <img class="hy-head" src="assets/hypnos/p28-head.webp" alt="">
+      </div>
+    </div>
+    <!-- 29 UX Scenario: 사진 속 원래 연기가 계속 위로 흘러감 (연기 · 반지를 지운 판 위에 반지를 그대로 얹음) -->
+    <div class="pane is-full hy hy-p29">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p29-img.webp" alt="HYPNOS 29쪽 UX Scenario" decoding="async">
+        <div class="p29-cup"><img src="assets/hypnos/p29-ring.webp" alt=""></div>
+        <canvas class="hy-flow" width="240" height="156" data-src="assets/hypnos/p29-mist.webp" aria-hidden="true" style="--x:240px;--y:0px;--w:240px;--h:156px"></canvas>
+        <img class="hy-head" src="assets/hypnos/p29-head.webp" alt="">
+      </div>
+    </div>
+    <!-- 30 UX Scenario: 사진 속 원래 연기가 계속 위로 흘러감 -->
+    <div class="pane is-full hy hy-p30">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p30.webp" alt="HYPNOS 30쪽 UX Scenario" decoding="async">
+        <img class="hy-l" src="assets/hypnos/p30-img.webp" alt="" style="--x:0px;--y:0px;--w:1920px;--h:1080px">
+        <canvas class="hy-flow" width="320" height="361" data-src="assets/hypnos/p30-mist.webp" aria-hidden="true" style="--x:290px;--y:0px;--w:320px;--h:361px"></canvas>
+        <img class="hy-head" src="assets/hypnos/p30-head.webp" alt="">
+      </div>
+    </div>
+    <!-- 31 UX Scenario: 가습 연기만 옅게 -->
+    <div class="pane is-full hy hy-p31">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p31.webp" alt="HYPNOS 31쪽 UX Scenario" decoding="async">
+        <canvas class="hy-plume" width="1920" height="1080" data-nz="470,-6" data-a=".45" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <!-- 32 NOCTA LAB 로고가 타자 치듯 → × → minions 글자 → m~s 파도타기 -->
+    <div class="pane is-full hy hy-sky hy-p32">
+      <div class="hy-bg" aria-hidden="true"></div>
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p32-base.webp" alt="HYPNOS 32쪽 NOCTA LAB × minions" decoding="async">
+        <i class="hy-av" data-av style="left:184px;top:180px;width:1556px;height:150px"></i><i class="hy-av" data-av style="left:605px;top:399px;width:709px;height:590px"></i>
+        <img class="hy-l p32-type" src="assets/hypnos/p32-logo.webp" alt="" style="--x:195px;--y:190px;--w:815px;--h:136px">
+        <i class="p32-caret"></i>
+        <img class="hy-l p32-x" src="assets/hypnos/p32-x.webp" alt="" style="--x:1070px;--y:190px;--w:74px;--h:136px">
+        <img class="hy-l p32-l" src="assets/hypnos/p32-m.webp" alt="" style="--x:1205px;--y:190px;--w:127px;--h:136px;--n:0">
+        <img class="hy-l p32-l" src="assets/hypnos/p32-i0.webp" alt="" style="--x:1334px;--y:190px;--w:37px;--h:136px;--n:1">
+        <img class="hy-l p32-l" src="assets/hypnos/p32-n0.webp" alt="" style="--x:1371px;--y:190px;--w:83px;--h:136px;--n:2">
+        <img class="hy-l p32-l" src="assets/hypnos/p32-i1.webp" alt="" style="--x:1455px;--y:190px;--w:34px;--h:136px;--n:3">
+        <img class="hy-l p32-l" src="assets/hypnos/p32-o.webp" alt="" style="--x:1489px;--y:190px;--w:87px;--h:136px;--n:4">
+        <img class="hy-l p32-l" src="assets/hypnos/p32-n1.webp" alt="" style="--x:1576px;--y:190px;--w:77px;--h:136px;--n:5">
+        <img class="hy-l p32-l" src="assets/hypnos/p32-s.webp" alt="" style="--x:1653px;--y:190px;--w:73px;--h:136px;--n:6">
+      </div>
+    </div>
+    <!-- 33 Special Edition: 눈(무드등)과 바닥 노란빛이 1초 뒤 함께 켜짐 -->
+    <div class="pane is-full hy hy-p33 hy-light">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p33.webp" alt="HYPNOS 33쪽 Special Edition" decoding="async">
+        <img class="hy-l p33-off" src="assets/hypnos/p33-off.webp" alt="" style="--x:60px;--y:250px;--w:980px;--h:730px">
+        <i class="p33-eye" style="--x:361px;--y:246px;--w:168px;--h:168px"></i>
+        <i class="p33-eye" style="--x:457px;--y:238px;--w:168px;--h:168px"></i>
+        <i class="p33-eye" style="--x:783px;--y:447px;--w:150px;--h:150px"></i>
+        <i class="p33-floor"></i>
+      </div>
+    </div>
+    <!-- 34 Special Edition: 키 큰 미니언 머리 위로 가습 연기가 계속 -->
+    <div class="pane is-full hy hy-p34">
+      <div class="hy-pg">
+        <img class="hy-full" src="assets/hypnos/p34.webp" alt="HYPNOS 34쪽 Special Edition" decoding="async">
+        <img class="hy-l " src="assets/hypnos/p34-img.webp" alt="" style="--x:0px;--y:0px;--w:1920px;--h:1080px">
+        <canvas class="hy-plume" width="1920" height="1080" data-nz="1264,150" data-tint="255,236,205" aria-hidden="true"></canvas>
+        <img class="hy-l hy-top" src="assets/hypnos/p34-top.webp" alt="" style="--x:0px;--y:0px;--w:1920px;--h:110px">
+      </div>
+    </div>
+    <div class="pane is-full hy"><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p35.webp" alt="HYPNOS 35쪽" decoding="async"></div></div>
+    <div class="pane is-full hy hy-sky hy-p36"><div class="hy-bg" aria-hidden="true"></div><div class="hy-pg"><img class="hy-full" src="assets/hypnos/p36-a.webp" alt="HYPNOS 36쪽" decoding="async"><i class="hy-av" data-av style="left:466px;top:441px;width:1053px;height:195px"></i><i class="hy-av" data-av style="left:817px;top:48px;width:286px;height:48px"></i></div></div>
   </section>
 </template>
 
-<script>["js/lab.js", "js/logo-data.js", "content.js", "js/glyphs.js", "js/noti-art.js", "js/main.js", "js/brand-gly.js", "js/brand-pix.js", "js/cor.js", "js/cor-plus.js"].forEach(load);</script>
+<script>["js/lab.js", "js/logo-data.js", "content.js", "js/glyphs.js", "js/noti-art.js", "js/main.js", "js/brand-gly.js", "js/brand-pix.js", "js/cor.js", "js/cor-plus.js", "js/hypnos.js"].forEach(load);</script>
 </body>
 </html>

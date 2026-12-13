@@ -48,6 +48,7 @@
     });
   }
   // 장에 들어올 때: 글자가 올라오는 순서(--i)를 따라 차례로 깜빡임. 내부 장면 · 크기 단계 글자는 따로
+  window.COR_BLINK = blink;   // js/cor-plus.js 가 마우스를 올린 글자에 씀
   function glyphs(p, delay) {
     p.querySelectorAll("[data-gl]").forEach(el => {
       if (el.closest(".cor-scene, .cor-stages")) return;
@@ -65,7 +66,7 @@
     IN.cap = p.querySelector(".cor-scene"); IN.p = p;
     if (IN.imgs) return;
     const n = +p.dataset.frames, path = p.dataset.path;
-    IN.imgs = Array.from({ length: n }, (_, i) => { const im = new Image(); im.decoding = "async"; im.src = `${path}${String(i + 1).padStart(3, "0")}.jpg`; return im; });
+    IN.imgs = Array.from({ length: n }, (_, i) => { const im = new Image(); im.decoding = "async"; im.src = `${path}${String(i + 1).padStart(3, "0")}.jpg`; im.decode?.().catch(() => {}); return im; });
     IN.imgs.forEach((im, i) => im.onload = () => { if (Math.round(IN.f) === i) IN.drawn = -1; });
   }
   function insideDraw(i) {
@@ -103,14 +104,13 @@
     IN.raf = requestAnimationFrame(insideTick);
   }
   const LAST = () => IN.imgs.length - 1;
-  const holdOf = s => Math.round((s.from + Math.min(s.to, s.from + 18)) / 2) - 1;   // 장면 글자가 다 보이는 프레임
+  const holdOf = s => s.hold ? s.hold - 1 : Math.round((s.from + Math.min(s.to, s.from + 18)) / 2) - 1;   // 장면 글자가 다 보이는 프레임
   function insideStep(dir) {   // 돌려주는 값: 장 안에서 처리했으면 true, 끝이라 다음/앞 장으로 넘겨야 하면 false
     const f = IN.auto ? IN.auto.to : IN.goal;
     const stops = [...IN.scenes.map(holdOf), LAST()];
     const to = dir > 0 ? stops.find(s => s > f + .5) : [0, ...stops].reverse().find(s => s < f - .5);
     if (to === undefined) return false;
-    if (dir > 0) IN.auto = { from: IN.f, to, t0: performance.now(), ms: Math.max(400, (to - IN.f) / 24 * 1000) };
-    else { IN.auto = null; IN.goal = to; }
+    IN.auto = null; IN.goal = to;   // 앞·뒤 모두 같은 감속(텐션)으로 다음 장면에 멈춤
     return true;
   }
   function insideEnter(p) {
@@ -183,7 +183,7 @@
   const lazyFrames = el => el?.querySelectorAll?.("iframe[data-cor-src]").forEach(f => { if (!f.getAttribute("src")) f.src = f.dataset.corSrc; });
   function enter(p, fx) {
     lazyFrames(p); lazyFrames(p.nextElementSibling);
-    glyphs(p, p.classList.contains("cor-hero") ? 4200 : fx === "down" ? DOWN_MS + 150 : 750);   // 넘김이 끝나고 글자가 올라온 뒤에 깜빡임
+    if (fx !== "cut") glyphs(p, p.classList.contains("cor-hero") ? 4200 : fx === "down" ? DOWN_MS + 150 : 750);   // 넘김이 끝나고 글자가 올라온 뒤에 깜빡임
     videos(p).forEach(play);
     if (p.classList.contains("cor-size")) layers(p);
     if (p.classList.contains("cor-inside")) insideEnter(p);
@@ -206,11 +206,13 @@
     cur = on;
     if (!on) { delete sheet.dataset.corfx; return; }
     // 넘김 방식: .fx-down 장으로 갈 때만 내려가기, 나머지는 흐림
-    const fx = on.classList.contains("fx-down") && !REDUCED ? "down" : "blur";
+    const cutFrom = on.dataset.cutFrom;   // 정해진 앞 장에서 올 때는 넘김 효과 없이 바로 바뀜 (3D 이어 움직임 · 콜라보 로고 고정)
+    const fx = cutFrom && prev?.matches?.(cutFrom) ? "cut" : on.classList.contains("fx-down") && !REDUCED ? "down" : "blur";
     sheet.dataset.corfx = fx;
     track.querySelectorAll(":scope > :is(.cor-out, .cor-prev)").forEach(o => o.classList.remove("cor-out", "cor-prev"));
     clearTimeout(outT); clearTimeout(prevT);
-    if (prev?.isConnected) {
+    if (prev?.isConnected && fx === "cut") { /* 넘김 없음 */ }
+    else if (prev?.isConnected) {
       if (fx === "down") { prev.classList.add("cor-out"); outT = setTimeout(() => prev.classList.remove("cor-out"), DOWN_MS + 50); }
       else { prev.classList.add("cor-prev"); prevT = setTimeout(() => prev.classList.remove("cor-prev"), BLUR_MS); }   // 새 장이 앞 장 위에서 선명해지는 동안 앞 장을 남겨 둠
     } else if (!REDUCED) {                                     // 타일을 막 열었을 때: 첫 장이 흐림에서 시작

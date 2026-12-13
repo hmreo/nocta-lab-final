@@ -1,0 +1,555 @@
+/* COR 타일 (강현명) — 사진이 창 전체를 채우고, 글자는 그 위에 크게 또는 아래에 작게.
+   사진·영상은 assets/cor/ 에 정해진 이름으로 넣으면 바로 뜬다. 파일이 없으면 빈칸 안내(.cor-ph::before)가 보인다.
+   동작(영상 재생·동기화 시퀀스·스케치 하이라이트)은 js/cor.js */
+@import url("https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap");   /* 크롬하츠 장 고딕 블랙레터 */
+
+
+.track > .pane.cor { padding: 0; overflow: hidden; }
+
+/* ── 사진 칸 ── */
+.cor-ph { position: absolute; inset: 0; overflow: hidden;
+  background: radial-gradient(80% 70% at 70% 30%, rgba(61,107,255,.16), transparent 70%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 2px, transparent 2px 24px), #0a1046; }
+.cor-ph::before { content: "PHOTO " attr(data-n) "\A" attr(data-note) "\A→ " attr(data-file); white-space: pre-line;
+  position: absolute; right: 64px; top: 124px; max-width: 620px; padding: 16px 20px; border: 1.5px dashed rgba(255,255,255,.28); border-radius: 14px;
+  font: 500 17px/1.6 var(--f-mono); letter-spacing: .04em; color: rgba(236,236,230,.55); text-align: right; }
+.cor-ph > img, .cor-ph > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cor-ph > [hidden] { display: none; }
+.cor-ph.half { inset: 0 auto 0 auto; width: 50%; }
+.cor-ph.half.is-l { left: 0; } .cor-ph.half.is-r { right: 0; }
+.cor-ph.half.is-r > img { object-position: 85% 50%; }
+
+/* 흰 배경 장 (Hero 1) — 글자·머리글이 남색으로 */
+.cor.on-light .cor-ph { background: repeating-linear-gradient(135deg, rgba(0,6,47,.04) 0 2px, transparent 2px 24px), #f4f4f0; }
+.cor.on-light .cor-ph::before { color: rgba(0,6,47,.5); border-color: rgba(0,6,47,.25); }
+.cor.on-light .kicker { color: #00062F; }
+.cor.on-light { --ink-strong: #00062F; --ink: #00062F; --ink-dim: rgba(0,6,47,.62); --ink-faint: rgba(0,6,47,.4); }
+.sheet.cor-light .sh-head, .sheet.cor-light .sh-dots { filter: invert(1) hue-rotate(180deg); }
+
+/* 글자가 읽히게 사진 위에 깔리는 어둠 */
+.cor .scrim { position: absolute; inset: 0; pointer-events: none; }
+.cor .scrim.b { background: linear-gradient(0deg, rgba(0,3,30,.88) 0%, rgba(0,3,30,.4) 38%, transparent 62%); }
+.cor .scrim.l { background: linear-gradient(90deg, rgba(0,3,30,.86) 0%, rgba(0,3,30,.45) 36%, transparent 62%); }
+.cor .scrim.c { background: radial-gradient(60% 60% at 50% 55%, rgba(0,3,30,.55), transparent 80%); }
+
+/* ── 글자 ── */
+.cor-tx { position: absolute; z-index: 2; color: var(--ink-strong); text-shadow: 0 2px 40px rgba(0,3,30,.35); }
+.cor.on-light .cor-tx { text-shadow: none; }
+.cor-tx.at-bl { left: 120px; bottom: 120px; }
+.cor-tx.at-tl { left: 120px; top: 164px; }
+.cor-tx.at-br { right: 120px; bottom: 120px; text-align: right; }
+.cor-tx.at-c { left: 0; right: 0; top: 50%; translate: 0 -50%; text-align: center; }
+.cor-tx .kicker { margin-bottom: 28px; }
+.cor-tx.at-c .kicker, .cor-tx.at-br .kicker { justify-content: center; }
+.cor-tx.at-br .kicker { justify-content: flex-end; }
+.cor-big { margin: 0; font: 600 187px/.9 var(--f-sans); letter-spacing: -.05em; }
+.cor-h { margin: 0; font: 600 88px/1.06 var(--f-sans); letter-spacing: -.035em; }
+.cor-h em, .cor-big em { font-style: normal; color: var(--lime); }
+.cor-s { margin: 28px 0 0; max-width: 780px; font: 400 24px/1.55 var(--f-sans); color: var(--ink-dim); text-wrap: pretty; }
+.cor-tx.at-c .cor-s { margin-left: auto; margin-right: auto; }
+.cor-tx.at-br .cor-s { margin-left: auto; }
+.cor-s b { color: var(--ink-strong); font-weight: 600; }
+
+/* Insight → Solution: 문제 문장 아래 해결 한 줄 */
+.cor-sol { margin-top: 44px; display: inline-flex; align-items: center; gap: 18px; padding: 18px 28px 18px 22px; border-radius: 99px;
+  background: rgba(10,16,70,.55); border: 1px solid rgba(255,255,255,.18); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  font: 500 22px/1.3 var(--f-sans); color: var(--ink-strong); }
+
+
+
+
+/* ── Fabric CMF: 위 라인업 · 아래 매크로 ── */
+.cor-cmf .cor-tx.at-tl { top: 150px; }
+.cor-cmf .divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(255,255,255,.3); z-index: 2; }
+
+/* ── Closing ── */
+.cor-close .cor-big { font-size: 153px; }
+.cor-close .cor-s { font: 500 18px/1 var(--f-mono); letter-spacing: .3em; text-transform: uppercase; margin-top: 40px; }
+
+
+/* ── 크롬하츠 에디션: 검정 · 은색 · 고딕 블랙레터 (라임 대신 은색) ── */
+.cor.ch { --lime: #D9D9D6; }
+.cor.ch .cor-ph { background: radial-gradient(70% 60% at 50% 40%, rgba(255,255,255,.06), transparent 70%), #050505; }
+.cor.ch .scrim.b { background: linear-gradient(0deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.4) 38%, transparent 62%); }
+.cor.ch .kicker { color: #CFCFCB; } .cor.ch .kicker::before { background: #CFCFCB; box-shadow: none; }
+.ch-t { font-family: "UnifrakturMaguntia", serif; font-weight: 400; letter-spacing: 0; line-height: 1;
+  background: linear-gradient(180deg, #fff 0%, #cfcfcb 38%, #6d6d6a 52%, #e9e9e6 70%, #9a9a96 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.ch-t i { font-style: normal; font-family: var(--f-sans); font-weight: 300; font-size: .6em; vertical-align: .18em; }
+.cor.ch .cor-tx { text-shadow: none; }
+
+/* ── 크기 대 · 중 · 소 ── */
+.cor-big.sz { font-size: 306px; line-height: .8; letter-spacing: -.06em; }
+
+
+/* ── 넘김: 새 장이 흐린 채로 앞 장 위에 겹쳐 나타나며 선명해짐. 앞 장(.cor-prev)은 그동안 같이 흐려지며 남아 있어서 가운데 빈 화면(시트 보라색)이 안 보임 ──
+   COR 장은 옆으로 밀지 않고 모두 같은 자리에 겹쳐 둔다 (main.js 가 주는 left·translate 를 덮어씀). 위에서 내려오는 넘김은 .fx-down 장에만 */
+.sheet[data-section="cor"] { background: #030726; transition: background-color .8s var(--ez); }
+.sheet[data-section="cor"].cor-light { background: #eef4f7; }
+.sheet[data-section="cor"] .track { translate: 0 0 !important; transition: none !important; }
+.sheet[data-section="cor"] .track > .pane { left: 0 !important; opacity: 0; visibility: hidden; filter: blur(40px); scale: 1.1; translate: 0 -100%; z-index: 0;
+  transition: opacity 0s 1s, filter 0s 1s, scale 0s 1s, visibility 0s 1s, translate 0s 1s; }
+.sheet[data-section="cor"] .track > .pane.is-on { opacity: 1; visibility: visible; filter: none; scale: 1; translate: 0 0; z-index: 2;
+  transition: opacity .75s var(--ez), filter 1s var(--ez), scale 1.1s var(--ez), visibility 0s, translate 0s; }
+.sheet[data-section="cor"] .track > .pane.cor-prev { opacity: 1; visibility: visible; filter: blur(30px); scale: 1.08; translate: 0 0; z-index: 1;
+  transition: filter .9s var(--ez), scale 1s var(--ez); }
+/* 타일을 막 열었을 때: 첫 장이 흐림에서 시작 (js 가 .cor-from 을 한 프레임 붙였다 뗌) */
+.sheet[data-section="cor"] .track > .pane.is-on.cor-from { opacity: 0; filter: blur(40px); scale: 1.1; transition: none; }
+.sheet[data-section="cor"] .track > .pane.is-on.cor-from-run { transition: opacity 1.2s var(--ez), filter 1.6s var(--ez), scale 1.8s var(--ez); }
+/* 내려가기: 새 장은 위에서 내려오고, 나가던 장(.cor-out)은 아래로 밀려남 */
+.sheet[data-corfx="down"] .track > .pane.is-on { filter: none; scale: 1; opacity: 1;
+  transition: translate 1.1s cubic-bezier(.76,0,.24,1), opacity 0s, filter 0s, scale 0s, visibility 0s; }
+.sheet[data-section="cor"] .track > .pane.cor-out { opacity: 1; visibility: visible; filter: none; scale: 1; translate: 0 100%; z-index: 1;
+  transition: translate 1.1s cubic-bezier(.76,0,.24,1), visibility 0s 1.1s; }
+/* 흐림으로 넘어올 때 글자 등장은 흐림이 반쯤 걷힌 뒤 */
+.sheet[data-section="cor"][data-corfx="blur"] .track > .pane.is-on [data-in] { transition-delay: calc(var(--i, 0) * 90ms + 320ms); }
+/* 오프닝: 글자는 영상이 모듈 ×3 으로 물러난 뒤(약 4초)에 */
+.sheet[data-section="cor"] .track > .pane.cor-hero.is-on [data-in] { transition-delay: calc(var(--i, 0) * 120ms + 4000ms); }
+
+/* ── 글리프 강조: data-gl 글자의 네 모서리에서 글리프가 깜빡이다 십자로 멈춤 (js/cor.js 가 .gl 을 붙임) ── */
+.cor [data-gl] { position: relative; width: fit-content; }
+.cor-tx.at-c [data-gl] { margin-left: auto; margin-right: auto; }
+.cor .gl { position: absolute; width: 15px; height: 15px; background: var(--gc, #C8FF00); transition: filter .3s; opacity: 0; pointer-events: none;
+  -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+.cor .gl.tl { left: -19px; top: -7px; } .cor .gl.tr { right: -19px; top: -7px; }
+.cor .gl.bl { left: -19px; bottom: -7px; } .cor .gl.br { right: -19px; bottom: -7px; }
+
+@media (prefers-reduced-motion: reduce) {
+ 
+  .sheet[data-section="cor"] .track > .pane, .sheet[data-section="cor"] .track > .pane.is-on, .sheet[data-section="cor"] .track > .pane.cor-out, .sheet[data-section="cor"] .track > .pane.cor-prev { transition: none; filter: none; }
+}
+
+/* ── 밝은 사진 장(on-light): 글자 남색 · 강조는 라임 형광펜 · 카드는 흰 유리 ── */
+.cor.on-light .cor-h em, .cor.on-light .cor-big em { color: inherit; background: linear-gradient(transparent 62%, var(--lime) 62%, var(--lime) 90%, transparent 90%); }
+.cor.on-light .scrim.l { background: linear-gradient(90deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.35) 38%, transparent 62%); }
+.cor.on-light .scrim.b { background: linear-gradient(0deg, rgba(255,255,255,.8) 0%, rgba(255,255,255,.35) 38%, transparent 62%); }
+.cor.on-light .scrim.c { background: radial-gradient(60% 60% at 50% 55%, rgba(255,255,255,.6), transparent 80%); }
+.cor.on-light :is(.cor-sol) { background: rgba(255,255,255,.55); border-color: rgba(0,6,47,.12); }
+
+/* 배경사진 바탕(.cor-base): 그 장의 원래 사진·영상이 아직 없을 때 보임. 원래 파일이 오면 그 위를 덮음 */
+.cor-ph:has(> img.cor-base)::before { z-index: 1; }
+.cor-ph:has(> img.cor-base):has(> :is(img:not(.cor-base), video):not([hidden]))::before { display: none; }
+
+/* ── 크기 소 · 중 · 대: 모듈 → 바디 → 패브릭이 흐림으로 한 겹씩 씌워짐 (data-st 0~3) ── */
+.cor-size { background: #fff; }
+.cor-layers { position: absolute; inset: 0; overflow: hidden; }
+.cor-layers img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cor-layers .cor-bgsoft { opacity: .22; }
+.cor-layers .ly { scale: 1.46; opacity: 0; filter: blur(30px); transition: opacity .9s var(--ez), filter 1.1s var(--ez), scale 1.3s var(--ez); }
+.cor-size:is([data-st="1"], [data-st="2"], [data-st="3"]) .ly[data-l="1"],
+.cor-size:is([data-st="2"], [data-st="3"]) .ly[data-l="2"],
+.cor-size[data-st="3"] .ly[data-l="3"] { opacity: 1; filter: none; scale: 1.4; }
+.cor-size .cor-big.sz { font-size: 255px; }
+.cor-stages { position: absolute; z-index: 2; left: 0; right: 0; bottom: 118px; margin: 0; padding: 0; display: flex; justify-content: center; gap: 56px; }
+.cor-stages li { list-style: none; position: relative; padding-top: 22px; min-width: 200px; text-align: center; color: rgba(0,6,47,.35); cursor: pointer; transition: color .5s; }
+.cor-stages li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px; background: rgba(0,6,47,.12); }
+.cor-stages li::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px; background: var(--lime); scale: 0 1; transform-origin: left; transition: scale .9s var(--ez); }
+.cor-stages b { display: block; font: 600 22px/1.2 var(--f-sans); }
+.cor-stages small { display: block; margin-top: 6px; font: 400 17px/1.4 var(--f-sans); }
+.cor-size:is([data-st="1"], [data-st="2"], [data-st="3"]) .cor-stages li[data-l="1"],
+.cor-size:is([data-st="2"], [data-st="3"]) .cor-stages li[data-l="2"],
+.cor-size[data-st="3"] .cor-stages li[data-l="3"] { color: #00062F; }
+.cor-size:is([data-st="1"], [data-st="2"], [data-st="3"]) .cor-stages li[data-l="1"]::after,
+.cor-size:is([data-st="2"], [data-st="3"]) .cor-stages li[data-l="2"]::after,
+.cor-size[data-st="3"] .cor-stages li[data-l="3"]::after { scale: 1 1; }
+@media (prefers-reduced-motion: reduce) { .cor-layers .ly { transition: none; } }
+/* 다음 겹이 나타나는 동안 아래 겹은 같이 사라짐 (패브릭이 덮일 때 뒤 바디가 비치지 않게) */
+.cor-size:is([data-st="2"], [data-st="3"]) .ly[data-l="1"], .cor-size[data-st="3"] .ly[data-l="2"] { opacity: 0; filter: blur(12px); transition: opacity .45s var(--ez), filter .45s var(--ez); }
+
+
+
+/* ── Inside COR: 프레임을 휠로 감는 스크롤 연출 (COR_scroll) — 흰 배경 위 프레임 + 장면 글자(왼쪽 아래 / .tr 오른쪽 위) ── */
+.cor-inside { background: #fff; }
+.cor-frames { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cor .cor-scene { position: absolute; z-index: 2; left: 120px; bottom: 120px; max-width: 760px; opacity: 0; will-change: opacity, translate; }
+.cor .cor-scene.tr { left: auto; right: 120px; bottom: auto; top: 150px; text-align: right; }
+.cor-scene.tr .cor-s { margin-left: auto; }
+.cor-scene .cor-h { font-size: 102px; color: #00062F; }
+.cor-scene .cor-s { margin-top: 18px; color: #3a4466; }
+
+/* ── 앱 × 3D: 왼쪽 COR 3D · 오른쪽 실제 NOCTA 앱 (브랜딩 장과 같은 아이폰 프레임) ── */
+.cor-link .viewer3d { position: absolute; top: 0; left: -14%; width: 114%; height: 136%; border: 0; }
+.cor-link .cor-tx.at-tl { pointer-events: none; }
+.cor-phone { position: absolute; z-index: 3; right: 150px; top: 50%; margin-top: -380px; }   /* 높이 760 의 절반 (translate 는 등장 모션이 씀) */
+.cor-phone .ph { --k: .52414; }
+
+/* ── Fabric CMF: 오른쪽 아래 한 줄 ── */
+.cor-chip { max-width: 560px; }
+
+/* ── 오프닝: COR 로고 가운데 위 ── */
+.cor-tx.at-top { left: 0; right: 0; top: 104px; text-align: center; }
+.cor-tx.at-top [data-gl] { margin-left: auto; margin-right: auto; }
+.cor-tx.at-top .cor-s { margin: 18px auto 0; }
+
+/* ── 글리프: 브랜드 색으로 깜빡이다 형광 라임으로 멈춤 (js 가 --gc 를 바꾸고 끝에 .lit) ── */
+.cor .gl.lit { filter: drop-shadow(0 0 6px #C8FF00) drop-shadow(0 0 14px rgba(200,255,0,.6)); }
+
+/* ── 3 No 가치제안 ── */
+.cor-no { position: absolute; z-index: 2; left: 120px; right: 120px; bottom: 120px; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.cor-no li { list-style: none; padding: 40px 40px 44px; border-radius: 32px; background: rgba(255,255,255,.62); border: 1px solid rgba(0,6,47,.1);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.cor-no b { display: block; font: 600 44px/1.1 var(--f-sans); letter-spacing: -.03em; color: #00062F; }
+.cor-no p { margin: 22px 0 0; font: 400 22px/1.5 var(--f-sans); color: rgba(0,6,47,.66); text-wrap: pretty; }
+
+/* ── 스케치: 보드 그대로, 제목만 (종이 위에서 읽히게 흰 번짐) ── */
+.cor-sk .cor-h { text-shadow: 0 0 24px #fff, 0 0 48px #fff; }
+
+/* ── CMF: 제목은 오른쪽 매크로(남색 니트) 위에 흰 글자로 ── */
+.cor-cmf .cor-tx.at-tl { left: calc(50% + 100px); top: 140px; }
+.cor-cmf .cor-ph.half.is-l { background: #e4e4e4; }
+
+/* ── 글자 자리 더: 오른쪽 위 / 왼쪽 가운데 ── */
+.cor-tx.at-tr { right: 120px; top: 150px; text-align: right; }
+.cor-tx.at-tr [data-gl], .cor-tx.at-tr .cor-s { margin-left: auto; }
+.cor-tx.at-ml { left: 120px; top: 50%; translate: 0 -50%; max-width: 680px; }
+.cor .scrim.r { background: linear-gradient(270deg, rgba(0,3,30,.86) 0%, rgba(0,3,30,.45) 38%, transparent 64%); }
+
+/* ── PUI: 두 번 · 세 번 톡 (점이 톡톡 켜짐) ── */
+.cor-taps { margin: 48px 0 0; padding: 0; display: grid; gap: 18px; justify-items: end; }
+.cor-taps li { list-style: none; min-width: 440px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 22px; align-items: center; text-align: left;
+  padding: 22px 30px; border-radius: 26px; background: rgba(10,16,70,.5); border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.cor-taps .tp { grid-row: span 2; display: flex; gap: 8px; }
+.cor-taps .tp i { width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.25); animation: corTap 2.4s infinite; }
+.cor-taps .tp i:nth-child(2) { animation-delay: .22s; } .cor-taps .tp i:nth-child(3) { animation-delay: .44s; }
+@keyframes corTap { 0%, 8% { background: rgba(255,255,255,.25); box-shadow: none; } 10%, 22% { background: #C8FF00; box-shadow: 0 0 18px #C8FF00; } 30%, 100% { background: rgba(255,255,255,.25); box-shadow: none; } }
+.cor-taps b { font: 600 29px/1.2 var(--f-sans); color: var(--ink-strong); }
+.cor-taps p { margin: 4px 0 0; font: 400 22px/1.4 var(--f-sans); color: var(--ink-dim); }
+
+/* ── Synk: 뒤에서 느리게 숨 쉬는 원 + 네 단계 ── */
+.cor-breath { position: absolute; right: 12%; top: 16%; width: 560px; height: 560px; pointer-events: none; }
+.cor-breath i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(0,6,47,.18); animation: corBreath 10s ease-in-out infinite; }
+.cor-breath i:nth-child(1) { background: radial-gradient(circle, rgba(200,255,0,.35), rgba(200,255,0,0) 68%); border-color: rgba(200,255,0,.6); }
+.cor-breath i:nth-child(2) { inset: -70px; animation-delay: .4s; } .cor-breath i:nth-child(3) { inset: -150px; animation-delay: .8s; opacity: .6; }
+@keyframes corBreath { 0%, 100% { scale: .82; } 45% { scale: 1.06; } 55% { scale: 1.06; } }
+.cor-flow { position: absolute; z-index: 2; left: 120px; right: 120px; bottom: 110px; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.cor-flow li { list-style: none; padding: 30px 30px 34px; border-radius: 28px; background: rgba(255,255,255,.62); border: 1px solid rgba(0,6,47,.1); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.cor-flow i { font: 500 18px/1 var(--f-mono); font-style: normal; color: rgba(0,6,47,.45); }
+.cor-flow b { display: block; margin: 14px 0 10px; font: 600 37px/1.1 var(--f-sans); color: #00062F; }
+.cor-flow p { margin: 0; font: 400 22px/1.5 var(--f-sans); color: rgba(0,6,47,.66); text-wrap: pretty; }
+
+/* ── 열선: 모듈 옆모습 위로 붉은 온기가 번졌다 식음 ── */
+.cor-heat { background: #fff; }
+.cor-visual { position: absolute; right: 2%; top: 50%; translate: 0 -50%; width: 62%; aspect-ratio: 16 / 9; }
+.cor-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.cor-visual .warm { position: absolute; left: 18%; right: 18%; top: 14%; bottom: 14%; border-radius: 50%; mix-blend-mode: multiply;
+  background: radial-gradient(closest-side, rgba(255,106,61,.85), rgba(255,74,28,.35) 60%, rgba(255,74,28,0)); opacity: 0; filter: blur(10px); }
+.cor-heat.is-on .warm { animation: corWarm 6s ease-in-out 1.2s infinite; }
+@keyframes corWarm { 0% { opacity: 0; scale: .8; } 45%, 70% { opacity: 1; scale: 1.05; } 100% { opacity: 0; scale: .9; } }
+
+/* ── 아침 햅틱: 새벽빛 위로 퍼지는 진동 물결 ── */
+.cor-wake { background: radial-gradient(90% 70% at 50% 110%, #ffcf8a 0%, #e98a6a 22%, #4b3f86 52%, #0b0f3a 80%); }
+.cor-ripple { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.cor-ripple i { position: absolute; left: -200px; top: -200px; width: 400px; height: 400px; border-radius: 50%; border: 2px solid rgba(200,255,0,.7); opacity: 0; }
+.cor-wake.is-on .cor-ripple i { animation: corRipple 3.2s cubic-bezier(.2,.6,.3,1) infinite; }
+.cor-ripple i:nth-child(2) { animation-delay: .8s !important; } .cor-ripple i:nth-child(3) { animation-delay: 1.6s !important; } .cor-ripple i:nth-child(4) { animation-delay: 2.4s !important; }
+@keyframes corRipple { 0% { opacity: .9; scale: .3; } 100% { opacity: 0; scale: 2.6; } }
+.cor-time { margin: 0 0 18px; font: 500 34px/1 var(--f-mono); letter-spacing: .2em; color: #C8FF00; }
+
+/* ── 사진을 자르지 않는 장: 오른쪽에 사진 통째로, 왼쪽에 글 (배경은 사진 바탕색 --sbg) ── */
+.cor-split { background: var(--sbg, #fff); }
+.cor-split-img { position: absolute; right: 60px; top: 90px; bottom: 90px; width: calc(100% - 860px); object-fit: contain; }
+.cor-split-img.two { display: grid; grid-template: 1fr 1fr / 1fr; grid-auto-flow: row; gap: 10px; }
+.cor-split-img.two img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.cor-sw { display: flex; gap: 22px; margin: 34px 0 0; padding: 0; }
+.cor-sw li { list-style: none; display: flex; align-items: center; gap: 10px; font: 500 20px/1 var(--f-sans); color: #00062F; }
+.cor-sw li::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,6,47,.2); }
+.cor-inset { display: block; margin-top: 34px; width: 440px; aspect-ratio: 16 / 9; object-fit: cover; object-position: 60% 50%; border-radius: 22px; }
+
+/* ── GUI: 실제 앱 화면 두 대 ── */
+.cor-gui { background: radial-gradient(70% 80% at 75% 40%, #1b2a8f 0%, #050a3a 55%, #020522 100%); }
+.cor-phones { position: absolute; z-index: 3; right: 140px; top: 50%; margin-top: -380px; display: flex; gap: 60px; }
+
+@media (prefers-reduced-motion: reduce) { .cor-taps .tp i, .cor-breath i, .cor-heat .warm, .cor-ripple i { animation: none !important; } }
+
+/* ══ 2026-12-13 추가 ══ */
+/* 구석 NOCTA LAB 로고 (어두운 장 = 원본, 밝은 장 = LAB 남색, SYNK = 전부 남색) */
+
+/* 크게 받쳐 주는 한 줄 */
+.cor-lead { margin: 30px 0 0; max-width: none; font: 600 39px/1.32 var(--f-sans); letter-spacing: -.025em; color: var(--ink-strong); text-wrap: balance; }
+.cor.on-light .cor-lead { color: #00062F; }
+.cor-tx.at-c .cor-lead { margin-left: auto; margin-right: auto; }
+.cor-lead b { font-weight: 700; background: linear-gradient(transparent 62%, var(--lime) 62%, var(--lime) 92%, transparent 92%); }
+
+/* 3 No — 더 크고 꽉 차게 */
+.cor-3no .cor-tx.at-tl { top: 150px; }
+.cor-3no .cor-no { bottom: 110px; gap: 28px; }
+.cor-3no .cor-no li { min-height: 380px; padding: 44px 44px 48px; display: flex; flex-direction: column; background: rgba(255,255,255,.72); }
+.cor-3no .cor-no i { font: 500 20px/1 var(--f-mono); font-style: normal; letter-spacing: .04em; color: rgba(0,6,47,.5); }
+.cor-3no .cor-no b { margin-top: auto; font-size: 54px; }
+.cor-3no .cor-no p { font-size: 23px; }
+
+
+/* 충전 영상은 흰 배경 */
+.cor.cor-charge .cor-ph { background: #fff; }
+.cor.cor-charge .cor-ph::before { display: none; }
+
+/* ══ 2026-12-13 (2) ══ */
+/* 흰 바탕 장은 배경 사진(bg-06~10)으로 채우고, 흰 바탕 사진·영상은 곱하기로 얹어 흰 부분이 배경이 되게 */
+.cor-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
+.cor.filled .cor-ph, .cor.cor-charge.filled .cor-ph { background: transparent; mix-blend-mode: multiply; }
+.cor.filled .cor-ph::before { display: none; }
+.cor.filled :is(.cor-split-img:not(.cor-cut), .cor-visual, .cor-frames) { mix-blend-mode: multiply; }
+.cor.cor-split.filled { background: none; }
+.cor-layers .cor-bgsoft { opacity: .8; }
+
+/* NOCTA LAB 로고: 머리글처럼 시트에 붙어 장이 넘어가도 움직이지 않음 (js/cor.js 가 #sheet 에 .cor-logo 를 넣음) */
+.cor-logo { display: none; position: absolute; z-index: 30; right: 64px; bottom: 50px; width: 150px; height: 36px; pointer-events: none;
+  background: url(../assets/cor/logo-on-dark.svg) no-repeat right center / contain; transition: opacity .4s; }
+.sheet[data-section="cor"] .cor-logo { display: block; }
+.sheet.cor-light .cor-logo { background-image: url(../assets/cor/logo-navy.svg); opacity: .85; }
+
+/* 태그 장: 누끼 태그 + 큰 지퍼 매크로 */
+.cor-tag .cor-split-img { right: 40px; width: calc(100% - 980px); }
+.cor-tag .cor-inset { width: 780px; margin-top: 44px; border-radius: 26px; }
+.cor-tag .cor-tx.at-ml { top: 150px; translate: none; }
+
+/* 모듈 장: 두 사진 가로로 */
+.cor-split-img.two { grid-template: 1fr / 1fr 1fr; align-items: center; }
+
+/* SYNK — 원본 사진 그대로. 들어올 때 라임 빛이 터지며 사진이 당겨 들어옴 */
+.cor.cor-synk .cor-ph.synk-bg::before { display: none; }
+.cor-synk .synk-mod { position: absolute; z-index: 1; right: 40px; top: 40px; width: 980px; mix-blend-mode: multiply; pointer-events: none; }
+.cor-synk .cor-tx, .cor-synk .cor-lead { color: #00062F; }
+.cor-synk .cor-flow li { background: #00062F; border-color: #00062F; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.cor-synk .cor-flow i { color: rgba(200,255,0,.6); }
+.cor-synk .cor-flow b { color: #C8FF00; }
+.cor-synk .cor-flow p { color: rgba(255,255,255,.72); }
+.cor-synk::before { content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #C8FF00 0%, #C8FF00 30%, rgba(200,255,0,.6) 55%, rgba(200,255,0,0) 80%); }
+.cor-synk.is-on::before { animation: synkFlash 1.5s cubic-bezier(.2,.7,.2,1) both; }
+.cor-synk.is-on .synk-bg img, .cor-synk.is-on .synk-mod { animation: synkPull 1.6s cubic-bezier(.16,.84,.24,1) both; }
+@keyframes synkFlash { 0% { opacity: 0; scale: .3; } 18% { opacity: 1; scale: 1.1; } 100% { opacity: 0; scale: 2.4; } }
+@keyframes synkPull { 0% { scale: 1.35; filter: blur(30px) saturate(1.6); } 100% { scale: 1; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .cor-synk.is-on::before, .cor-synk.is-on .synk-bg img, .cor-synk.is-on .synk-mod { animation: none; } }
+.cor.cor-synk .cor-ph.synk-bg::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.42) 42%, rgba(255,255,255,0) 68%); }
+.cor-tag .cor-split-img { right: 110px; top: 130px; bottom: 120px; width: 720px; object-position: 50% 50%; }
+.cor-tag .cor-inset { width: 880px; }
+.cor-split-img.two img { scale: 1.7; }
+
+/* ══ 2026-12-13 (3) ══ */
+/* 한국어가 단어 중간에서 끊기지 않게 */
+.cor { word-break: keep-all; overflow-wrap: break-word; }
+
+/* 배경 없앤 장: 내부 · 충전 */
+.cor.cor-charge .cor-ph { background: #fff; mix-blend-mode: normal; }
+.cor-split-img.cor-cut { mix-blend-mode: normal; filter: drop-shadow(0 30px 40px rgba(0,6,47,.18)); }
+
+/* 열선: 외피 모양 그대로 붉게 (module-side-mask.png 로 가림) */
+.cor-visual .warm2 { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(60% 70% at 50% 50%, #ff2a1a 0%, #ff4a2a 45%, #ff8a3a 75%, rgba(255,140,60,.4) 100%);
+  -webkit-mask: url(../assets/cor/module-side-mask.png) center / contain no-repeat; mask: url(../assets/cor/module-side-mask.png) center / contain no-repeat;
+  mix-blend-mode: multiply; }
+.cor-heat.is-on .warm2 { animation: corWarm2 5s ease-in-out .8s infinite; }
+@keyframes corWarm2 { 0% { opacity: 0; } 40%, 72% { opacity: .95; } 100% { opacity: 0; } }
+.cor-heat .warm { display: none; }
+
+/* Just hold (어두운 사진) */
+.cor-hold .cor-lead { color: var(--ink-strong); }
+.cor-hold .cor-lead b { background: none; color: var(--lime); }
+
+/* PUI 밝은 배경 */
+.cor-pui.on-light .cor-taps li { background: rgba(255,255,255,.66); border-color: rgba(0,6,47,.1); }
+.cor-pui.on-light .cor-taps b { color: #00062F; }
+.cor-pui.on-light .cor-taps p { color: rgba(0,6,47,.62); }
+.cor-pui.on-light .cor-taps .tp i { background: rgba(0,6,47,.2); }
+
+/* SYNK 여섯 단계 */
+.cor-flow.six { grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.cor-flow.six li { padding: 24px 22px 26px; }
+.cor-flow.six b { font-size: 32px; margin: 10px 0 8px; }
+.cor-flow.six p { font-size: 18px; }
+
+/* Synchronization 장 */
+.cor-sync { background: radial-gradient(70% 80% at 70% 50%, #0c1a6b 0%, #00062F 70%); }
+.cor-sync .cor-ripple { left: 70%; }
+.cor-sync.is-on .cor-ripple i { animation: corRipple 3.2s cubic-bezier(.2,.6,.3,1) infinite; }
+.sync-ex { position: absolute; z-index: 2; left: 120px; right: 120px; bottom: 110px; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.sync-ex li { list-style: none; padding: 30px 30px 34px; border-radius: 28px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.sync-ex i { font: 500 16px/1 var(--f-mono); font-style: normal; letter-spacing: .08em; color: rgba(237,241,250,.5); }
+.sync-ex b { display: block; width: fit-content; margin: 14px 0 10px; font: 600 34px/1.15 var(--f-sans); color: var(--ink-strong); }
+.sync-ex p { margin: 0; font: 400 19px/1.5 var(--f-sans); color: var(--ink-dim); }
+.sync-ex li.is-me { background: rgba(200,255,0,.12); border-color: rgba(200,255,0,.55); }
+.sync-ex li.is-me b, .sync-ex li.is-me i { color: #C8FF00; }
+
+/* User Journey Map */
+.cor-journey { background:
+  radial-gradient(circle, rgba(237,241,250,.10) 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+  radial-gradient(60% 70% at 80% 40%, #0b1866 0%, #00062F 72%); }
+.jm-k { margin: 0 0 14px; font: 500 18px/1 var(--f-mono); letter-spacing: .14em; color: #C8FF00; }
+.jm-title { top: 110px; }
+.jm-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.jm-path path { fill: none; stroke: rgba(200,255,0,.45); stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; }
+.jm-face { display: block; width: 120px; height: 120px; padding: 6px; border-radius: 34px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-sizing: border-box; }
+.jm-card { position: absolute; z-index: 2; top: 300px; width: 320px; height: 330px; padding: 30px 32px; box-sizing: border-box; border-radius: 34px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); color: var(--ink-strong); }
+.jm-cap { margin: 0 0 18px; font: 500 26px/1 var(--f-mono); color: var(--ink-strong); }
+.jm-persona { left: 120px; display: flex; flex-direction: column; }
+.jm-persona .jm-face { width: 150px; height: 150px; margin: 6px 0 auto; background: none; border: 0; }
+.jm-persona b { font: 600 26px/1.2 var(--f-sans); }
+.jm-status { left: 462px; }
+.jm-status ul { margin: 0; padding: 0; display: grid; gap: 22px; }
+.jm-status li { list-style: none; display: flex; gap: 14px; align-items: center; font: 400 22px/1.3 var(--f-sans); color: var(--ink-dim); }
+.jm-status li i { width: 18px; font: 600 20px/1 var(--f-mono); font-style: normal; color: #C8FF00; text-align: center; }
+.jm-node { position: absolute; z-index: 2; width: 320px; }
+.jm-node > p { margin: 18px 0 0; padding: 26px 24px; border-radius: 28px; text-align: center; font: 400 21px/1.45 var(--f-sans); color: var(--ink-strong);
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.jm-cor, .jm-end { width: 310px; }
+.jm-cor .jm-face, .jm-end .jm-face { border-color: rgba(200,255,0,.4); }
+.jm-name { position: absolute; left: 150px; top: 46px; font: 600 26px/1 var(--f-mono); color: #C8FF00; letter-spacing: .04em; }
+.jm-cor > p, .jm-end > p, .jm-mode { background: rgba(130,200,60,.22); border-color: rgba(200,255,0,.32); }
+.jm-mode { margin-top: 12px; padding: 22px 24px; border-radius: 28px; border: 1px solid rgba(200,255,0,.32); text-align: center; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.jm-mode b { display: block; font: 500 24px/1.2 var(--f-mono); color: #C8FF00; }
+.jm-mode small { display: block; margin-top: 8px; font: 400 18px/1.45 var(--f-sans); color: var(--ink-dim); }
+.jm-br { position: absolute; left: -26px; right: -26px; top: -22px; bottom: -22px; pointer-events: none;
+  background:
+    linear-gradient(#C8FF00,#C8FF00) 0 0 / 52px 4px no-repeat, linear-gradient(#C8FF00,#C8FF00) 0 0 / 4px 52px no-repeat,
+    linear-gradient(#C8FF00,#C8FF00) 100% 0 / 52px 4px no-repeat, linear-gradient(#C8FF00,#C8FF00) 100% 0 / 4px 52px no-repeat,
+    linear-gradient(#C8FF00,#C8FF00) 0 100% / 52px 4px no-repeat, linear-gradient(#C8FF00,#C8FF00) 0 100% / 4px 52px no-repeat,
+    linear-gradient(#C8FF00,#C8FF00) 100% 100% / 52px 4px no-repeat, linear-gradient(#C8FF00,#C8FF00) 100% 100% / 4px 52px no-repeat; }
+@media (prefers-reduced-motion: reduce) { .cor-heat .warm2, .cor-sync .cor-ripple i { animation: none !important; } }
+.cor .jm-name { position: absolute; left: 140px; top: 46px; }
+.jm-card { top: 330px; height: 300px; }
+.cor-visual { isolation: isolate; }
+.cor-visual .warm2 { mix-blend-mode: color; background: radial-gradient(60% 70% at 50% 50%, #ff1e0f 0%, #ff3a1c 50%, #ff6a2a 100%); }
+.cor-hold .cor-lead { font-size: 54px; text-shadow: 0 2px 30px rgba(0,3,30,.5); }
+
+/* ══ 2026-12-13 (4) ══ */
+/* 디자인 시스템 배경: 남색 위에 은은한 오로라 (점 격자 없음) */
+.cor.cor-aurora { background:
+  radial-gradient(48% 58% at 12% -6%, rgba(61,107,255,.42), transparent 70%),
+  radial-gradient(42% 52% at 92% 12%, rgba(123,92,255,.30), transparent 72%),
+  radial-gradient(55% 50% at 64% 112%, rgba(62,230,224,.14), transparent 72%),
+  #030622; }
+.cor-sync.cor-aurora { background:
+  radial-gradient(40% 55% at 78% 40%, rgba(200,255,0,.10), transparent 70%),
+  radial-gradient(48% 58% at 12% -6%, rgba(61,107,255,.42), transparent 70%),
+  radial-gradient(42% 52% at 92% 92%, rgba(123,92,255,.26), transparent 72%), #030622; }
+
+/* 저니맵 리디자인: 유리 카드 · 부드러운 선 */
+.cor-journey .jm-path path { stroke: rgba(200,255,0,.5); stroke-width: 2.5; stroke-dasharray: 1 11; }
+.cor-journey .jm-card, .cor-journey .jm-node > p, .cor-journey .jm-face { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 60px rgba(0,3,30,.35); }
+.cor-journey .jm-face { border-radius: 30px; }
+.jm-persona { overflow: hidden; }
+.jm-persona img { position: absolute; right: 6px; bottom: 50px; height: 230px; width: auto; filter: drop-shadow(0 16px 24px rgba(0,3,30,.45)); }
+.jm-persona b { position: absolute; left: 32px; bottom: 28px; }
+.cor-journey .jm-cor > p, .cor-journey .jm-end > p, .cor-journey .jm-mode { background: rgba(200,255,0,.10); border-color: rgba(200,255,0,.34); }
+.cor-journey .jm-cor .jm-face, .cor-journey .jm-end .jm-face { background: rgba(200,255,0,.08); border-color: rgba(200,255,0,.4); }
+
+/* 태그 장: 지퍼 더 크게, 태그는 조금 좁게 */
+.cor-tag .cor-split-img { width: 620px; right: 90px; }
+.cor-tag .cor-inset { width: 960px; }
+
+/* 4색 라인업 더 크게 */
+.cor-split-img.cor-lineup { right: 10px; top: 40px; bottom: 40px; width: calc(100% - 700px); }
+
+/* 크롬하츠 패턴 장 */
+.cor.ch-pat { background:
+  url(../assets/cor/ch-pattern.png) 0 0 / 400px 340px repeat,
+  url(../assets/cor/ch-pattern.png) 200px 170px / 400px 340px repeat, #f4f4f2; }
+.cor.ch-pat::before { content: ""; position: absolute; inset: 0; background: radial-gradient(58% 70% at 58% 48%, rgba(244,244,242,.92) 0%, rgba(244,244,242,.6) 45%, rgba(244,244,242,0) 75%); pointer-events: none; }
+.ch-pat .ch-mod { position: absolute; z-index: 1; right: 4%; top: 50%; translate: 0 -50%; width: 66%; mix-blend-mode: multiply; pointer-events: none; }
+.ch-pat .cor-tx { z-index: 2; }
+.ch-pat .ch-t { color: #0b0b0c; }
+.ch-pat .cor-s { color: rgba(11,11,12,.62); }
+
+/* Just hold (밤 사진, 아래 왼쪽) */
+.cor-hold .cor-tx.at-bl .cor-lead { margin-top: 22px; }
+.cor.ch-pat::before { background: radial-gradient(52% 64% at 60% 48%, rgba(244,244,242,.96) 0%, rgba(244,244,242,.75) 50%, rgba(244,244,242,.15) 80%), linear-gradient(90deg, rgba(244,244,242,.9), rgba(244,244,242,0) 40%); }
+.cor-tag .cor-tx.at-ml { max-width: none; width: 980px; } .cor-tag .cor-inset { max-width: none; width: 980px; }
+
+/* ══ 2026-12-13 (5) ══ */
+/* 모든 장 상단 가운데 작은 소제목 */
+.cor-k { position: absolute; z-index: 4; left: 50%; top: 64px; translate: -50% 0; margin: 0; font: 500 15px/1 var(--f-mono); letter-spacing: .22em; color: #C8FF00; white-space: nowrap; pointer-events: none; }
+.cor.on-light .cor-k { color: rgba(0,6,47,.55); }
+
+/* 2 Problem 키워드 */
+.cor-keys { display: flex; gap: 12px; margin: 34px 0 0; padding: 0; }
+.cor-keys li { list-style: none; padding: 12px 22px; border-radius: 999px; font: 600 22px/1 var(--f-sans); color: #00062F; background: #C8FF00; }
+
+/* 3 저니맵 */
+.cor-journey .cor-tx.at-tl { top: 130px; }
+.jm2-persona { position: absolute; z-index: 2; left: 120px; top: 300px; width: 320px; height: 600px; padding: 30px; box-sizing: border-box; border-radius: 32px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); display: flex; flex-direction: column; }
+.jm2-persona img { height: 250px; width: auto; align-self: center; }
+.jm2-persona b { margin: 18px 0 16px; font: 600 30px/1.2 var(--f-sans); color: var(--ink-strong); }
+.jm2-persona ul { margin: 0; padding: 0; display: grid; gap: 10px; }
+.jm2-persona li { list-style: none; font: 400 20px/1.3 var(--f-sans); color: var(--ink-dim); padding-left: 18px; position: relative; }
+.jm2-persona li::before { content: ""; position: absolute; left: 0; top: .5em; width: 6px; height: 6px; border-radius: 50%; background: #C8FF00; }
+.jm2-curve { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.jm2-line { fill: none; stroke: url(#jm2g); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 12px rgba(200,255,0,.25)); }
+.jm2-axis { stroke: rgba(255,255,255,.14); stroke-width: 1.5; stroke-dasharray: 2 8; }
+.jm2-col { position: absolute; z-index: 2; top: 300px; height: 600px; box-sizing: border-box; padding: 0 10px; }
+.jm2-col + .jm2-col::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid rgba(255,255,255,.07); }
+.jm2-st { margin: 0; text-align: center; font: 600 22px/1.2 var(--f-sans); color: var(--ink-strong); }
+.jm2-st i { display: block; margin-bottom: 8px; font: 500 14px/1 var(--f-mono); font-style: normal; letter-spacing: .16em; color: var(--ink-faint); }
+.jm2-st b { color: #C8FF00; font-weight: 600; }
+.jm2-face { position: absolute; left: 50%; translate: -50% 0; width: 80px; height: 80px; margin-top: -40px; border-radius: 50%; background: #070d3a; box-shadow: 0 0 0 1px rgba(255,255,255,.16); }
+.jm2-face svg { width: 100%; height: 100%; }
+.jm2-card { position: absolute; left: 10px; right: 10px; top: 430px; bottom: 0; padding: 22px 20px; box-sizing: border-box; border-radius: 24px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); display: flex; flex-direction: column; gap: 14px; }
+.jm2-card p { margin: 0; font: 400 19px/1.45 var(--f-sans); color: var(--ink-dim); text-align: center; }
+.jm2-mode { margin-top: auto; text-align: center; font: 400 15px/1.4 var(--f-sans); color: rgba(200,255,0,.8); }
+.jm2-mode b { display: block; font: 600 20px/1.3 var(--f-sans); color: #C8FF00; }
+.jm2-col.is-cor .jm2-card, .jm2-col.is-end .jm2-card { background: rgba(200,255,0,.09); border-color: rgba(200,255,0,.4); }
+.jm2-col.is-cor .jm2-face, .jm2-col.is-end .jm2-face { box-shadow: 0 0 0 2px #C8FF00, 0 0 30px rgba(200,255,0,.35); }
+.jm2-col.is-cor .jm2-card p, .jm2-col.is-end .jm2-card p { color: var(--ink-strong); }
+
+/* 4 3 No: 위 여백 줄이고 카드 정리 */
+.cor-3no .cor-tx.at-tl { top: 118px; }
+.cor-3no .cor-big { font-size: 150px; }
+.cor-3no .cor-no { bottom: 100px; }
+.cor-3no .cor-no li { min-height: 300px; }
+.cor-3no .cor-no b { font: 600 50px/1.1 var(--f-sans); letter-spacing: -.03em; }
+.cor-3no .cor-no p { font: 400 24px/1.5 "Pretendard Variable", "Pretendard", var(--f-sans); }
+
+/* 6 두 번 톡 · 세 번 톡 열 맞춤 */
+.cor-taps .tp { width: 70px; justify-content: flex-start; }
+.cor-taps li { grid-template-columns: 70px 1fr; }
+
+/* 10·11 Synchronization · SYNK 같은 글꼴 · 같은 위치 */
+.cor-tx.syn-tx { left: 120px; top: 118px; }
+.cor-big.syn-t { font: 600 150px/.95 var(--f-sans) !important; letter-spacing: -.05em; }
+.syn-tx .cor-lead { margin-top: 28px; }
+.syn-wave { position: absolute; z-index: 2; right: 120px; top: 340px; width: 760px; }
+.syn-wave svg { width: 100%; height: auto; overflow: visible; }
+.syn-wave path { fill: none; stroke-width: 6; stroke-linecap: round; }
+.syn-wave .w1 { stroke: rgba(237,241,250,.75); }
+.syn-wave .w2 { stroke: #C8FF00; filter: drop-shadow(0 0 10px rgba(200,255,0,.5)); }
+.syn-wave p { display: flex; gap: 26px; justify-content: flex-end; margin: 10px 0 0; font: 500 18px/1 var(--f-sans); color: var(--ink-dim); }
+.syn-wave p span::before { content: ""; display: inline-block; width: 24px; height: 4px; border-radius: 2px; margin-right: 10px; vertical-align: middle; background: rgba(237,241,250,.75); }
+.syn-wave p .l2::before { background: #C8FF00; }
+.cor-sync .sync-ex { bottom: 100px; }
+
+/* 13 '햅틱' 글자가 떨림 */
+.cor-wake em.buzz { display: inline-block; }
+.cor-wake.is-on em.buzz { animation: corBuzz 1.8s 1.2s infinite; }
+@keyframes corBuzz { 0%, 30%, 100% { translate: 0 0; rotate: 0deg; }
+  3% { translate: -3px 0; rotate: -1deg; } 6% { translate: 3px 0; rotate: 1deg; } 9% { translate: -3px 0; rotate: -1deg; } 12% { translate: 3px 0; rotate: 1deg; }
+  15% { translate: -2px 0; } 18% { translate: 2px 0; } 21% { translate: -1px 0; } 24% { translate: 1px 0; } }
+
+/* 22 GUI 폰 한 대 */
+.cor-gui .cor-phones { justify-content: center; }
+
+/* 23 크롬하츠 패턴: 가장자리에서 떼어 둔 격자, 그라디언트 없음 */
+.cor.ch-pat { background: #fff; }
+.cor.ch-pat::before { content: none; }
+.ch-grid { position: absolute; inset: 0; z-index: 0; }
+.ch-grid i { position: absolute; width: 140px; height: 140px; background: url(../assets/cor/ch-flower.png) center / contain no-repeat; opacity: .9; }
+.ch-prod { position: absolute; z-index: 1; left: 50%; top: 54%; translate: -50% -50%; width: 78%; pointer-events: none; filter: drop-shadow(0 30px 40px rgba(0,0,0,.25)); }
+.ch-pat .ch-t, .ch-white .ch-t { color: #0b0b0c; }
+.ch-pat .cor-tx.at-tl { top: 118px; }
+/* 24 블랙 모듈: 그냥 흰 바탕 */
+.cor.ch-white { background: #fff; }
+.ch-white .ch-prod { width: 66%; left: 60%; filter: none; }
+.ch-white .cor-s { color: rgba(11,11,12,.62); }
+.cor-3no .cor-no li { min-height: 0; padding: 40px 44px 44px; } .cor-3no .cor-no b { margin-top: 0; }
+.sync-ex i { font: 500 16px/1 var(--f-sans); letter-spacing: 0; }
+.cor-split-img.cor-lineup { left: auto; right: 110px; top: 24px; bottom: 24px; width: auto; height: calc(100% - 48px); max-width: none; object-fit: contain; }
+.cor-split-img.cor-lineup { top: 104px; height: calc(100% - 128px); }
+.cor-tag .cor-tx.at-ml, .cor-tag .cor-inset { width: 860px; }
+.cor-tag .cor-split-img { top: 418px; bottom: 107px; right: 110px; width: 700px; height: auto; object-fit: contain; object-position: center; }
+.cor-tag .cor-split-img { height: 483px; }
+.ch-grid i { opacity: .38; } .ch-pat .cor-tx { text-shadow: 0 0 18px #fff, 0 0 36px #fff; } .ch-pat .cor-tx.at-tl { top: 130px; }

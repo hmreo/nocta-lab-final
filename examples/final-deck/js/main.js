@@ -364,7 +364,15 @@
     const panes = [...track.querySelectorAll(":scope > .pane")], prevK = panes.findIndex(p => p.classList.contains("is-on"));
     const show = () => {
       panes.forEach((p, j) => p.classList.toggle("is-on", j === k));
-      if (s.k === "sonno") updateSonnoPhoneLight(panes[k]);
+      if (s.k === "sonno") {
+        track.querySelector(".is-blurring")?.classList.remove("is-blurring");
+        if (prevK !== k && panes[k].matches(".sonno-render-blur, .sonno-slide-sequence")) {
+          panes[prevK]?.classList.add("is-blurring");
+        }
+        const display = panes[k].querySelector("iframe[data-sonno-display]");
+        if (display && !display.hasAttribute("src")) display.src = display.dataset.sonnoDisplay;
+        updateSonnoPhoneLight(panes[k]);
+      }
     };
     if (team) {
       track.style.translate = "0px 0";

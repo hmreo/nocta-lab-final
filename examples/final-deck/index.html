@@ -10,7 +10,7 @@
   window.load = (src) => document.write(src.endsWith(".css")
     ? `<link rel="stylesheet" href="${src}?v=${V}">`
     : `<script src="${src}?v=${V}"><\/script>`);
-  ["css/tokens.css", "css/deck.css", "css/lab.css", "css/main.css", "css/chapter2.css", "css/brand.css", "css/system.css"].forEach(load);
+  ["css/tokens.css", "css/deck.css", "css/lab.css", "css/main.css", "css/chapter2.css", "css/brand.css", "css/system.css", "css/cor.css"].forEach(load);
 </script>
 </head>
 <body>
@@ -364,17 +364,360 @@
     </div>
   </section>
   <!-- ▼ COR · 강현명 -->
+  <!-- 사진이 창 전체를 채우는 15장. 사진·영상은 assets/cor/ 에 data-file 이름 그대로 넣으면 바로 뜬다 (파일 목록 assets/cor/README.md).
+       넘김: 모든 장이 흐림으로 이어짐 — 새 장이 흐린 채로 앞 장 위에 겹쳐 나타나며 선명해짐. 위에서 내려오는 넘김이 필요한 장은 fx-down.
+       글리프 강조: data-gl 을 붙인 요소의 네 모서리에서 글리프가 깜빡이다 십자로 멈춤 (장에 들어올 때 · 내부 장면이 바뀔 때 · 크기 장의 겹이 바뀔 때).
+       글자: cor-tx(at-bl 왼쪽아래 · at-tl 왼쪽위 · at-br 오른쪽아래 · at-c 가운데) / cor-big 큰 글자 / cor-h 제목 / cor-s 설명 / scrim 글자 뒤 어둠
+       스타일 css/cor.css · 동작 js/cor.js -->
   <section data-k="cor">
-    <!-- COR 3D 뷰어 (강현명 · cor/ 폴더, 원본 nocta-cor). 창 전체를 채우고, 조작은 뷰어 아래 유리 패널에서 -->
-    <!-- COR 가치제안: 2-5 "확인 없이 몸의 리듬을 읽고 가라앉힌다"를 세 가지로 -->
-    <div class="pane"><h2 class="hx" data-in style="--i:1">확인 없이, 몸의 리듬을<br><em>읽고 가라앉힌다</em></h2>
-      <div class="cols" style="grid-template-columns:repeat(3,1fr); margin-top:56px">
-        <div class="g" data-in style="--i:2"><h4>01 · No screen, no score</h4><p style="font-size:40px; font-weight:700; margin:6px 0 14px">보지 않아도 읽는다</p><p>화면도 수면 점수도 없이, 안고 있는 동안 센서가 뒤척임과 호흡 리듬을 알아서 읽는다.</p><p class="t-small" style="margin-top:18px; color:var(--ink-faint)">→ 점수 확인의 악순환(오쏘솜니아)을 끊는다</p></div>
-        <div class="g" data-in style="--i:3"><h4>02 · Just hold it</h4><p style="font-size:40px; font-weight:700; margin:6px 0 14px">노력 없이 맞춰진다</p><p>몸에 맞게 길이가 늘고 모듈로 이어진다. 조작은 천을 두 번 톡 두드려 온기를 켜는 것뿐.</p><p class="t-small" style="margin-top:18px; color:var(--ink-faint)">→ 앱보다 ‘쉬운 것’을 고르는 2030에게</p></div>
-        <div class="g is-key" data-in style="--i:4"><h4 style="color:var(--lime)">03 · Calm before sleep</h4><p style="font-size:40px; font-weight:700; margin:6px 0 14px">몸이 먼저 가라앉는다</p><p>열선의 온기와 숨을 따라가는 느린 햅틱 리듬이 긴장을 풀어, 과각성을 몸에서부터 낮춘다.</p><p class="t-small" style="margin-top:18px; color:var(--ink-faint)">→ 잠은 몸이 이완될 때 찾아온다</p></div>
-      </div></div>
-    <div class="pane is-full"><iframe class="viewer3d" data-src="cor/index.html?embed" title="NOCTA COR 3D 뷰어" allow="fullscreen"></iframe></div>
+    <!-- 01 오프닝 · cor hero v2 영상 (모듈 확대 → 흰 배경의 모듈 ×3, 6초, 한 번 재생 후 마지막 장면에 멈춤). 타일을 열면 흐림에서 시작 -->
+    <div class="pane is-full cor on-light cor-hero filled">
+      <img class="cor-fill" src="assets/cor/bg-06.webp" alt="">
+      <div class="cor-ph" data-n="01" data-file="assets/cor/01-hero-turntable.mp4">
+        <video src="assets/cor/01-hero-turntable.mp4" muted playsinline preload="auto"></video></div>
+      <div class="cor-tx at-top">
+        <h2 class="cor-big" data-in data-gl style="--i:1">COR</h2>
+        <p class="cor-lead" data-in style="--i:2"><b>SYNK</b> 바디필로우</p></div>
+    </div>
+
+    <!-- 오프닝 2 · 글 없이, 앞으로 재생 → 거꾸로 재생을 반복 (cor hero v2.bip.92) -->
+    <div class="pane is-full cor on-light cor-loop filled">
+      <img class="cor-fill" src="assets/cor/bg-06.webp" alt="">
+      <div class="cor-ph" data-n="01B" data-file="assets/cor/01-hero-pingpong.mp4">
+        <video src="assets/cor/01-hero-pingpong.mp4" muted loop playsinline preload="metadata"></video></div>
+    </div>
+
+    <!-- 02 Insight → Solution · 어두운 침실, 손목 위 스마트워치만 빛남 (Seedream) -->
+    <div class="pane is-full cor">
+      <div class="cor-ph" data-n="02" data-file="assets/cor/02-insight-watch.webp">
+        <img src="assets/cor/02-insight-watch.webp" alt=""></div>
+      <div class="scrim l"></div>
+      <p class="cor-k" aria-hidden="true">PROBLEM</p>
+      <div class="cor-tx at-bl">
+        <h2 class="cor-h" data-in data-gl style="--i:1">잘 자려고 찬 워치,<br>밤새 <em>깨어 있는 손목</em></h2>
+        <ul class="cor-keys" data-in style="--i:2"><li>밤새 착용</li><li>데이터 위주</li></ul></div>
+    </div>
+
+    <!-- User Journey Map · 스트레스 → 취침 지연 → 각성 → COR 을 안음(Synk Active) → 입면(Stand By) -->
+    <div class="pane is-full cor cor-journey cor-aurora">
+      <p class="cor-k" aria-hidden="true">USER JOURNEY MAP</p>
+      <div class="cor-tx at-tl"><h2 class="cor-h" data-in data-gl style="--i:1">잠들기까지의 <em>밤</em></h2></div>
+      <div class="jm2-persona" data-in style="--i:2">
+        <img src="assets/cor/persona.svg" alt="">
+        <b>2030 직장인</b>
+        <ul><li>누적된 스트레스</li><li>혼자 있고 싶음</li><li>수면 부채</li><li>잡생각</li></ul></div>
+      <svg class="jm2-curve" viewBox="0 0 1848 1008" aria-hidden="true">
+        <defs><linearGradient id="jm2g" x1="0" x2="1"><stop offset="0" stop-color="#7B5CFF"/><stop offset=".55" stop-color="#3D6BFF"/><stop offset=".72" stop-color="#C8FF00"/><stop offset="1" stop-color="#C8FF00"/></linearGradient></defs>
+        <line class="jm2-axis" x1="500" y1="700" x2="1728" y2="700"/>
+        <path class="jm2-line" d="M500 560 L622.8 560 C663.7 566.7, 786.5 588.3, 868.4 600 C950.3 611.7, 1032.1 648.3, 1114.0 630 C1195.9 611.7, 1277.7 520.0, 1359.6 490 C1441.5 460.0, 1564.3 456.7, 1605.2 450 L1728 450"/></svg>
+      <div class="jm2-col" style="left:500.0px; width:245.6px; --i:3" data-in>
+        <p class="jm2-st"><i>01</i>스트레스</p>
+        <div class="jm2-face" style="top:260px"><svg class="jm-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="88.0" cy="50.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="86.1" cy="61.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="80.7" cy="72.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="72.3" cy="80.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="61.7" cy="86.1" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="50.0" cy="88.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="38.3" cy="86.1" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="27.7" cy="80.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="19.3" cy="72.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="13.9" cy="61.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="12.0" cy="50.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="13.9" cy="38.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="19.3" cy="27.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="27.7" cy="19.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="38.3" cy="13.9" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="50.0" cy="12.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="61.7" cy="13.9" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="72.3" cy="19.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="80.7" cy="27.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="86.1" cy="38.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="37" cy="42" r="3.4" fill="#C8FF00"/><circle cx="63" cy="42" r="3.4" fill="#C8FF00"/><circle cx="38" cy="64.4" r="3" fill="#C8FF00"/><circle cx="44" cy="61.1" r="3" fill="#C8FF00"/><circle cx="50" cy="60.0" r="3" fill="#C8FF00"/><circle cx="56" cy="61.1" r="3" fill="#C8FF00"/><circle cx="62" cy="64.4" r="3" fill="#C8FF00"/></svg></div>
+        <div class="jm2-card"><p>이웃과 직장에서<br>쌓인 스트레스</p></div></div>
+      <div class="jm2-col" style="left:745.6px; width:245.6px; --i:4" data-in>
+        <p class="jm2-st"><i>02</i>취침 지연</p>
+        <div class="jm2-face" style="top:300px"><svg class="jm-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="88.0" cy="50.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="86.1" cy="61.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="80.7" cy="72.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="72.3" cy="80.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="61.7" cy="86.1" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="50.0" cy="88.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="38.3" cy="86.1" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="27.7" cy="80.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="19.3" cy="72.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="13.9" cy="61.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="12.0" cy="50.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="13.9" cy="38.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="19.3" cy="27.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="27.7" cy="19.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="38.3" cy="13.9" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="50.0" cy="12.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="61.7" cy="13.9" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="72.3" cy="19.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="80.7" cy="27.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="86.1" cy="38.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="37" cy="42" r="3.4" fill="#C8FF00"/><circle cx="63" cy="42" r="3.4" fill="#C8FF00"/><circle cx="38" cy="64.4" r="3" fill="#C8FF00"/><circle cx="44" cy="61.1" r="3" fill="#C8FF00"/><circle cx="50" cy="60.0" r="3" fill="#C8FF00"/><circle cx="56" cy="61.1" r="3" fill="#C8FF00"/><circle cx="62" cy="64.4" r="3" fill="#C8FF00"/></svg></div>
+        <div class="jm2-card"><p>보복성 취침 지연<br>점점 늦어지는 잠</p></div></div>
+      <div class="jm2-col" style="left:991.2px; width:245.6px; --i:5" data-in>
+        <p class="jm2-st"><i>03</i>각성</p>
+        <div class="jm2-face" style="top:330px"><svg class="jm-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="88.0" cy="50.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="86.1" cy="61.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="80.7" cy="72.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="72.3" cy="80.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="61.7" cy="86.1" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="50.0" cy="88.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="38.3" cy="86.1" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="27.7" cy="80.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="19.3" cy="72.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="13.9" cy="61.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="12.0" cy="50.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="13.9" cy="38.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="19.3" cy="27.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="27.7" cy="19.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="38.3" cy="13.9" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="50.0" cy="12.0" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="61.7" cy="13.9" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="72.3" cy="19.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="80.7" cy="27.7" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="86.1" cy="38.3" r="2.2" fill="rgba(237,241,250,.55)"/><circle cx="37" cy="42" r="3.4" fill="#C8FF00"/><circle cx="63" cy="42" r="3.4" fill="#C8FF00"/><circle cx="38" cy="66.0" r="3" fill="#C8FF00"/><circle cx="44" cy="66.0" r="3" fill="#C8FF00"/><circle cx="50" cy="66.0" r="3" fill="#C8FF00"/><circle cx="56" cy="66.0" r="3" fill="#C8FF00"/><circle cx="62" cy="66.0" r="3" fill="#C8FF00"/></svg></div>
+        <div class="jm2-card"><p>생각을 끌 수 없어<br>누울수록 또렷</p></div></div>
+      <div class="jm2-col is-cor" style="left:1236.8px; width:245.6px; --i:6" data-in>
+        <p class="jm2-st"><i>04</i><b data-gl>NOCTA COR</b></p>
+        <div class="jm2-face" style="top:190px"><svg class="jm-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="88.0" cy="50.0" r="2.2" fill="#C8FF00"/><circle cx="86.1" cy="61.7" r="2.2" fill="#C8FF00"/><circle cx="80.7" cy="72.3" r="2.2" fill="#C8FF00"/><circle cx="72.3" cy="80.7" r="2.2" fill="#C8FF00"/><circle cx="61.7" cy="86.1" r="2.2" fill="#C8FF00"/><circle cx="50.0" cy="88.0" r="2.2" fill="#C8FF00"/><circle cx="38.3" cy="86.1" r="2.2" fill="#C8FF00"/><circle cx="27.7" cy="80.7" r="2.2" fill="#C8FF00"/><circle cx="19.3" cy="72.3" r="2.2" fill="#C8FF00"/><circle cx="13.9" cy="61.7" r="2.2" fill="#C8FF00"/><circle cx="12.0" cy="50.0" r="2.2" fill="#C8FF00"/><circle cx="13.9" cy="38.3" r="2.2" fill="#C8FF00"/><circle cx="19.3" cy="27.7" r="2.2" fill="#C8FF00"/><circle cx="27.7" cy="19.3" r="2.2" fill="#C8FF00"/><circle cx="38.3" cy="13.9" r="2.2" fill="#C8FF00"/><circle cx="50.0" cy="12.0" r="2.2" fill="#C8FF00"/><circle cx="61.7" cy="13.9" r="2.2" fill="#C8FF00"/><circle cx="72.3" cy="19.3" r="2.2" fill="#C8FF00"/><circle cx="80.7" cy="27.7" r="2.2" fill="#C8FF00"/><circle cx="86.1" cy="38.3" r="2.2" fill="#C8FF00"/><circle cx="37" cy="42" r="3.4" fill="#C8FF00"/><circle cx="63" cy="42" r="3.4" fill="#C8FF00"/><circle cx="38" cy="66.0" r="3" fill="#C8FF00"/><circle cx="44" cy="66.0" r="3" fill="#C8FF00"/><circle cx="50" cy="66.0" r="3" fill="#C8FF00"/><circle cx="56" cy="66.0" r="3" fill="#C8FF00"/><circle cx="62" cy="66.0" r="3" fill="#C8FF00"/></svg></div>
+        <div class="jm2-card"><p>안고 있으니<br>조금씩 진정</p><span class="jm2-mode"><b>Synk Active</b> 심박 인식 즉시 작동</span></div></div>
+      <div class="jm2-col is-end" style="left:1482.4px; width:245.6px; --i:7" data-in>
+        <p class="jm2-st"><i>05</i>입면</p>
+        <div class="jm2-face" style="top:150px"><svg class="jm-face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="88.0" cy="50.0" r="2.2" fill="#C8FF00"/><circle cx="86.1" cy="61.7" r="2.2" fill="#C8FF00"/><circle cx="80.7" cy="72.3" r="2.2" fill="#C8FF00"/><circle cx="72.3" cy="80.7" r="2.2" fill="#C8FF00"/><circle cx="61.7" cy="86.1" r="2.2" fill="#C8FF00"/><circle cx="50.0" cy="88.0" r="2.2" fill="#C8FF00"/><circle cx="38.3" cy="86.1" r="2.2" fill="#C8FF00"/><circle cx="27.7" cy="80.7" r="2.2" fill="#C8FF00"/><circle cx="19.3" cy="72.3" r="2.2" fill="#C8FF00"/><circle cx="13.9" cy="61.7" r="2.2" fill="#C8FF00"/><circle cx="12.0" cy="50.0" r="2.2" fill="#C8FF00"/><circle cx="13.9" cy="38.3" r="2.2" fill="#C8FF00"/><circle cx="19.3" cy="27.7" r="2.2" fill="#C8FF00"/><circle cx="27.7" cy="19.3" r="2.2" fill="#C8FF00"/><circle cx="38.3" cy="13.9" r="2.2" fill="#C8FF00"/><circle cx="50.0" cy="12.0" r="2.2" fill="#C8FF00"/><circle cx="61.7" cy="13.9" r="2.2" fill="#C8FF00"/><circle cx="72.3" cy="19.3" r="2.2" fill="#C8FF00"/><circle cx="80.7" cy="27.7" r="2.2" fill="#C8FF00"/><circle cx="86.1" cy="38.3" r="2.2" fill="#C8FF00"/><circle cx="37" cy="42" r="3.4" fill="#C8FF00"/><circle cx="63" cy="42" r="3.4" fill="#C8FF00"/><circle cx="38" cy="67.6" r="3" fill="#C8FF00"/><circle cx="44" cy="70.9" r="3" fill="#C8FF00"/><circle cx="50" cy="72.0" r="3" fill="#C8FF00"/><circle cx="56" cy="70.9" r="3" fill="#C8FF00"/><circle cx="62" cy="67.6" r="3" fill="#C8FF00"/></svg></div>
+        <div class="jm2-card"><p>몸의 리듬이 느려지며<br>잠듦</p><span class="jm2-mode"><b>Stand By</b> 아침엔 햅틱 기상</span></div></div>
+    </div>
+
+    <!-- 가치제안 · 3 No — 차지 않고 · 보지 않고 · 누르지 않고. 앞 장의 문제(손목 위 워치)에 대한 답을 한 장에 묶음 -->
+    <div class="pane is-full cor on-light cor-3no">
+      <div class="cor-ph" data-n="3NO" data-file="assets/cor/bg-01.webp">
+        <img src="assets/cor/bg-01.webp" alt=""></div>
+      <p class="cor-k" aria-hidden="true">VALUE</p>
+      <div class="cor-tx at-tl">
+        <h2 class="cor-big" data-in data-gl style="--i:1">3 <em>No</em></h2>
+        <p class="cor-s cor-lead" data-in style="--i:2">평소 쓰던 <b>바디필로우처럼</b><br>그냥 안고 자면 되도록</p></div>
+      <ol class="cor-no">
+        <li data-in style="--i:3"><b data-gl>No wearables</b><p>손목 대신 품에<br>안으면 바로 감지</p></li>
+        <li data-in style="--i:4"><b data-gl>No screens</b><p>밤새 화면 없이<br>결과는 아침에 한 줄</p></li>
+        <li data-in style="--i:5"><b data-gl>No buttons</b><p>조작은 안고, 톡<br>나머지는 SYNK가</p></li></ol>
+    </div>
+
+    <!-- PUI · 터치가 전부. 두 번 톡 = 햅틱 알림 + 열선 켜짐 / 세 번 톡 = 열선 꺼짐 (3 No 의 No buttons 를 풀어 보여줌) -->
+    <div class="pane is-full cor cor-pui">
+      <div class="cor-ph" data-n="PUI" data-file="assets/cor/pui-hold.webp">
+        <img src="assets/cor/pui-hold.webp" alt=""></div>
+      <div class="scrim r"></div>
+      <p class="cor-k" aria-hidden="true">PUI</p>
+      <div class="cor-tx at-tr">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:82px">버튼 대신,<br><em>톡</em></h2>
+        <p class="cor-s" data-in style="--i:2"><b>최소한의 PUI</b><br>눈 감은 채, 천을 두드리면 끝</p>
+        <ol class="cor-taps">
+          <li data-in style="--i:3"><span class="tp" aria-hidden="true"><i></i><i></i></span><b>두 번 톡</b><p>햅틱 알림 + 열선 켜짐</p></li>
+          <li data-in style="--i:4"><span class="tp" aria-hidden="true"><i></i><i></i><i></i></span><b>세 번 톡</b><p>열선 꺼짐</p></li></ol></div>
+    </div>
+
+    <!-- 스케치 과정 · 스케치 보드 그대로, 제목만 -->
+    <div class="pane is-full cor on-light cor-sk">
+      <div class="cor-ph" data-n="SKETCH" data-file="assets/cor/03-sketch.webp">
+        <img src="assets/cor/03-sketch.webp" alt=""></div>
+      <p class="cor-k" aria-hidden="true">SKETCH</p>
+      <div class="cor-tx at-bl">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:82px">세 번의 <em>방향 전환</em></h2>
+        <p class="cor-s" data-in style="--i:2"><b>죽부인</b>의 디자인 계승</p></div>
+    </div>
+
+    <!-- 05 Inside COR · 내부 애니메이션을 스크롤로 천천히 (COR_scroll: 프레임 358장 assets/cor/inside/f001~f358.jpg).
+         휠(트랙패드)로 앞뒤로 감고, → · 스페이스는 다음 장면까지 천천히 재생 · ← 는 앞 장면. 끝까지 가면 다음 장으로.
+         장면 글자는 data-scenes (from~to 프레임) — js/cor.js 가 프레임에 맞춰 바꾸고 글리프로 강조 -->
+    <div class="pane is-full cor on-light cor-inside" data-frames="358" data-path="assets/cor/inside/f">
+      <canvas class="cor-frames" width="1920" height="1080"></canvas>
+      <p class="cor-k" aria-hidden="true">INSIDE COR</p>
+      <div class="cor-scene" data-gl><h2 class="cor-h"></h2><p class="cor-s"></p></div>
+      <script type="application/json" class="cor-scenes">[
+        { "from": 1,   "to": 42,  "title": "Sensor.",  "sub": "심박 · 호흡 · 체온을 읽는 회로" },
+        { "from": 45,  "to": 84,  "title": "Feel.",    "sub": "박동을 몸에 전하는 햅틱" },
+        { "from": 88,  "to": 128, "title": "Core.",    "sub": "모든 전자부품은 하나의 코어 안에" },
+        { "from": 132, "to": 153, "title": "Module.",  "sub": "죽부인에서 이어온 살 구조<br>외피가 숨 쉬듯 부풂", "pos": "tr" },
+        { "from": 157, "to": 208, "title": "Connect.", "sub": "Ball &amp; socket 관절로 최대 3개까지 연결", "pos": "tr" },
+        { "from": 213, "to": 241, "title": "Body.",    "sub": "모듈을 품는 바디" },
+        { "from": 246, "to": 296, "title": "Fabric.",  "sub": "전자부품이 없어<br>통째로 세탁", "pos": "tr" }
+      ]</script>
+    </div>
+
+    <!-- 06 앱 × 3D · 왼쪽 COR 3D(cor/ 폴더, model.glb) + 오른쪽 실제 NOCTA 앱(app/index.html, 홈에서 시작).
+         앱의 COR 타일 → 부풀림을 조절하면 왼쪽 모델이 그만큼 늘어난다 (앱이 쓰는 --inf 값을 읽어 3D 뷰어에 보냄).
+         홈의 Synk 등 앱 안에서 --inf 가 바뀌면 모델도 똑같이 따라감 — 한 장 안에서 해결 -->
+    <div class="pane is-full cor cor-link on-light">
+      <iframe class="viewer3d" data-cor-src="cor/index.html?embed&app&zoom=1.35&bg=../assets/cor/bg-03.webp" title="NOCTA COR 3D 뷰어" allow="fullscreen"></iframe>
+      <p class="cor-k" aria-hidden="true">APP × 3D</p>
+      <div class="cor-tx at-tl">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:71px">손끝으로,<br><em>품의 크기</em>를</h2>
+        <p class="cor-s" data-in style="--i:2">앱으로 부풀림을 조절하고,<br>두 번 톡 열선 켬 · 세 번 톡 끔</p></div>
+      <div class="cor-phone" data-in style="--i:2">
+        <div class="ph"><div class="ph-scr"><iframe class="cor-appframe" data-cor-src="app/index.html" title="NOCTA 앱"></iframe></div>
+          <img class="ph-frame" src="assets/cor/iphone-frame-plain.png" alt=""></div></div>
+    </div>
+
+    <!-- Just hold · 안고 자는 사진 (assets/cor/pui-hold.webp) -->
+    <div class="pane is-full cor cor-hold">
+      <div class="cor-ph" data-n="07" data-file="assets/cor/04-hero-night.webp">
+        <img src="assets/cor/04-hero-night.webp" alt=""></div>
+      <div class="scrim b"></div>
+      <p class="cor-k" aria-hidden="true">INTERACTION</p>
+      <div class="cor-tx at-bl">
+        <h2 class="cor-big" data-in data-gl style="--i:1; font-size:170px">Just <em>hold.</em></h2>
+        <p class="cor-lead" data-in style="--i:2"><b>안고, 톡.</b><br>조작은 그게 전부</p></div>
+    </div>
+
+    <!-- Synchronization · SYNK 의 바탕이 된 자연의 동기화 현상 -->
+    <div class="pane is-full cor cor-sync cor-aurora">
+      <p class="cor-k" aria-hidden="true">WHY SYNK</p>
+      <div class="cor-tx at-tl syn-tx">
+        <h2 class="cor-big syn-t" data-in data-gl style="--i:1">Synchronization</h2>
+        <p class="cor-s cor-lead" data-in style="--i:2"><b>동기화</b><br>서로 주고받으며 맞춰지는 리듬</p></div>
+      <div class="syn-wave" data-in style="--i:3" aria-hidden="true">
+        <svg viewBox="0 0 760 300"><path class="w1" d="M0 150.0 L10 165.4 L20 179.9 L30 192.4 L40 202.3 L50 209.0 L60 211.9 L70 210.9 L80 206.1 L90 197.8 L100 186.4 L110 172.8 L120 157.8 L130 142.2 L140 127.2 L150 113.6 L160 102.2 L170 93.9 L180 89.1 L190 88.1 L200 91.0 L210 97.7 L220 107.6 L230 120.1 L240 134.6 L250 150.0 L260 165.4 L270 179.9 L280 192.4 L290 202.3 L300 209.0 L310 211.9 L320 210.9 L330 206.1 L340 197.8 L350 186.4 L360 172.8 L370 157.8 L380 142.2 L390 127.2 L400 113.6 L410 102.2 L420 93.9 L430 89.1 L440 88.1 L450 91.0 L460 97.7 L470 107.6 L480 120.1 L490 134.6 L500 150.0 L510 165.4 L520 179.9 L530 192.4 L540 202.3 L550 209.0 L560 211.9 L570 210.9 L580 206.1 L590 197.8 L600 186.4 L610 172.8 L620 157.8 L630 142.2 L640 127.2 L650 113.6 L660 102.2 L670 93.9 L680 89.1 L690 88.1 L700 91.0 L710 97.7 L720 107.6 L730 120.1 L740 134.6 L750 150.0 L760 165.4"/>
+          <path class="w2" d="M0 150.0 L10 134.6 L20 120.1 L30 107.6 L40 97.7 L50 91.0 L60 88.1 L70 89.1 L80 93.9 L90 102.2 L100 113.6 L110 127.2 L120 142.2 L130 157.8 L140 172.8 L150 186.4 L160 197.8 L170 206.1 L180 210.9 L190 211.9 L200 209.0 L210 202.3 L220 192.4 L230 179.9 L240 165.4 L250 150.0 L260 134.6 L270 120.1 L280 107.6 L290 97.7 L300 91.0 L310 88.1 L320 89.1 L330 93.9 L340 102.2 L350 113.6 L360 127.2 L370 142.2 L380 157.8 L390 172.8 L400 186.4 L410 197.8 L420 206.1 L430 210.9 L440 211.9 L450 209.0 L460 202.3 L470 192.4 L480 179.9 L490 165.4 L500 150.0 L510 134.6 L520 120.1 L530 107.6 L540 97.7 L550 91.0 L560 88.1 L570 89.1 L580 93.9 L590 102.2 L600 113.6 L610 127.2 L620 142.2 L630 157.8 L640 172.8 L650 186.4 L660 197.8 L670 206.1 L680 210.9 L690 211.9 L700 209.0 L710 202.3 L720 192.4 L730 179.9 L740 165.4 L750 150.0 L760 134.6"><animate attributeName="d" dur="7s" repeatCount="indefinite" keyTimes="0;.45;.8;1" calcMode="spline" keySplines=".45 0 .2 1;0 0 1 1;.45 0 .2 1" values="M0 150.0 L10 134.6 L20 120.1 L30 107.6 L40 97.7 L50 91.0 L60 88.1 L70 89.1 L80 93.9 L90 102.2 L100 113.6 L110 127.2 L120 142.2 L130 157.8 L140 172.8 L150 186.4 L160 197.8 L170 206.1 L180 210.9 L190 211.9 L200 209.0 L210 202.3 L220 192.4 L230 179.9 L240 165.4 L250 150.0 L260 134.6 L270 120.1 L280 107.6 L290 97.7 L300 91.0 L310 88.1 L320 89.1 L330 93.9 L340 102.2 L350 113.6 L360 127.2 L370 142.2 L380 157.8 L390 172.8 L400 186.4 L410 197.8 L420 206.1 L430 210.9 L440 211.9 L450 209.0 L460 202.3 L470 192.4 L480 179.9 L490 165.4 L500 150.0 L510 134.6 L520 120.1 L530 107.6 L540 97.7 L550 91.0 L560 88.1 L570 89.1 L580 93.9 L590 102.2 L600 113.6 L610 127.2 L620 142.2 L630 157.8 L640 172.8 L650 186.4 L660 197.8 L670 206.1 L680 210.9 L690 211.9 L700 209.0 L710 202.3 L720 192.4 L730 179.9 L740 165.4 L750 150.0 L760 134.6;M0 150.0 L10 165.4 L20 179.9 L30 192.4 L40 202.3 L50 209.0 L60 211.9 L70 210.9 L80 206.1 L90 197.8 L100 186.4 L110 172.8 L120 157.8 L130 142.2 L140 127.2 L150 113.6 L160 102.2 L170 93.9 L180 89.1 L190 88.1 L200 91.0 L210 97.7 L220 107.6 L230 120.1 L240 134.6 L250 150.0 L260 165.4 L270 179.9 L280 192.4 L290 202.3 L300 209.0 L310 211.9 L320 210.9 L330 206.1 L340 197.8 L350 186.4 L360 172.8 L370 157.8 L380 142.2 L390 127.2 L400 113.6 L410 102.2 L420 93.9 L430 89.1 L440 88.1 L450 91.0 L460 97.7 L470 107.6 L480 120.1 L490 134.6 L500 150.0 L510 165.4 L520 179.9 L530 192.4 L540 202.3 L550 209.0 L560 211.9 L570 210.9 L580 206.1 L590 197.8 L600 186.4 L610 172.8 L620 157.8 L630 142.2 L640 127.2 L650 113.6 L660 102.2 L670 93.9 L680 89.1 L690 88.1 L700 91.0 L710 97.7 L720 107.6 L730 120.1 L740 134.6 L750 150.0 L760 165.4;M0 150.0 L10 165.4 L20 179.9 L30 192.4 L40 202.3 L50 209.0 L60 211.9 L70 210.9 L80 206.1 L90 197.8 L100 186.4 L110 172.8 L120 157.8 L130 142.2 L140 127.2 L150 113.6 L160 102.2 L170 93.9 L180 89.1 L190 88.1 L200 91.0 L210 97.7 L220 107.6 L230 120.1 L240 134.6 L250 150.0 L260 165.4 L270 179.9 L280 192.4 L290 202.3 L300 209.0 L310 211.9 L320 210.9 L330 206.1 L340 197.8 L350 186.4 L360 172.8 L370 157.8 L380 142.2 L390 127.2 L400 113.6 L410 102.2 L420 93.9 L430 89.1 L440 88.1 L450 91.0 L460 97.7 L470 107.6 L480 120.1 L490 134.6 L500 150.0 L510 165.4 L520 179.9 L530 192.4 L540 202.3 L550 209.0 L560 211.9 L570 210.9 L580 206.1 L590 197.8 L600 186.4 L610 172.8 L620 157.8 L630 142.2 L640 127.2 L650 113.6 L660 102.2 L670 93.9 L680 89.1 L690 88.1 L700 91.0 L710 97.7 L720 107.6 L730 120.1 L740 134.6 L750 150.0 L760 165.4;M0 150.0 L10 134.6 L20 120.1 L30 107.6 L40 97.7 L50 91.0 L60 88.1 L70 89.1 L80 93.9 L90 102.2 L100 113.6 L110 127.2 L120 142.2 L130 157.8 L140 172.8 L150 186.4 L160 197.8 L170 206.1 L180 210.9 L190 211.9 L200 209.0 L210 202.3 L220 192.4 L230 179.9 L240 165.4 L250 150.0 L260 134.6 L270 120.1 L280 107.6 L290 97.7 L300 91.0 L310 88.1 L320 89.1 L330 93.9 L340 102.2 L350 113.6 L360 127.2 L370 142.2 L380 157.8 L390 172.8 L400 186.4 L410 197.8 L420 206.1 L430 210.9 L440 211.9 L450 209.0 L460 202.3 L470 192.4 L480 179.9 L490 165.4 L500 150.0 L510 134.6 L520 120.1 L530 107.6 L540 97.7 L550 91.0 L560 88.1 L570 89.1 L580 93.9 L590 102.2 L600 113.6 L610 127.2 L620 142.2 L630 157.8 L640 172.8 L650 186.4 L660 197.8 L670 206.1 L680 210.9 L690 211.9 L700 209.0 L710 202.3 L720 192.4 L730 179.9 L740 165.4 L750 150.0 L760 134.6"/></path></svg>
+        <p><span class="l1">사람</span><span class="l2">COR</span></p></div>
+      <ol class="sync-ex">
+        <li data-in style="--i:3"><i>세포</i><b>심장 박동세포</b><p>신호를 주고받아<br>하나의 박동으로</p></li>
+        <li data-in style="--i:4"><i>개체</i><b>반딧불이</b><p>서로의 빛에 반응해<br>같이 깜빡임</p></li>
+        <li data-in style="--i:5"><i>생태계</i><b>매미</b><p>같은 시기에<br>한꺼번에 울음</p></li>
+        <li class="is-me" data-in style="--i:6"><i>인간</i><b data-gl>안고 있으면</b><p>심박과 호흡이<br>느린 쪽으로</p></li></ol>
+    </div>
+
+    <!-- SYNK · 제품의 핵심 기능. 이 장만 형광 라임으로 분위기를 바꿈 (사진은 흑백으로 바꿔 라임 위에 곱하기) -->
+    <div class="pane is-full cor cor-synk on-light">
+      <div class="cor-ph synk-bg" data-n="SYNK" data-file="assets/cor/synk-macro.webp">
+        <img src="assets/cor/synk-macro.webp" alt=""></div>
+      <img class="synk-mod" src="assets/cor/synk-module.webp" alt="">
+      <p class="cor-k" aria-hidden="true">CORE FUNCTION</p>
+      <div class="cor-tx at-tl syn-tx">
+        <h2 class="cor-big syn-t" data-in data-gl style="--i:1">SYNK</h2>
+        <p class="cor-s cor-lead" data-in style="--i:2"><b>인간과의 동기화</b><br>사람의 리듬에 먼저 맞추고, 서서히 느린 쪽으로</p></div>
+      <ol class="cor-flow six">
+        <li data-in style="--i:3"><i>00</i><b data-gl>감지</b><p>안으면<br>자동 시작</p></li>
+        <li data-in style="--i:3"><i>01</i><b data-gl>읽기</b><p>심박 · 호흡 ·<br>체온 감지</p></li>
+        <li data-in style="--i:4"><i>02</i><b data-gl>유도</b><p>리듬에 먼저 맞추고<br>서서히 낮춤</p></li>
+        <li data-in style="--i:4"><i>03</i><b data-gl>체온 조절</b><p>체온에 맞춰<br>열선 조절</p></li>
+        <li data-in style="--i:5"><i>04</i><b data-gl>입면</b><p>안정되면<br>서서히 멈춤</p></li>
+        <li data-in style="--i:5"><i>05</i><b data-gl>기상</b><p>정한 시각에<br>햅틱 알림</p></li></ol>
+    </div>
+
+    <!-- 열선 · 안긴 면부터 따뜻하게 (모듈 옆모습 위에 붉은 온기가 번짐) -->
+    <div class="pane is-full cor cor-heat on-light filled">
+      <img class="cor-fill" src="assets/cor/bg-07.webp" alt="">
+      <div class="cor-visual"><img src="assets/cor/module-side.webp" alt="COR 모듈 옆모습"><span class="warm" aria-hidden="true"></span><span class="warm2" aria-hidden="true"></span></div>
+      <p class="cor-k" aria-hidden="true">HEAT</p>
+      <div class="cor-tx at-ml">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:82px">그냥,<br><em>따뜻한 기계</em></h2>
+        <p class="cor-s" data-in style="--i:2">외피에 깔린 열선이 안긴 면부터<br>34~38°C · 두 번 톡으로 켜기</p></div>
+    </div>
+
+    <!-- 아침 햅틱 알림 · 소리 대신 품 안에서 점점 세지는 진동 -->
+    <div class="pane is-full cor cor-wake">
+      <div class="cor-ripple" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="cor-k" aria-hidden="true">HAPTIC WAKE</p>
+      <div class="cor-tx at-c">
+        <p class="cor-time" data-in style="--i:1">06:30</p>
+        <h2 class="cor-h" data-in data-gl style="--i:2">알람 소리 대신,<br><em class="buzz">햅틱</em>으로 기상</h2>
+        <p class="cor-s" data-in style="--i:3">약한 진동부터 점점 세게<br>안고 있는 사람만 깨우는 알림</p></div>
+    </div>
+
+    <!-- 마그네틱 충전 1 · 영상 (assets/cor/charger-dock.mp4, KeyShot 렌더) -->
+    <div class="pane is-full cor cor-charge on-light">
+      <div class="cor-ph" data-n="CHARGER" data-file="assets/cor/charger-dock.mp4">
+        <video src="assets/cor/charger-dock.mp4" muted loop playsinline preload="metadata"></video></div>
+      <p class="cor-k" aria-hidden="true">CHARGING</p>
+      <div class="cor-tx at-bl">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:82px"><em>마그네틱 포고핀</em><br>탁 붙여 충전</h2></div>
+    </div>
+
+    <!-- 마그네틱 충전 2 · 케이블 사진 (assets/cor/charger-cable.webp) -->
+    <div class="pane is-full cor cor-charge on-light">
+      <div class="cor-ph" data-n="CABLE" data-file="assets/cor/charger-cable.webp">
+        <img src="assets/cor/charger-cable.webp" alt=""></div>
+      <p class="cor-k" aria-hidden="true">CHARGING</p>
+      <div class="cor-tx at-tr">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:82px"><em>안전한</em><br>충전기</h2>
+        <p class="cor-s" data-in style="--i:2">모듈 끝에 마그네틱 포고핀으로 연결<br>패브릭은 씌운 그대로</p></div>
+    </div>
+
+    <!-- 08~10 크기 소 · 중 · 대 — 모듈 → 바디 → 패브릭 순으로 한 겹씩 씌워짐 (js/cor.js 가 data-st 를 1→3 으로 올리고, 겹마다 흐림으로 나타남).
+         세 사진은 같은 카메라 렌더라 크기 차이가 그대로 보임. 패브릭은 사진에서 배경을 지우고 바디 위치·길이에 맞춤 (assets/cor/size-*-fabric.png).
+         목표: 평범한 바디필로우처럼 보이는 것 -->
+    <div class="pane is-full cor cor-size on-light" data-st="0">
+      <div class="cor-layers">
+        <img class="cor-bgsoft" src="assets/cor/bg-08.webp" alt="">
+        <img class="ly" data-l="1" src="assets/cor/size-s-module.png" alt="S 모듈">
+        <img class="ly" data-l="2" src="assets/cor/size-s-body.png" alt="S 바디">
+        <img class="ly" data-l="3" src="assets/cor/size-s-fabric.png" alt="S 패브릭"></div>
+      <p class="cor-k" aria-hidden="true">SIZE</p>
+      <div class="cor-tx at-tl">
+        <h2 class="cor-big sz" data-in data-gl style="--i:1">S</h2>
+        <p class="cor-s" data-in style="--i:2">품 안에 쏙 들어오는 크기 · 모듈 ×1</p></div>
+      <ol class="cor-stages" data-in style="--i:3">
+        <li data-l="1" data-gl><b>Module</b><small>죽부인에서 이어온 살 구조</small></li>
+        <li data-l="2" data-gl><b>Body</b><small>몸에 맞게 늘어나는 몸통</small></li>
+        <li data-l="3" data-gl><b>Fabric</b><small>씌우면, 익숙한 바디필로우</small></li></ol>
+    </div>
+    <div class="pane is-full cor cor-size on-light" data-st="0">
+      <div class="cor-layers">
+        <img class="cor-bgsoft" src="assets/cor/bg-09.webp" alt="">
+        <img class="ly" data-l="1" src="assets/cor/size-m-module.png" alt="M 모듈">
+        <img class="ly" data-l="2" src="assets/cor/size-m-body.png" alt="M 바디">
+        <img class="ly" data-l="3" src="assets/cor/size-m-fabric.png" alt="M 패브릭"></div>
+      <p class="cor-k" aria-hidden="true">SIZE</p>
+      <div class="cor-tx at-tl">
+        <h2 class="cor-big sz" data-in data-gl style="--i:1">M</h2>
+        <p class="cor-s" data-in style="--i:2">상체를 기대어 안는 크기 · 모듈 ×2</p></div>
+      <ol class="cor-stages" data-in style="--i:3">
+        <li data-l="1" data-gl><b>Module</b><small>죽부인에서 이어온 살 구조</small></li>
+        <li data-l="2" data-gl><b>Body</b><small>몸에 맞게 늘어나는 몸통</small></li>
+        <li data-l="3" data-gl><b>Fabric</b><small>씌우면, 익숙한 바디필로우</small></li></ol>
+    </div>
+    <div class="pane is-full cor cor-size on-light" data-st="0">
+      <div class="cor-layers">
+        <img class="cor-bgsoft" src="assets/cor/bg-06.webp" alt="">
+        <img class="ly" data-l="1" src="assets/cor/size-l-module.png" alt="L 모듈">
+        <img class="ly" data-l="2" src="assets/cor/size-l-body.png" alt="L 바디">
+        <img class="ly" data-l="3" src="assets/cor/size-l-fabric.png" alt="L 패브릭"></div>
+      <p class="cor-k" aria-hidden="true">SIZE</p>
+      <div class="cor-tx at-tl">
+        <h2 class="cor-big sz" data-in data-gl style="--i:1">L</h2>
+        <p class="cor-s" data-in style="--i:2">몸 전체를 감아 안는 크기 · 모듈 ×3</p></div>
+      <ol class="cor-stages" data-in style="--i:3">
+        <li data-l="1" data-gl><b>Module</b><small>죽부인에서 이어온 살 구조</small></li>
+        <li data-l="2" data-gl><b>Body</b><small>몸에 맞게 늘어나는 몸통</small></li>
+        <li data-l="3" data-gl><b>Fabric</b><small>씌우면, 익숙한 바디필로우</small></li></ol>
+    </div>
+
+    <!-- CMF 1 · 패브릭: 4색 라인업 (사진 통째로) -->
+    <div class="pane is-full cor cor-split on-light filled">
+      <img class="cor-fill" src="assets/cor/bg-10.webp" alt="">
+      <img class="cor-split-img cor-cut cor-lineup" src="assets/cor/11-cmf-lineup-tight.png" alt="COR 패브릭 4색">
+      <p class="cor-k" aria-hidden="true">CMF · FABRIC</p>
+      <div class="cor-tx at-ml">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:75px">네 가지<br><em>밤의 색</em></h2>
+        <p class="cor-s" data-in style="--i:2">부드러운 <b>폴리에스터 니트</b><br>엠보싱은 NOCTA LAB <b>글리프 시스템</b></p>
+        <ul class="cor-sw" data-in style="--i:3"><li style="--c:#1d2a4f">Navy</li><li style="--c:#e3dccf">Oat</li><li style="--c:#9cb3a2">Sage</li><li style="--c:#4a4b50">Charcoal</li></ul></div>
+    </div>
+
+    <!-- CMF 2 · 라임 태그 + 지퍼 매크로 -->
+    <div class="pane is-full cor cor-split cor-tag on-light filled">
+      <img class="cor-fill" src="assets/cor/bg-07.webp" alt="">
+      <img class="cor-split-img cor-cut" src="assets/cor/cmf-tag-cut.png" alt="COR 라임 태그 앞뒤">
+      <p class="cor-k" aria-hidden="true">CMF · TAG</p>
+      <div class="cor-tx at-ml">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:75px">라임 태그,<br><em>숨은 지퍼</em></h2>
+        <p class="cor-s" data-in style="--i:2"><b>디자인으로 풀어낸 지퍼</b></p>
+        <img class="cor-inset" data-in style="--i:3" src="assets/cor/11-cmf-macro.webp" alt="지퍼와 태그 매크로"></div>
+    </div>
+
+    <!-- CMF 3 · 모듈: 단일 고무 재질 -->
+    <div class="pane is-full cor cor-split cor-mod on-light filled">
+      <img class="cor-fill" src="assets/cor/bg-06.webp" alt="">
+      <div class="cor-split-img two"><img src="assets/cor/module-side.webp" alt="모듈 옆모습"><img src="assets/cor/module-end.webp" alt="모듈 끝모습"></div>
+      <p class="cor-k" aria-hidden="true">CMF · MATERIAL</p>
+      <div class="cor-tx at-ml">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:75px">Frosted<br><em>rubber</em></h2>
+        <p class="cor-s" data-in style="--i:2">파팅라인 없는 <b>단일 고무</b> 한 덩어리<br>이음매가 없어 <b>외피를 통한 심박 감지</b>에 최적</p></div>
+    </div>
+
+    <!-- GUI · 실제 NOCTA 앱(app/index.html) 두 화면: 밤 Stand By(p4) · 아침 리포트(p5). js/cor.js 가 화면을 골라 줌 -->
+    <div class="pane is-full cor cor-gui on-light filled">
+      <img class="cor-fill" src="assets/cor/bg-09.webp" alt="">
+      <p class="cor-k" aria-hidden="true">GUI</p>
+      <div class="cor-tx at-ml">
+        <h2 class="cor-h" data-in data-gl style="--i:1; font-size:82px">연동 제품으로<br><em>공유되는 데이터</em></h2>
+        <p class="cor-s" data-in style="--i:2">밤새 Stand By로 물러나 있다가<br>아침에 NOCTA 앱에서 한 장으로</p></div>
+      <div class="cor-phones">
+        <div class="ph" data-in style="--i:3"><div class="ph-scr"><iframe class="cor-appframe" data-screen="p4" data-cor-src="app/index.html" title="NOCTA 앱 Stand By"></iframe></div><img class="ph-frame" src="assets/cor/iphone-frame-plain.png" alt=""></div></div>
+    </div>
+
+    <!-- 13 COR × Chrome Hearts · 검정 배경 KeyShot 렌더. 앞 장들과 톤이 바뀜 (은색 · 고딕 블랙레터) -->
+    <div class="pane is-full cor ch-pat on-light">
+      <div class="ch-grid" aria-hidden="true"><i style="left:104px;top:44px"></i><i style="left:404px;top:44px"></i><i style="left:704px;top:44px"></i><i style="left:1004px;top:44px"></i><i style="left:1304px;top:44px"></i><i style="left:1604px;top:44px"></i><i style="left:254px;top:304px"></i><i style="left:554px;top:304px"></i><i style="left:854px;top:304px"></i><i style="left:1154px;top:304px"></i><i style="left:1454px;top:304px"></i><i style="left:104px;top:564px"></i><i style="left:404px;top:564px"></i><i style="left:704px;top:564px"></i><i style="left:1004px;top:564px"></i><i style="left:1304px;top:564px"></i><i style="left:1604px;top:564px"></i><i style="left:254px;top:824px"></i><i style="left:554px;top:824px"></i><i style="left:854px;top:824px"></i><i style="left:1154px;top:824px"></i><i style="left:1454px;top:824px"></i></div>
+      <img class="ch-prod" src="assets/cor/ch-render-cut.png" alt="COR × Chrome Hearts 렌더">
+      <p class="cor-k" aria-hidden="true">COLLABORATION</p>
+      <div class="cor-tx at-tl">
+        <h2 class="cor-h ch-t" data-in data-gl style="--i:1">COR <i>×</i> Chrome Hearts</h2></div>
+    </div>
+
+
+    <!-- Chrome Hearts · 블랙 모듈. 배경은 모듈 끝모습(ch-pattern.png)을 엇갈려 반복 -->
+    <div class="pane is-full cor ch-white on-light">
+      <img class="ch-prod" src="assets/cor/ch-module.webp" alt="블랙 COR 모듈">
+      <p class="cor-k" aria-hidden="true">COLLABORATION</p>
+      <div class="cor-tx at-bl">
+        <h2 class="cor-h ch-t" data-in data-gl style="--i:1">Black Module</h2>
+        <p class="cor-s" data-in style="--i:2">같은 살 구조<br>검은 단일 고무로</p></div>
+    </div>
+    <!-- 14 크롬하츠 에디션 라이프스타일 · 가죽 소파 위 COR (매거진 펼침면 디자인이 오면 이 자리에) -->
+    <div class="pane is-full cor ch">
+      <div class="cor-ph" data-n="14" data-file="assets/cor/14-ch-lifestyle.webp">
+        <img src="assets/cor/14-ch-lifestyle.webp" alt=""></div>
+      <div class="scrim b"></div>
+      <p class="cor-k" aria-hidden="true">COLLABORATION</p>
+      <div class="cor-tx at-bl">
+        <h2 class="cor-h ch-t" data-in data-gl style="--i:1">Hold the night</h2>
+        <p class="cor-s" data-in style="--i:2">매일 밤 끌어안는 물건을<br>오래 지니는 물건으로</p></div>
+    </div>
+
+    <!-- 15 Closing · Hero 3 · 아침 햇살, 빈 침대 위 COR만. Hero 2의 밤과 대비되는 아침 -->
+    <div class="pane is-full cor on-light cor-close">
+      <div class="cor-ph" data-n="15" data-file="assets/cor/15-hero-morning.webp">
+        <img src="assets/cor/15-hero-morning.webp" alt=""></div>
+      <p class="cor-k" aria-hidden="true">CLOSING</p>
+      <div class="cor-tx at-top">
+        <h2 class="cor-big" data-in data-gl style="--i:1">Sleep by <em>design.</em></h2></div>
+    </div>
   </section>
+
   <!-- ▼ SONNO PRO · 권재현 -->
   <section data-k="sonno">
     <div class="pane is-full sonno-feature">
@@ -903,6 +1246,6 @@
   </section>
 </template>
 
-<script>["js/lab.js", "js/logo-data.js", "content.js", "js/glyphs.js", "js/noti-art.js", "js/main.js", "js/brand-gly.js", "js/brand-pix.js"].forEach(load);</script>
+<script>["js/lab.js", "js/logo-data.js", "content.js", "js/glyphs.js", "js/noti-art.js", "js/main.js", "js/brand-gly.js", "js/brand-pix.js", "js/cor.js"].forEach(load);</script>
 </body>
 </html>

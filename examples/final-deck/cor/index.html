@@ -27,6 +27,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy)
 .c1{right:28px;top:28px}.c2{left:28px;bottom:28px}.c3{right:28px;bottom:28px}
 .logo{position:fixed;left:clamp(16px,3vw,36px);top:clamp(14px,2.6vw,30px);width:clamp(170px,22vw,300px);height:auto;pointer-events:none;z-index:3}
 .embed .logo{display:none}
+.app .dock{display:none}   /* ?app : 덱의 앱 화면이 조절함 — 아래 막대 숨김 */
 /* 조작 패널 — 덱 타일과 같은 유리: 어두운 반투명 + 블러 + 우윳빛 안쪽 테두리 */
 .dock{position:fixed;left:50%;bottom:clamp(14px,3.2vh,34px);transform:translateX(-50%);z-index:3;
   width:min(860px,calc(100% - 24px));padding:10px 22px;display:flex;flex-direction:column;
@@ -108,6 +109,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy)
   // ?embed : 덱(최종발표) 안에 들어갈 때 — 로고 숨김, 발표 이동 키는 덱으로 넘김
   if (/[?&]embed\b/.test(location.search)) {
     document.documentElement.classList.add('embed');
+    if (/[?&]app\b/.test(location.search)) document.documentElement.classList.add('app');
     addEventListener('keydown', e => {
       if (e.target.closest && e.target.closest('input,button')) return;   // 슬라이더·버튼 조작 키는 뷰어가 씀
       if (['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp', 'Escape', ' ', 'Enter', 'f', 'F'].includes(e.key)) {
@@ -213,11 +215,22 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy)
     return Math.min(1, Math.max(0, (v - 0.3) / 0.4));
   }
 
+  // ?bg=사진주소 : 도트 대신 사진 한 장을 배경으로 (덱의 앱×3D 장). 유리가 이 사진을 굴절해 보여줌
+  const bgSrc = new URLSearchParams(location.search).get('bg');
+  const PHOTO = bgSrc ? Object.assign(new Image(), { src: bgSrc }) : null;
+  let photoKey = '';
   let last = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden || now - last < 50) return;        // 20fps면 충분 (천천히 흐름)
     last = now;
+    if (PHOTO) {                                            // 사진 배경: 화면을 꽉 채우게(cover) 한 번만 그림
+      if (!PHOTO.complete || !PHOTO.naturalWidth || photoKey === W + 'x' + H) return;
+      photoKey = W + 'x' + H;
+      const s = Math.max(W / PHOTO.naturalWidth, H / PHOTO.naturalHeight), w = PHOTO.naturalWidth * s, hh = PHOTO.naturalHeight * s;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(PHOTO, (W - w) / 2, (H - hh) / 2, w, hh);
+      window.__bg.version++; return;
+    }
     const T = reduce ? 0 : now * 0.001 * 0.3 * P.speed, st = window.__stretch || 0, k = 1 / (1 + st * 0.3);
     mouse.k += (mouse.tk - mouse.k) * 0.15;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -395,6 +408,20 @@ function applyT(t) {
   if (fabric && fabric.group.visible) updateFabric(t);
 }
 slider.addEventListener('input', () => applyT(parseFloat(slider.value)));
+// 덱의 COR 앱 화면(js/cor.js)이 보내는 부풀림 값: { nocta: 'stretch', v: 0~1 } — 부드럽게 따라감
+let stretchGoal = 0, stretchRaf = 0;
+addEventListener('message', (e) => {
+  if (!e.data || e.data.nocta !== 'stretch') return;
+  stretchGoal = Math.max(0, Math.min(1, +e.data.v || 0));
+  if (stretchRaf) return;
+  const step = () => {
+    const cur = parseFloat(slider.value), next = cur + (stretchGoal - cur) * 0.12;
+    const done = Math.abs(stretchGoal - next) < 0.002;
+    slider.value = done ? stretchGoal : next; applyT(parseFloat(slider.value));
+    stretchRaf = done ? 0 : requestAnimationFrame(step);
+  };
+  stretchRaf = requestAnimationFrame(step);
+});
 
 function setPistonView(on) {
   $('showPiston').checked = on;
@@ -411,23 +438,29 @@ function setFabric(on) {
 }
 $('showPiston').addEventListener('change', (e) => { setPistonView(e.target.checked); if (!e.target.checked) setGlassClear(false); });
 $('showHeat').addEventListener('change', (e) => { heatTarget = e.target.checked ? 1 : 0; });
-$('showFabric').addEventListener('change', (e) => { setFabric(e.target.checked); if (e.target.checked) say('패브릭을 터치해 보세요', '한 번 · 열선 끔   두 번 · 열선 켬', false, 2600); });
+$('showFabric').addEventListener('change', (e) => { setFabric(e.target.checked); if (e.target.checked) say('패브릭을 터치해 보세요', '두 번 · 열선 켬   세 번 · 열선 끔', false, 2600); });
 
-// ---------- 패브릭 터치: 한 번 = 열선 꺼짐 (1회 발광) · 두 번 = 열선 켜짐 (2회 발광) — 패브릭을 입혔을 때만 ----------
+// ---------- 터치(PUI): 두 번 톡 = 햅틱 알림 + 열선 켜짐 · 세 번 톡 = 열선 꺼짐 — 패브릭을 입혔으면 천을, 아니면 모듈을 두드림 ----------
 const glowEl = $('glow'), capEl = $('caption'), ray = new THREE.Raycaster();
-let tapDown = null, tapTimer = 0, capTimer = 0;
+let tapDown = null, tapTimer = 0, tapCount = 0, capTimer = 0;
 function say(text, sub, heat, ms = 1800) {
   capEl.querySelector('.tx').innerHTML = text + (sub ? ` <small>${sub}</small>` : '');
   capEl.classList.toggle('heat', !!heat); capEl.classList.add('on');
   clearTimeout(capTimer); capTimer = setTimeout(() => capEl.classList.remove('on'), ms);
 }
-function fabricHit(e) {      // 터치한 곳이 패브릭(천) 위인지
+function fabricHit(e) {      // 터치한 곳이 제품 위인지 (패브릭을 입혔으면 천, 아니면 모듈)
   const r = renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
-  return ray.intersectObject(fabric.group, true).length > 0;
+  if (fabricOn()) return ray.intersectObject(fabric.group, true).length > 0;
+  return ray.intersectObjects(modules.map((m) => m.root), true).length > 0;
 }
-function placeGlow() {       // 발광을 패브릭의 화면 영역(타원)에 맞춤
-  const box = new THREE.Box3().setFromObject(fabric.group), r = renderer.domElement.getBoundingClientRect();
+const fabricOn = () => !!(fabric && $('showFabric').checked && fabric.group.visible);
+function buzz() {            // 햅틱 알림: 화면이 짧게 두 번 떨림
+  renderer.domElement.animate([{ translate: '0 0' }, { translate: '-1.5px 0' }, { translate: '1.5px 0' }, { translate: '-1px 0' }, { translate: '1px 0' }, { translate: '0 0' }],
+    { duration: 140, iterations: 2, easing: 'linear' });   // 짧고 약하게
+}
+function placeGlow() {       // 발광을 제품의 화면 영역(타원)에 맞춤
+  const box = fabricOn() ? new THREE.Box3().setFromObject(fabric.group) : modules.reduce((b, m) => b.expandByObject(m.root), new THREE.Box3()), r = renderer.domElement.getBoundingClientRect();
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const v = new THREE.Vector3();
   for (let i = 0; i < 8; i++) {
     v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(camera);
@@ -448,15 +481,20 @@ function pulse(times) {      // 1초 동안 부드럽게 차올랐다 가라앉�
 function setHeatByTouch(on) {
   $('showHeat').checked = on; heatTarget = on ? 1 : 0;
   pulse(on ? 2 : 1);
-  say(on ? '열선 켜짐' : '열선 꺼짐', on ? 'HEAT ON' : 'HEAT OFF', on);
+  if (on) buzz();
+  say(on ? '열선 켜짐' : '열선 꺼짐', on ? '햅틱 알림 · HEAT ON' : 'HEAT OFF', on);
 }
 renderer.domElement.addEventListener('pointerdown', (e) => { tapDown = { x: e.clientX, y: e.clientY, t: performance.now() }; });
 renderer.domElement.addEventListener('pointerup', (e) => {
   const d = tapDown; tapDown = null;
   if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 350) return;   // 끌어서 돌리기는 무시
-  if (!fabric || !$('showFabric').checked || !fabric.group.visible || !fabricHit(e)) return;           // 패브릭을 입혔을 때 천을 눌렀을 때만
-  if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; setHeatByTouch(true); }                          // 두 번 = 켬
-  else tapTimer = setTimeout(() => { tapTimer = 0; setHeatByTouch(false); }, 280);                       // 한 번 = 끔
+  if (!fabricHit(e)) return;                                                                             // 제품을 눌렀을 때만
+  tapCount++; clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => {                                                                          // 마지막 톡 뒤 잠깐 기다렸다 횟수로 판단
+    const n = tapCount; tapCount = 0; tapTimer = 0;
+    if (n === 2) setHeatByTouch(true);                                                                   // 두 번 = 켬 (햅틱 알림)
+    else if (n >= 3) setHeatByTouch(false);                                                              // 세 번 = 끔
+  }, 260);
 });
 function setTarget(v) {
   target = v;
@@ -1101,6 +1139,8 @@ function flyTo(center, radius, instant, dir) {
   if (instant) { controls.target.copy(center); camera.position.copy(pos); controls.update(); fly = null; return; }
   fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: center.clone(), start: performance.now(), dur: 900 };
 }
+// ?zoom=1.3 : 카메라를 그만큼 멀리 (덱의 앱×3D 장에서 제목과 겹치지 않게)
+const FIT_ZOOM = parseFloat(new URLSearchParams(location.search).get('zoom')) || 1;
 function fitCamera(instant) {
   if (!tmpl) return;
   const t = parseFloat(slider.value);
@@ -1111,7 +1151,7 @@ function fitCamera(instant) {
   if (box.isEmpty()) return;
   const sphere = box.getBoundingSphere(new THREE.Sphere());
   camera.near = sphere.radius / 300; camera.far = sphere.radius * 100; camera.updateProjectionMatrix();
-  flyTo(sphere.center, sphere.radius, instant);
+  flyTo(sphere.center, sphere.radius * FIT_ZOOM, instant);
 }
 function boxOf(root, focus) {
   container.updateMatrixWorld(true);

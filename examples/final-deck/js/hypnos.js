@@ -257,6 +257,9 @@
     counts(p);
     SKY.attach(p);
     plume(p); flow(p);
+    p.querySelectorAll("iframe[data-hy3d]").forEach(f => {      // 3D 분해 뷰: 처음엔 불러오고, 다시 들어오면 분해 동작을 처음부터
+      if (!f.getAttribute("src")) f.src = f.dataset.hy3d; else f.contentWindow?.postMessage({ nocta: "hy3d", play: true }, "*");
+    });
     if (p.classList.contains("hy-cover") && !REDUCED) smoke(p);
     if (p.classList.contains("hy-p13")) drawPlan(p);
   }
